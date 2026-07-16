@@ -1,5 +1,6 @@
 import { useState, useRef, useImperativeHandle, forwardRef } from "react";
-import { PyodideConsole, FilesInterface } from "../pyodide-console";
+import { FilesInterface } from "../pyodide-console";
+import { PyodideEngineDriver } from "../engine/pyodide-driver";
 import Environment, { EnvironmentRef } from "./Environment";
 import Files from "./Files";
 import "./RightPanelTabs.css";
@@ -11,12 +12,12 @@ export interface RightPanelTabsRef {
 }
 
 interface RightPanelTabsProps {
-  pyConsoleRef: React.MutableRefObject<PyodideConsole | null>;
+  driverRef: React.MutableRefObject<PyodideEngineDriver | null>;
   filesInterface: FilesInterface;
 }
 
 const RightPanelTabs = forwardRef<RightPanelTabsRef, RightPanelTabsProps>(
-  ({ pyConsoleRef, filesInterface }, ref) => {
+  ({ driverRef, filesInterface }, ref) => {
     const [activeTab, setActiveTab] = useState<RightPanelTab>("environment");
     const environmentRef = useRef<EnvironmentRef>(null);
 
@@ -51,7 +52,7 @@ const RightPanelTabs = forwardRef<RightPanelTabsRef, RightPanelTabsProps>(
               flexDirection: "column",
             }}
           >
-            <Environment ref={environmentRef} pyConsoleRef={pyConsoleRef} />
+            <Environment ref={environmentRef} driverRef={driverRef} />
           </div>
           <div
             style={{
@@ -60,7 +61,7 @@ const RightPanelTabs = forwardRef<RightPanelTabsRef, RightPanelTabsProps>(
               flexDirection: "column",
             }}
           >
-            <Files pyConsoleRef={pyConsoleRef} filesInterface={filesInterface} />
+            <Files driverRef={driverRef} filesInterface={filesInterface} />
           </div>
         </div>
       </div>

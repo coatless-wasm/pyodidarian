@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "types": ["vitest/globals"],
+    "rootDir": "."
+  },
+  "include": ["src/engine", "test"]
+}

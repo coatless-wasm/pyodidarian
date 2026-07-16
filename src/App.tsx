@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { parseUrlConfig } from "./url-config";
-import {
-  initPyConsole,
-  PyodideConsole,
-  TerminalInterface,
-  PlotInterface,
-  FilesInterface,
-} from "./pyodide-console";
+import type {
+  ViewerConfig,
+  PlotSink,
+  FigureBlob,
+  OutputRecord,
+  TerminalInterface as VCTerminalInterface,
+} from "viewer-core";
+import { PyodideEngineDriver } from "./engine/pyodide-driver";
+import { TerminalInterface, FilesInterface } from "./pyodide-console";
 import {
   TabsState,
   Tab,
@@ -23,22 +25,63 @@ import Plot from "./components/Plot";
 
 const SCRIPTS_DIR = "/home/pyodide";
 
+// Render a driver EvalResult's records to the xterm terminal.
+//   source  -> echoed like a REPL (only when echoSource, e.g. editor "Run")
+//   stdout  -> plain line(s)
+//   stderr  -> red line(s)
+//   value   -> the Python repr on its own line
+//   error   -> the concise error message (last traceback line) in red
+//   figure  -> skipped here; rendered by the PlotSink instead
+// When echoSource is set we also emit a trailing ">>> " prompt, matching the
+// old writeConsole(echoLines=true) behavior for editor-run / autorun code.
+function writeRecords(
+  term: TerminalInterface,
+  records: OutputRecord[],
+  echoSource: boolean
+): void {
+  for (const rec of records) {
+    switch (rec.kind) {
+      case "source":
+        if (echoSource) {
+          rec.text.split("\n").forEach((line, i) => {
+            if (i === 0) term.write(`${line}\r\n`);
+            else if (line.trim()) term.write(`... ${line}\r\n`);
+          });
+        }
+        break;
+      case "stdout":
+        term.write(`${rec.text.replace(/\n/g, "\r\n")}\r\n`);
+        break;
+      case "stderr":
+        term.write(`\x1b[31m${rec.text.replace(/\n/g, "\r\n")}\x1b[0m\r\n`);
+        break;
+      case "value":
+        term.write(`${rec.text}\r\n`);
+        break;
+      case "error":
+        term.write(`\x1b[31m${rec.message}\x1b[0m\r\n`);
+        break;
+      case "figure":
+      case "html":
+        // figures are rendered via the PlotSink; html is not surfaced in the terminal
+        break;
+    }
+  }
+  if (echoSource) term.write(">>> ");
+}
+
 export default function App() {
   const config = parseUrlConfig();
   const [loading, setLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState("Loading Pyodide...");
 
-  const pyConsoleRef = useRef<PyodideConsole | null>(null);
+  const driverRef = useRef<PyodideEngineDriver | null>(null);
   const initializedRef = useRef(false);
   const terminalInterfaceRef = useRef<TerminalInterface>({
     println: () => {},
     write: () => {},
     read: () => Promise.reject(new Error("Terminal not ready")),
     clear: () => {},
-  });
-  const plotInterfaceRef = useRef<PlotInterface>({
-    newPlot: () => {},
-    drawImage: () => {},
   });
   const filesInterfaceRef = useRef<FilesInterface>({
     refreshFilesystem: () => Promise.resolve(),
@@ -47,6 +90,9 @@ export default function App() {
     getOpenFilePaths: () => [],
   });
   const rightPanelRef = useRef<RightPanelTabsRef>(null);
+
+  // Plot panel state: figures pushed by the driver's PlotSink.
+  const [figures, setFigures] = useState<FigureBlob[]>([]);
 
   // Tab state management - use files array if present, fall back to legacy code param
   const [tabsState, setTabsState] = useState<TabsState>(() => {
@@ -60,24 +106,15 @@ export default function App() {
   // Current working directory for terminal display
   const [cwd, setCwd] = useState("~/");
 
-  // Auto-save functionality
-  const saveTabToFs = useCallback((tab: Tab) => {
-    if (!pyConsoleRef.current?.isReady()) return;
-
-    const pyodide = pyConsoleRef.current.pyodide;
-
-    // Ensure scripts directory exists
-    try {
-      pyodide.FS.mkdir(SCRIPTS_DIR);
-    } catch {
-      // Directory may already exist
-    }
+  // Auto-save functionality (trivial write -> use the contract's driver.fs)
+  const saveTabToFs = useCallback(async (tab: Tab) => {
+    const driver = driverRef.current;
+    if (!driver) return;
 
     const savePath = tab.filePath || `${SCRIPTS_DIR}/${tab.name}`;
 
     try {
-      const encoder = new TextEncoder();
-      pyodide.FS.writeFile(savePath, encoder.encode(tab.content));
+      await driver.fs.writeFile(savePath, new TextEncoder().encode(tab.content));
 
       // Update tab to mark as saved
       setTabsState((prev) => ({
@@ -164,19 +201,20 @@ export default function App() {
 
   const handleTabRename = useCallback(
     (tabId: string, newName: string) => {
+      const driver = driverRef.current;
       setTabsState((prev) => {
         const tab = prev.tabs.find((t) => t.id === tabId);
         if (!tab) return prev;
 
         // Update filePath if the tab was already saved
         let newFilePath = tab.filePath;
-        if (tab.filePath && pyConsoleRef.current?.isReady()) {
+        if (tab.filePath && driver) {
           const dir = tab.filePath.substring(0, tab.filePath.lastIndexOf("/"));
           newFilePath = `${dir}/${newName}`;
 
-          // Rename file in filesystem
+          // Rename file in filesystem (synchronous FS work -> pyodide accessor)
           try {
-            const pyodide = pyConsoleRef.current.pyodide;
+            const pyodide = driver.pyodide;
             const content = pyodide.FS.readFile(tab.filePath, { encoding: "utf8" });
             pyodide.FS.writeFile(newFilePath, content);
             pyodide.FS.unlink(tab.filePath);
@@ -205,11 +243,12 @@ export default function App() {
     }
   }, [tabsState.tabs, tabsState.activeTabId, saveTabToFs]);
 
-  // Update cwd display
+  // Update cwd display (runPython work -> pyodide accessor)
   const updateCwd = useCallback(() => {
-    if (!pyConsoleRef.current?.isReady()) return;
+    const driver = driverRef.current;
+    if (!driver) return;
     try {
-      const currentDir = pyConsoleRef.current.pyodide.runPython("import os; os.getcwd()");
+      const currentDir = driver.pyodide.runPython("import os; os.getcwd()") as string;
       // Convert /home to ~/
       const displayCwd = currentDir.replace(/^\/home\/?/, "~/") || "~/";
       setCwd(displayCwd);
@@ -255,25 +294,25 @@ export default function App() {
     };
   }, [tabsState.tabs]);
 
+  // Editor "Run": execute a block via the driver and render its records.
   const runCode = useCallback(async (code: string) => {
-    if (pyConsoleRef.current) {
-      await pyConsoleRef.current.writeConsole(code);
-      updateCwd();
-      rightPanelRef.current?.refreshEnvironment();
-    }
+    const driver = driverRef.current;
+    if (!driver) return;
+    const result = await driver.evalConsole(code);
+    writeRecords(terminalInterfaceRef.current, result.records, true);
+    updateCwd();
+    rightPanelRef.current?.refreshEnvironment();
   }, [updateCwd]);
 
-  const getCompletions = useCallback((line: string): string[] => {
-    if (pyConsoleRef.current) {
-      return pyConsoleRef.current.complete(line);
-    }
+  const getCompletions = useCallback((_line: string): string[] => {
+    // TODO: driver.complete({ code, offset }) is async, but the Terminal's
+    // completion hook is synchronous. Wire an async completion bridge to surface
+    // these; returning [] here keeps the build/UI working in the meantime.
     return [];
   }, []);
 
   const interruptExecution = useCallback(() => {
-    if (pyConsoleRef.current) {
-      pyConsoleRef.current.interrupt();
-    }
+    driverRef.current?.interrupt();
   }, []);
 
   useEffect(() => {
@@ -283,27 +322,76 @@ export default function App() {
 
     const init = async () => {
       try {
-        setLoadingMessage("Loading Pyodide runtime...");
+        const driver = new PyodideEngineDriver();
 
-        const pyConsole = await initPyConsole(
-          terminalInterfaceRef.current,
-          plotInterfaceRef.current,
-          config.packages
-        );
+        // PlotSink: the driver pushes each captured FigureBlob here after a run.
+        const plotSink: PlotSink = {
+          push: (fig) => setFigures((prev) => [...prev, fig]),
+          clear: () => setFigures([]),
+        };
 
-        pyConsoleRef.current = pyConsole;
+        // The driver's boot() does not consume the terminal, but the contract
+        // requires one; forward what it might use to the xterm interface.
+        const terminalAdapter: VCTerminalInterface = {
+          write: (t) => terminalInterfaceRef.current.write(t),
+          clear: () => terminalInterfaceRef.current.clear(),
+          onInput: () => () => {},
+        };
+
+        const viewerConfig: ViewerConfig = {
+          schemaVersion: 2,
+          engine: "pyodide",
+          engineVersion: "0.26.1",
+          projectName: "pyodide-repl",
+          panels: {
+            editor: config.mode.editor,
+            terminal: config.mode.terminal,
+            files: config.mode.files,
+            plot: config.mode.plot,
+          },
+          packages: { install: config.packages },
+        };
+
+        await driver.boot({
+          config: viewerConfig,
+          terminal: terminalAdapter,
+          plot: plotSink,
+          onStatus: setLoadingMessage,
+        });
+
+        // Preload matplotlib so plots render out of the box. The driver has
+        // already set the non-interactive Agg backend; eval_code_async does not
+        // auto-install imports, so without this `import matplotlib` would fail.
+        setLoadingMessage("Loading matplotlib...");
+        try {
+          await driver.pyodide.loadPackage("matplotlib");
+        } catch {
+          // Plotting will be unavailable, but the REPL still works.
+        }
+
+        // Install any user-requested packages.
+        if (config.packages.length > 0) {
+          setLoadingMessage("Installing packages...");
+          terminalInterfaceRef.current.write("Installing packages...\r\n");
+          await driver.installPackages(config.packages, (p) => {
+            if (p.phase === "installing") {
+              terminalInterfaceRef.current.write(`  Installing ${p.name}...\r\n`);
+            }
+          });
+        }
+
+        driverRef.current = driver;
 
         setLoadingMessage("Ready!");
         setLoading(false);
 
         // Show welcome message
-        terminalInterfaceRef.current.println("Pyodide REPL ready.");
-        const interruptMsg = pyConsole.interruptAvailable
-          ? ' Use Ctrl+C to interrupt.'
-          : '';
-        terminalInterfaceRef.current.println(
-          `Type Python code and press Enter.${interruptMsg}`
-        );
+        const term = terminalInterfaceRef.current;
+        term.println("Pyodide REPL ready.");
+        const interruptMsg = driver.interruptSupported
+          ? " Use Ctrl+C to interrupt."
+          : "";
+        term.println(`Type Python code and press Enter.${interruptMsg}`);
 
         // Handle autorun if enabled
         if (config.autorun) {
@@ -311,27 +399,43 @@ export default function App() {
             // Run all files in order
             for (const file of config.files) {
               if (file.content.trim()) {
-                terminalInterfaceRef.current.write(`>>> # Running ${file.name}...\r\n`);
-                terminalInterfaceRef.current.write(`>>> `);
-                await pyConsole.writeConsole(file.content, true);
+                term.write(`>>> # Running ${file.name}...\r\n`);
+                term.write(">>> ");
+                const result = await driver.evalConsole(file.content);
+                writeRecords(term, result.records, true);
               }
             }
           } else if (config.code) {
             // Legacy: run single code string
-            terminalInterfaceRef.current.write(`>>> `);
-            await pyConsole.writeConsole(config.code, true);
+            term.write(">>> ");
+            const result = await driver.evalConsole(config.code);
+            writeRecords(term, result.records, true);
           }
+          updateCwd();
+          rightPanelRef.current?.refreshEnvironment();
         }
 
-        // Start the REPL loop
+        // Start the REPL loop. evalConsole is request/response, so we read a
+        // line, submit it, and render the returned records. Incomplete input
+        // (open block, unfinished bracket) accumulates behind a "... " prompt.
         const replLoop = async () => {
+          let buffer = "";
           while (true) {
             try {
-              const input = await terminalInterfaceRef.current.read(">>> ");
-              if (input.trim()) {
-                // Don't echo - user already typed the input and sees it
-                await pyConsole.writeConsole(input, false);
+              const input = await term.read(buffer ? "... " : ">>> ");
+              const code = buffer ? `${buffer}\n${input}` : input;
+              if (!code.trim()) {
+                buffer = "";
+                continue;
               }
+              const result = await driver.evalConsole(code);
+              if (result.incomplete) {
+                buffer = code;
+                continue;
+              }
+              buffer = "";
+              // Don't echo source - readline already showed what the user typed.
+              writeRecords(term, result.records, false);
               // Update cwd and environment after each command
               updateCwd();
               rightPanelRef.current?.refreshEnvironment();
@@ -352,7 +456,7 @@ export default function App() {
     };
 
     init();
-  }, [config.code, config.files, config.packages, config.autorun, updateCwd]);
+  }, [config.code, config.files, config.packages, config.autorun, config.mode, updateCwd]);
 
   const showLeftPanel = config.mode.editor || config.mode.terminal;
   const showRightPanel = config.mode.files || config.mode.plot;
@@ -415,7 +519,7 @@ export default function App() {
                   <Panel defaultSize={35} minSize={10}>
                     <RightPanelTabs
                       ref={rightPanelRef}
-                      pyConsoleRef={pyConsoleRef}
+                      driverRef={driverRef}
                       filesInterface={filesInterfaceRef.current}
                     />
                   </Panel>
@@ -424,7 +528,7 @@ export default function App() {
               )}
               {config.mode.plot && (
                 <Panel defaultSize={65} minSize={10}>
-                  <Plot plotInterface={plotInterfaceRef.current} />
+                  <Plot figures={figures} onClear={() => setFigures([])} />
                 </Panel>
               )}
             </PanelGroup>

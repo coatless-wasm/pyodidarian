@@ -1,127 +1,78 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FaArrowCircleLeft,
   FaArrowCircleRight,
   FaRegSave,
   FaTrashAlt,
 } from "react-icons/fa";
-import { PlotInterface } from "../pyodide-console";
+import type { FigureBlob } from "viewer-core";
 import "./Plot.css";
 
 interface PlotProps {
-  plotInterface: PlotInterface;
+  figures: FigureBlob[];
+  onClear: () => void;
 }
 
-export default function Plot({ plotInterface }: PlotProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const figureElements = useRef<HTMLElement[]>([]);
+// Renders the figures pushed by the driver's PlotSink (PNG blobs from the Agg
+// backend) as a simple image gallery with prev/next/save/clear controls.
+export default function Plot({ figures, onClear }: PlotProps) {
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
-  const [plotCount, setPlotCount] = useState(0);
 
-  // Update which figure is visible
-  const updateDisplay = useCallback(() => {
-    figureElements.current.forEach((fig, i) => {
-      if (i === selectedIndex) {
-        fig.style.display = "";
-      } else {
-        fig.style.display = "none";
-      }
-    });
-  }, [selectedIndex]);
-
+  // Build an object URL per figure; revoke them when the set changes / unmounts.
+  const urls = useMemo(
+    () =>
+      figures.map((f) =>
+        URL.createObjectURL(new Blob([f.bytes], { type: f.mime }))
+      ),
+    [figures]
+  );
   useEffect(() => {
-    updateDisplay();
-  }, [updateDisplay]);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    // Set matplotlib target
-    (document as any).pyodideMplTarget = containerRef.current;
-
-    // Set up the plot interface (fallback for non-matplotlib use)
-    plotInterface.newPlot = () => {
-      // For non-matplotlib use - matplotlib_pyodide handles its own
-    };
-
-    plotInterface.drawImage = () => {
-      // For non-matplotlib use - matplotlib_pyodide handles its own
-    };
-
-    // Use MutationObserver to detect matplotlib figures
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (node instanceof HTMLElement) {
-            // matplotlib_pyodide adds div elements with figure structure
-            // Look for elements that contain canvas (matplotlib figures)
-            const hasCanvas = node.querySelector("canvas") !== null;
-            const isFigure = node.classList.contains("matplotlib") ||
-                            node.tagName === "DIV" && hasCanvas;
-
-            if (isFigure && !figureElements.current.includes(node)) {
-              figureElements.current.push(node);
-              const newCount = figureElements.current.length;
-              setPlotCount(newCount);
-              setSelectedIndex(newCount - 1);
-            }
-          }
-        }
-      }
-    });
-
-    observer.observe(containerRef.current, {
-      childList: true,
-      subtree: false,
-    });
-
     return () => {
-      observer.disconnect();
-      (document as any).pyodideMplTarget = undefined;
+      urls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [plotInterface]);
+  }, [urls]);
+
+  // Auto-select the newest figure as it arrives; keep the index in range.
+  const prevLenRef = useRef(0);
+  useEffect(() => {
+    if (figures.length === 0) {
+      setSelectedIndex(-1);
+    } else if (figures.length > prevLenRef.current) {
+      setSelectedIndex(figures.length - 1);
+    } else if (selectedIndex >= figures.length) {
+      setSelectedIndex(figures.length - 1);
+    }
+    prevLenRef.current = figures.length;
+  }, [figures.length, selectedIndex]);
+
+  const plotCount = figures.length;
 
   const prevPlot = () => {
-    if (selectedIndex > 0) {
-      setSelectedIndex(selectedIndex - 1);
-    }
+    setSelectedIndex((i) => Math.max(0, i - 1));
   };
 
   const nextPlot = () => {
-    if (selectedIndex < figureElements.current.length - 1) {
-      setSelectedIndex(selectedIndex + 1);
-    }
+    setSelectedIndex((i) => Math.min(plotCount - 1, i + 1));
   };
 
   const savePlot = () => {
-    if (selectedIndex < 0 || selectedIndex >= figureElements.current.length) return;
-
-    const figure = figureElements.current[selectedIndex];
-    if (!figure) return;
-
-    // Find the canvas inside the matplotlib figure
-    const canvas = figure.querySelector("canvas");
-    if (!canvas) return;
-
+    if (selectedIndex < 0 || selectedIndex >= plotCount) return;
     const link = document.createElement("a");
     link.download = `plot_${selectedIndex + 1}.png`;
-    link.href = canvas.toDataURL("image/png");
+    link.href = urls[selectedIndex];
     link.click();
     link.remove();
   };
 
   const clearPlots = () => {
     if (!confirm("Clear all plots?")) return;
-
-    // Remove all figure elements from DOM
-    figureElements.current.forEach((fig) => {
-      fig.remove();
-    });
-
-    figureElements.current = [];
-    setSelectedIndex(-1);
-    setPlotCount(0);
+    onClear();
   };
+
+  const currentUrl =
+    selectedIndex >= 0 && selectedIndex < urls.length
+      ? urls[selectedIndex]
+      : null;
 
   return (
     <div className="plot-panel" role="region" aria-label="Plot Pane">
@@ -164,7 +115,14 @@ export default function Plot({ plotInterface }: PlotProps) {
         </div>
       </div>
       <div className="plot-background">
-        <div ref={containerRef} className="plot-container" id="plot-container" />
+        <div className="plot-container" id="plot-container">
+          {currentUrl && (
+            <img
+              src={currentUrl}
+              alt={`Plot ${selectedIndex + 1} of ${plotCount}`}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

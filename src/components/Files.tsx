@@ -13,11 +13,13 @@ import {
   FaSyncAlt,
 } from "react-icons/fa";
 import JSZip from "jszip";
-import { PyodideConsole, FilesInterface } from "../pyodide-console";
+import type { PyodideInterface } from "pyodide";
+import { FilesInterface } from "../pyodide-console";
+import { PyodideEngineDriver } from "../engine/pyodide-driver";
 import "./Files.css";
 
 interface FilesProps {
-  pyConsoleRef: React.MutableRefObject<PyodideConsole | null>;
+  driverRef: React.MutableRefObject<PyodideEngineDriver | null>;
   filesInterface: FilesInterface;
 }
 
@@ -38,7 +40,7 @@ const FolderIcon = ({ isOpen }: { isOpen: boolean }) =>
 let nodeIdCounter = 1;
 
 function buildTreeFromFS(
-  pyodide: PyodideConsole["pyodide"],
+  pyodide: PyodideInterface,
   path: string = "/home/pyodide"
 ): TreeNode {
   const id = nodeIdCounter++;
@@ -95,7 +97,7 @@ function buildTreeFromFS(
   }
 }
 
-export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
+export default function Files({ driverRef, filesInterface }: FilesProps) {
   const [treeData, setTreeData] = useState<INode[]>(
     flattenTree({ name: "", children: [] })
   );
@@ -104,10 +106,10 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
   const uploadRef = useRef<HTMLInputElement>(null);
 
   const refreshFilesystem = useCallback(async () => {
-    if (!pyConsoleRef.current) return;
+    if (!driverRef.current) return;
 
     nodeIdCounter = 1;
-    const tree = buildTreeFromFS(pyConsoleRef.current.pyodide);
+    const tree = buildTreeFromFS(driverRef.current.pyodide);
     const flatTree = flattenTree({
       name: "root",
       children: [tree],
@@ -125,21 +127,21 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
     });
 
     setTreeData(flatTree);
-  }, [pyConsoleRef]);
+  }, [driverRef]);
 
   useEffect(() => {
     filesInterface.refreshFilesystem = refreshFilesystem;
 
-    // Initial load
+    // Initial load once the driver has booted
     const checkReady = setInterval(() => {
-      if (pyConsoleRef.current?.isReady()) {
+      if (driverRef.current) {
         clearInterval(checkReady);
         refreshFilesystem();
       }
     }, 500);
 
     return () => clearInterval(checkReady);
-  }, [filesInterface, pyConsoleRef, refreshFilesystem]);
+  }, [filesInterface, driverRef, refreshFilesystem]);
 
   const getNodePath = (node: INode): string => {
     return (node.metadata?.path as string) || "";
@@ -155,7 +157,7 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
   };
 
   const handleUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    if (!pyConsoleRef.current || !selectedNode || !e.target.files?.[0]) return;
+    if (!driverRef.current || !selectedNode || !e.target.files?.[0]) return;
 
     const file = e.target.files[0];
     const reader = new FileReader();
@@ -168,7 +170,7 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
         : `${path.substring(0, path.lastIndexOf("/"))}/${file.name}`;
 
       try {
-        pyConsoleRef.current!.pyodide.FS.writeFile(targetPath, data);
+        driverRef.current!.pyodide.FS.writeFile(targetPath, data);
         await refreshFilesystem();
       } catch (err) {
         console.error("Failed to upload file:", err);
@@ -183,7 +185,7 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
   };
 
   const handleDownload = async () => {
-    if (!pyConsoleRef.current || !selectedNode) return;
+    if (!driverRef.current || !selectedNode) return;
 
     const path = getNodePath(selectedNode);
 
@@ -203,21 +205,21 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
       const zip = new JSZip();
 
       const addToZip = async (zipFolder: JSZip, dirPath: string) => {
-        const entries = pyConsoleRef.current!.pyodide.FS.readdir(dirPath).filter(
+        const entries = driverRef.current!.pyodide.FS.readdir(dirPath).filter(
           (e: string) => e !== "." && e !== ".."
         );
 
         for (const entry of entries) {
           const fullPath = `${dirPath}/${entry}`;
           try {
-            const stat = pyConsoleRef.current!.pyodide.FS.stat(fullPath);
-            if (pyConsoleRef.current!.pyodide.FS.isDir(stat.mode)) {
+            const stat = driverRef.current!.pyodide.FS.stat(fullPath);
+            if (driverRef.current!.pyodide.FS.isDir(stat.mode)) {
               const subFolder = zipFolder.folder(entry);
               if (subFolder) {
                 await addToZip(subFolder, fullPath);
               }
             } else {
-              const data = pyConsoleRef.current!.pyodide.FS.readFile(fullPath);
+              const data = driverRef.current!.pyodide.FS.readFile(fullPath);
               zipFolder.file(entry, data, { binary: true });
             }
           } catch {
@@ -231,13 +233,13 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
       downloadFile(`${selectedNode.name}.zip`, data);
     } else {
       // Download single file
-      const data = pyConsoleRef.current.pyodide.FS.readFile(path);
+      const data = driverRef.current.pyodide.FS.readFile(path);
       downloadFile(selectedNode.name, data);
     }
   };
 
   const handleNewFile = async () => {
-    if (!pyConsoleRef.current) return;
+    if (!driverRef.current) return;
 
     const name = prompt("Enter file name:");
     if (!name) return;
@@ -255,7 +257,7 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
     const fullPath = `${targetDir}/${name}`;
 
     try {
-      pyConsoleRef.current.pyodide.FS.writeFile(fullPath, "");
+      driverRef.current.pyodide.FS.writeFile(fullPath, "");
       await refreshFilesystem();
     } catch (err) {
       console.error("Failed to create file:", err);
@@ -263,7 +265,7 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
   };
 
   const handleNewDirectory = async () => {
-    if (!pyConsoleRef.current) return;
+    if (!driverRef.current) return;
 
     const name = prompt("Enter directory name:");
     if (!name) return;
@@ -281,7 +283,7 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
     const fullPath = `${targetDir}/${name}`;
 
     try {
-      pyConsoleRef.current.pyodide.FS.mkdir(fullPath);
+      driverRef.current.pyodide.FS.mkdir(fullPath);
       await refreshFilesystem();
     } catch (err) {
       console.error("Failed to create directory:", err);
@@ -289,11 +291,11 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
   };
 
   const handleOpenInEditor = () => {
-    if (!pyConsoleRef.current || !selectedNode || isFolder(selectedNode)) return;
+    if (!driverRef.current || !selectedNode || isFolder(selectedNode)) return;
 
     const path = getNodePath(selectedNode);
     try {
-      const data = pyConsoleRef.current.pyodide.FS.readFile(path, {
+      const data = driverRef.current.pyodide.FS.readFile(path, {
         encoding: "utf8",
       });
       filesInterface.openFileInEditor(path, data);
@@ -303,7 +305,7 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
   };
 
   const handleDelete = async () => {
-    if (!pyConsoleRef.current || !selectedNode) return;
+    if (!driverRef.current || !selectedNode) return;
 
     const path = getNodePath(selectedNode);
     if (!confirm(`Delete ${selectedNode.name}?`)) return;
@@ -312,26 +314,26 @@ export default function Files({ pyConsoleRef, filesInterface }: FilesProps) {
       if (isFolder(selectedNode)) {
         // Recursively delete directory contents
         const deleteRecursive = (dirPath: string) => {
-          const entries = pyConsoleRef.current!.pyodide.FS.readdir(dirPath).filter(
+          const entries = driverRef.current!.pyodide.FS.readdir(dirPath).filter(
             (e: string) => e !== "." && e !== ".."
           );
 
           for (const entry of entries) {
             const fullPath = `${dirPath}/${entry}`;
-            const stat = pyConsoleRef.current!.pyodide.FS.stat(fullPath);
-            if (pyConsoleRef.current!.pyodide.FS.isDir(stat.mode)) {
+            const stat = driverRef.current!.pyodide.FS.stat(fullPath);
+            if (driverRef.current!.pyodide.FS.isDir(stat.mode)) {
               deleteRecursive(fullPath);
             } else {
-              pyConsoleRef.current!.pyodide.FS.unlink(fullPath);
+              driverRef.current!.pyodide.FS.unlink(fullPath);
             }
           }
 
-          pyConsoleRef.current!.pyodide.FS.rmdir(dirPath);
+          driverRef.current!.pyodide.FS.rmdir(dirPath);
         };
 
         deleteRecursive(path);
       } else {
-        pyConsoleRef.current.pyodide.FS.unlink(path);
+        driverRef.current.pyodide.FS.unlink(path);
       }
 
       await refreshFilesystem();

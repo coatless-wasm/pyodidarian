@@ -7,7 +7,9 @@
     "build": "tsx build.ts",
     "watch": "tsx build.ts --watch",
     "serve": "node server.js",
-    "start": "npm run build && npm run serve"
+    "start": "npm run build && npm run serve",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
     "react": "^18.2.0",
@@ -25,10 +27,12 @@
     "@codemirror/view": "^6.15.0",
     "@codemirror/commands": "^6.2.4",
     "@codemirror/theme-one-dark": "^6.1.2",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "viewer-core": "file:../viewer-core"
   },
   "devDependencies": {
     "pyodide": "^0.26.1",
+    "vitest": "^2.0.0",
     "typescript": "^5.0.0",
     "esbuild": "^0.25.0",
     "tsx": "^4.8.2",

@@ -24,7 +24,8 @@
   overflow: hidden;
 }
 
-.plot-container canvas {
+.plot-container canvas,
+.plot-container img {
   display: block;
   max-width: 100%;
   max-height: 100%;

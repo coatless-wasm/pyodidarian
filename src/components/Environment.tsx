@@ -1,13 +1,12 @@
 import { useState, useEffect, useCallback, useImperativeHandle, forwardRef } from "react";
 import { FaSyncAlt } from "react-icons/fa";
-import { PyodideConsole } from "../pyodide-console";
+import { PyodideEngineDriver } from "../engine/pyodide-driver";
 import "./Environment.css";
 
 interface PythonVariable {
   name: string;
   type: string;
   value: string;
-  isScalar: boolean;
 }
 
 export interface EnvironmentRef {
@@ -15,13 +14,13 @@ export interface EnvironmentRef {
 }
 
 interface EnvironmentProps {
-  pyConsoleRef: React.MutableRefObject<PyodideConsole | null>;
+  driverRef: React.MutableRefObject<PyodideEngineDriver | null>;
 }
 
 type EnvironmentTab = "variables" | "modules";
 
 const Environment = forwardRef<EnvironmentRef, EnvironmentProps>(
-  ({ pyConsoleRef }, ref) => {
+  ({ driverRef }, ref) => {
     const [variables, setVariables] = useState<PythonVariable[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [activeSubTab, setActiveSubTab] = useState<EnvironmentTab>("variables");
@@ -33,62 +32,46 @@ const Environment = forwardRef<EnvironmentRef, EnvironmentProps>(
         : variables.filter((v) => v.type === "module");
 
     const refreshVariables = useCallback(async () => {
-      if (!pyConsoleRef.current?.isReady()) return;
+      const driver = driverRef.current;
+      if (!driver) return;
 
       setIsLoading(true);
       try {
-        const result = pyConsoleRef.current.pyodide.runPython(`
-import json as _json
-
-_vars = []
-_skip = {'__builtins__', '__name__', '__doc__', '__package__', '__loader__',
-         '__spec__', '_repl_helper', '_completer', '_get_completions',
-         '_AutoInstallFinder', '_result', '_code', '_compiled', '_json', '_vars', '_skip'}
-
-for _name, _val in list(globals().items()):
-    if _name.startswith('_') or _name in _skip:
-        continue
-    try:
-        _t = type(_val).__name__
-        _is_scalar = isinstance(_val, (int, float, str, bool, type(None)))
-        if _is_scalar:
-            _v = repr(_val)
-            if len(_v) > 50:
-                _v = _v[:47] + '...'
-        else:
-            _v = f'<{_t}>'
-        _vars.append({'name': _name, 'type': _t, 'value': _v, 'isScalar': _is_scalar})
-    except:
-        pass
-
-_json.dumps(sorted(_vars, key=lambda x: x['name']))
-`);
-        const parsed = JSON.parse(result) as PythonVariable[];
-        setVariables(parsed);
+        // inspectEnvironment() already excludes dunder/underscore names and the
+        // driver's boot-time internals, and reports each name's type + repr.
+        const entries = await driver.inspectEnvironment();
+        const vars: PythonVariable[] = entries
+          .map((e) => ({
+            name: e.name,
+            type: e.type,
+            value: e.summary ?? `<${e.type}>`,
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        setVariables(vars);
       } catch (err) {
         console.error("Failed to get variables:", err);
         setVariables([]);
       } finally {
         setIsLoading(false);
       }
-    }, [pyConsoleRef]);
+    }, [driverRef]);
 
     // Expose refresh method via ref
     useImperativeHandle(ref, () => ({
       refresh: refreshVariables,
     }));
 
-    // Initial load when pyodide is ready
+    // Initial load once the driver has booted
     useEffect(() => {
       const checkReady = setInterval(() => {
-        if (pyConsoleRef.current?.isReady()) {
+        if (driverRef.current) {
           clearInterval(checkReady);
           refreshVariables();
         }
       }, 500);
 
       return () => clearInterval(checkReady);
-    }, [pyConsoleRef, refreshVariables]);
+    }, [driverRef, refreshVariables]);
 
     return (
       <div className="environment-panel" role="region" aria-label="Environment Pane">
