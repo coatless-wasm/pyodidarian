@@ -1,0 +1,59 @@
+.plot-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--bg-primary);
+}
+
+.plot-background {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-secondary);
+  overflow: auto;
+  padding: 16px;
+}
+
+.plot-container {
+  max-width: 100%;
+  max-height: 100%;
+  background-color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.plot-container canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.plot-counter {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 0 8px;
+  min-width: 60px;
+  text-align: center;
+}
+
+/* Empty state */
+.plot-container:empty::after {
+  content: "Plots will appear here";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  min-height: 150px;
+  color: var(--text-disabled);
+  font-size: 14px;
+  font-style: italic;
+}
+
+@media (prefers-color-scheme: dark) {
+  .plot-container {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+}

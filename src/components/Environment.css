@@ -1,0 +1,130 @@
+.environment-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--bg-primary);
+}
+
+.environment-table {
+  flex: 1;
+  overflow: auto;
+  padding: 0;
+}
+
+.environment-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.environment-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.environment-table th {
+  text-align: left;
+  padding: 6px 8px;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.environment-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+}
+
+.environment-table tbody tr:hover {
+  background-color: var(--bg-secondary);
+}
+
+.var-name {
+  font-family: Menlo, Monaco, "Courier New", monospace;
+  color: var(--accent-color, #007acc);
+}
+
+.var-type {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.var-value {
+  font-family: Menlo, Monaco, "Courier New", monospace;
+  word-break: break-all;
+  max-width: 200px;
+}
+
+.environment-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+.environment-panel .refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background-color: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.environment-panel .refresh-btn:hover:not(:disabled) {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.environment-panel .refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.environment-sub-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.environment-sub-tabs button {
+  padding: 2px 8px;
+  font-size: 11px;
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.environment-sub-tabs button:hover {
+  background-color: var(--bg-tertiary, var(--bg-primary));
+  color: var(--text-primary);
+}
+
+.environment-sub-tabs button.active {
+  background-color: var(--accent-color, #007acc);
+  border-color: var(--accent-color, #007acc);
+  color: white;
+}

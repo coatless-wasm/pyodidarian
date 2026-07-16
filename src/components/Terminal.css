@@ -1,0 +1,31 @@
+.terminal-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--bg-primary);
+}
+
+.terminal-container {
+  flex: 1;
+  padding: 4px 8px;
+  overflow: hidden;
+}
+
+.terminal-container .xterm {
+  height: 100%;
+}
+
+.terminal-container .xterm-viewport {
+  overflow-y: auto !important;
+}
+
+.terminal-container .xterm-screen {
+  height: 100%;
+}
+
+.terminal-cwd {
+  font-family: Menlo, Monaco, "Courier New", monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: 8px;
+}

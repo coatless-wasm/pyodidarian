@@ -1,0 +1,39 @@
+{
+  "name": "pyodide-repl",
+  "version": "1.0.0",
+  "description": "Standalone Pyodide REPL Editor with 4-panel layout",
+  "type": "module",
+  "scripts": {
+    "build": "tsx build.ts",
+    "watch": "tsx build.ts --watch",
+    "serve": "node server.js",
+    "start": "npm run build && npm run serve"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-resizable-panels": "^2.0.19",
+    "react-accessible-treeview": "^2.6.1",
+    "react-icons": "^4.10.1",
+    "@xterm/xterm": "^5.5.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "xterm-readline": "^1.1.2",
+    "codemirror": "^6.0.1",
+    "@codemirror/lang-python": "^6.1.6",
+    "@codemirror/autocomplete": "^6.8.1",
+    "@codemirror/state": "^6.2.1",
+    "@codemirror/view": "^6.15.0",
+    "@codemirror/commands": "^6.2.4",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "pyodide": "^0.26.1",
+    "typescript": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.8.2",
+    "@types/react": "^18.2.15",
+    "@types/react-dom": "^18.2.7",
+    "@types/node": "^20.0.0"
+  }
+}

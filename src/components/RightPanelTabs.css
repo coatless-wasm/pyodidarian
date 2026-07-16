@@ -1,0 +1,40 @@
+.right-panel-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--bg-primary);
+}
+
+.right-panel-tab-bar {
+  display: flex;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.right-tab {
+  padding: 8px 16px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.right-tab:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-tertiary, var(--bg-primary));
+}
+
+.right-tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-color, #007acc);
+}
+
+.right-panel-content {
+  flex: 1;
+  overflow: hidden;
+}

@@ -1,0 +1,67 @@
+.files-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--bg-primary);
+}
+
+.files-tree {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.files-tree .tree-node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  border-left: 2px solid transparent;
+  transition: all 0.1s ease;
+}
+
+.files-tree .tree-node:hover {
+  background-color: var(--bg-secondary);
+}
+
+.files-tree .tree-node[aria-selected="true"] {
+  background-color: var(--bg-tertiary);
+  border-left-color: var(--accent-color);
+}
+
+.files-tree .icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.files-tree .icon-folder {
+  color: var(--folder-color);
+}
+
+.files-tree .node-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files-loading {
+  color: var(--text-secondary);
+  font-style: italic;
+  padding: 16px;
+  text-align: center;
+}
+
+/* Tree view base styles */
+.files-tree ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.files-tree li {
+  list-style: none;
+}
