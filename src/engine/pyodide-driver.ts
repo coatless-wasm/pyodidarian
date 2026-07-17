@@ -46,8 +46,18 @@ export class PyodideEngineDriver implements EngineDriver {
       this.interruptBuffer = new Uint8Array(new SharedArrayBuffer(1));
       this.py.setInterruptBuffer(this.interruptBuffer);
     }
-    // Non-interactive Agg backend BEFORE any pyplot import.
-    await this.py.runPythonAsync(`import os\nos.environ['MPLBACKEND'] = 'agg'`);
+    // Non-interactive Agg backend BEFORE any pyplot import. Figures are auto-captured after
+    // each eval, so plt.show() is a no-op by design; silence matplotlib's spurious
+    // "Matplotlib is currently using agg ... cannot show the figure" warning it would emit.
+    // matplotlib's plt.show() under Agg warns; the wording differs across matplotlib
+    // versions ("Matplotlib is currently using agg..." pre-3.9, "FigureCanvasAgg is
+    // non-interactive..." in newer builds shipped with Pyodide 314). Silence both.
+    await this.py.runPythonAsync(
+      `import os, warnings\n` +
+      `os.environ['MPLBACKEND'] = 'agg'\n` +
+      `warnings.filterwarnings('ignore', message='Matplotlib is currently using agg')\n` +
+      `warnings.filterwarnings('ignore', message='FigureCanvasAgg is non-interactive')`,
+    );
     this._eval = makeEvaluator(this.py);
     const bootNames = await this.py.runPythonAsync(`list(globals().keys())`);
     this.bootGlobals = new Set<string>((bootNames?.toJs ? bootNames.toJs() : bootNames) as string[]);

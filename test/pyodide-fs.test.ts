@@ -36,4 +36,10 @@ describe("pyodide EngineFS", () => {
     await fs.rm("/tmp/r");
     expect(await fs.exists("/tmp/r")).toBe(false);
   });
+  it("cwd() returns a non-empty absolute path string", async () => {
+    const dir = await fs.cwd!();
+    expect(typeof dir).toBe("string");
+    expect(dir.length).toBeGreaterThan(0);
+    expect(dir.startsWith("/")).toBe(true);
+  });
 });

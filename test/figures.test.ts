@@ -24,4 +24,12 @@ describe("matplotlib Agg capture", () => {
     expect(png.bytes.slice(0, 8)).toEqual(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])); // PNG magic
     expect(pushed.length).toBeGreaterThanOrEqual(1);
   }, 60000);
+
+  it("emits no warning on plt.show() regardless of matplotlib version", async () => {
+    const r = await d.evalConsole("import matplotlib.pyplot as plt\nplt.plot([1,2,3])\nplt.show()");
+    // plt.show() under Agg produces no stderr (version-robust: covers both the old
+    // "non-GUI backend" and the newer "FigureCanvasAgg is non-interactive" wording).
+    expect(r.records.filter((x) => x.kind === "stderr")).toEqual([]);
+    expect(r.figures.length).toBeGreaterThanOrEqual(1); // figure still captured despite show() being a no-op
+  }, 60000);
 });

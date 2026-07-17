@@ -72,5 +72,8 @@ export function makePyodideFs(py: PyodideInterface): EngineFS {
       mkdirpSync(dirname(to));
       FS.rename(from, to);
     },
+    async cwd() {
+      return py.runPython("import os; os.getcwd()") as string;
+    },
   };
 }

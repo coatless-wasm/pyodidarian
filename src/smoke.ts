@@ -29,7 +29,7 @@ const plot: PlotSink = {
   clear: () => { plotEl.innerHTML = ""; },
 };
 const config: ViewerConfig = {
-  schemaVersion: 2, engine: "pyodide", engineVersion: "0.26.1", projectName: "smoke", panels: {},
+  schemaVersion: 2, engine: "pyodide", engineVersion: "314.0.2", projectName: "smoke", panels: {},
 };
 
 function render(records: OutputRecord[]) {

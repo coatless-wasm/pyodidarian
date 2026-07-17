@@ -1,6 +1,6 @@
 import type { PyodideInterface } from "pyodide";
 export type LoadPyodideFn = (opts?: { indexURL?: string }) => Promise<PyodideInterface>;
-const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.1/full/";
+const CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.2/full/";
 
 // Browser fallback: inject the CDN <script> then use window.loadPyodide.
 // Node's `pyodide` package computes its own default indexURL by parsing an
