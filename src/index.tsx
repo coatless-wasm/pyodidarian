@@ -1,4 +1,5 @@
-import { parseUrlConfig, encodeCode, type UrlConfig } from "./url-config";
+import { encodeCode } from "./url-config";
+import { parseViewerUrl } from "viewer-core";
 import type { ViewerConfig, ViewerFile } from "viewer-core";
 import { mountViewerShell } from "viewer-shell";
 import { PyodideEngineDriver } from "./engine/pyodide-driver";
@@ -20,39 +21,47 @@ function inlineFile(name: string, content: string, isEntry: boolean): ViewerFile
   };
 }
 
-// Map the parsed URL config onto the engine-neutral ViewerConfig the shell consumes.
-// The shell owns file seeding, editor-open, autorun, package install, REPL loop and
-// record routing; every panel/file/package decision travels through this object.
-function toViewerConfig(url: UrlConfig): ViewerConfig {
-  const files: ViewerFile[] =
-    url.files.length > 0
-      ? url.files.map((f, i) => inlineFile(f.name, f.content, i === 0))
-      : url.code
-        ? [inlineFile(pythonProfile.defaultFileName, url.code, true)]
-        : [];
+// Map the parsed share URL onto the engine-neutral ViewerConfig the shell consumes. Uses
+// viewer-core's parseViewerUrl (the SAME codec the shell's Share modal builds with), so a
+// link produced by this app's own Share button actually loads here — it also still accepts
+// the legacy `?code=` query links. The shell owns file seeding, editor-open, autorun,
+// package install, REPL loop and record routing; every decision travels through this object.
+function toViewerConfig(parsed: ReturnType<typeof parseViewerUrl>): ViewerConfig {
+  const files: ViewerFile[] = (parsed.items ?? []).map((it, i) =>
+    inlineFile(it.name, it.text ?? "", i === 0),
+  );
   const names = files.map((f) => f.name);
+  const o = parsed.overrides;
+  const p = o.panels ?? { editor: true, terminal: true, files: true, plot: true, environment: true };
   return {
     schemaVersion: 2,
     engine: "pyodide",
     engineVersion: ENGINE_VERSION,
     projectName: "pyodide-repl",
     panels: {
-      editor: url.mode.editor,
-      terminal: url.mode.terminal,
-      files: url.mode.files,
-      plot: url.mode.plot,
-      // The Environment/Modules inspector shares the right column with Files,
-      // matching the pre-flip layout where both appeared together.
-      environment: url.mode.files,
+      editor: p.editor,
+      terminal: p.terminal,
+      files: p.files,
+      plot: p.plot,
+      // The Environment/Modules inspector shares the right column with Files.
+      environment: p.files,
     },
-    packages: { install: url.packages },
+    packages: o.packages ?? { install: [] },
     files,
     autoOpen: names,
-    autoRun: url.autorun ? names : [],
+    autoRun: parsed.autorun ? names : [],
   };
 }
 
-const config = toViewerConfig(parseUrlConfig());
+// A malformed share URL must not keep the app from mounting.
+let parsedUrl: ReturnType<typeof parseViewerUrl>;
+try {
+  parsedUrl = parseViewerUrl(window.location.href);
+} catch (err) {
+  console.error("Failed to parse share URL; loading without it:", err);
+  parsedUrl = { overrides: {}, autorun: false };
+}
+const config = toViewerConfig(parsedUrl);
 const driver = new PyodideEngineDriver();
 const root = document.getElementById("root")!;
 mountViewerShell(root, { driver, profile: pythonProfile, config });

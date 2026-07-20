@@ -3,7 +3,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const PORT = process.env.PORT || 8000;
 const DIST_DIR = path.join(__dirname, "dist");
 
@@ -19,12 +20,26 @@ const MIME_TYPES = {
   ".wasm": "application/wasm",
 };
 
-const server = http.createServer((req, res) => {
+// Exported so it can be unit-tested (see test/server.test.ts) without opening a socket.
+export function handleRequest(req, res) {
   // Required headers for SharedArrayBuffer (Pyodide interrupt support)
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
   res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+  // Dev server: never cache the locally-served bundle so a rebuild is always picked up
+  // (the Pyodide runtime is loaded from a CDN with its own caching, so this is fast).
+  res.setHeader("Cache-Control", "no-store");
 
-  let filePath = path.join(DIST_DIR, req.url === "/" ? "index.html" : req.url);
+  // Strip the query string (and percent-decode) before resolving to a file. Otherwise a
+  // request like "/?code=<long base64>" is treated as a filename: it is not "/", so the
+  // server tries to open a file whose name is the whole query, which blows past the OS
+  // filename limit and fails with ENAMETOOLONG (a 500) instead of falling back to the app.
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    urlPath = "/";
+  }
+  let filePath = path.join(DIST_DIR, urlPath === "/" ? "index.html" : urlPath);
 
   // Security: prevent directory traversal
   if (!filePath.startsWith(DIST_DIR)) {
@@ -38,7 +53,7 @@ const server = http.createServer((req, res) => {
 
   fs.readFile(filePath, (err, content) => {
     if (err) {
-      if (err.code === "ENOENT") {
+      if (err.code === "ENOENT" || err.code === "ENAMETOOLONG" || err.code === "EISDIR") {
         // Try index.html for SPA routing
         fs.readFile(path.join(DIST_DIR, "index.html"), (err2, content2) => {
           if (err2) {
@@ -58,9 +73,12 @@ const server = http.createServer((req, res) => {
       res.end(content);
     }
   });
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}/`);
-  console.log("Press Ctrl+C to stop");
-});
+// Only open a socket when run directly (`node server.js`), not when imported by a test.
+if (process.argv[1] === __filename) {
+  http.createServer(handleRequest).listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}/`);
+    console.log("Press Ctrl+C to stop");
+  });
+}

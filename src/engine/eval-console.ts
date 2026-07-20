@@ -63,6 +63,17 @@ def _classify_dict(result):
     t = type(result)
     tname = t.__name__
     tmod = getattr(t, "__module__", "") or ""
+    # 0. matplotlib Figure/Axes -> no record. The figure is captured separately (see
+    # captureFigures) and shown in Plots, so emitting its repr would shadow the plot with a
+    # redundant "<Figure size ...>" / "<Axes: >" text line. Only import matplotlib submodules
+    # when the value is already a matplotlib object (tmod guard), never loading it otherwise.
+    if tmod.startswith("matplotlib"):
+        try:
+            import matplotlib.figure as _mfig, matplotlib.axes as _maxes
+            if isinstance(result, (_mfig.Figure, _maxes.Axes)):
+                return {"kind": "none"}
+        except Exception:
+            pass
     # 1. pandas DataFrame -> table (serialize head(CAP); flag if more rows exist)
     if tname == "DataFrame" and tmod.startswith("pandas"):
         head = result.head(_TABLE_CAP)
@@ -97,10 +108,37 @@ def _classify_result(result):
     except Exception:
         return _json.dumps({"kind": "value"})
 
+# help(obj) -> Help tab. Render the docstring to HTML in _WV_HELP instead of printing it to
+# the console; the JS layer turns it into a role:"help" record so the shell routes it to the
+# Help pane (like webR's ?topic). Bare help() would block on stdin in this non-interactive
+# REPL, so it returns a hint instead of entering the interactive helper.
+import pydoc as _pydoc
+import html as _html
+_WV_HELP = None
+def _wv_help(*args):
+    global _WV_HELP
+    if not args:
+        _WV_HELP = "<p>Type <code>help(object)</code> for help on that object.</p>"
+        return
+    try:
+        text = _pydoc.plain(_pydoc.render_doc(args[0]))
+    except Exception:
+        try:
+            text = _pydoc.plain(_pydoc.render_doc(args[0], forceload=0))
+        except Exception:
+            text = None
+    _WV_HELP = None if text is None else (
+        '<pre style="white-space:pre-wrap;word-break:break-word;font:13px/1.5 '
+        'ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;margin:0;color:#1a1a1a;'
+        'background:#fff">' + _html.escape(text) + '</pre>')
+help = _wv_help
+
 # Runs the full block in the main namespace and returns the trailing expression's value,
 # its Python repr() (computed on the Python side to preserve Python-native formatting like
 # 'hello' not hello, True not true), and its rich-output classification as a json string.
 async def _run(src):
+    global _WV_HELP
+    _WV_HELP = None
     result = await _eval_code_async(src, globals=globals())
     if result is None:
         return None
@@ -127,20 +165,67 @@ async def _run(src):
       return { incomplete: true, records, figures: [], isError: false };
     }
 
-    // Capture stdout/stderr emitted during execution, in chronological order, by routing
-    // Python's streams into `records` for the duration of the run, then restoring defaults.
-    py.setStdout({ batched: (s: string) => records.push({ kind: "stdout", text: s }) });
-    py.setStderr({ batched: (s: string) => records.push({ kind: "stderr", text: s }) });
+    // Capture stdout/stderr in chronological order. We use raw `write` (not `batched`) so a
+    // trailing NEWLINE-LESS write (`print('x', end='')`, a progress bar) is not lost — batched
+    // only fires on '\n', so the final partial line vanished when the stream was reset. We
+    // still emit one record per LINE (matching webR + the shell's per-record line model) by
+    // buffering and splitting on '\n'; the remaining partial is flushed after the run.
+    let outBuf = "";
+    let errBuf = "";
+    const outDec = new TextDecoder();
+    const errDec = new TextDecoder();
+    py.setStdout({
+      write: (buf: Uint8Array) => {
+        outBuf += outDec.decode(buf, { stream: true });
+        let nl: number;
+        while ((nl = outBuf.indexOf("\n")) >= 0) {
+          records.push({ kind: "stdout", text: outBuf.slice(0, nl) });
+          outBuf = outBuf.slice(nl + 1);
+        }
+        return buf.length;
+      },
+    });
+    py.setStderr({
+      write: (buf: Uint8Array) => {
+        errBuf += errDec.decode(buf, { stream: true });
+        let nl: number;
+        while ((nl = errBuf.indexOf("\n")) >= 0) {
+          records.push({ kind: "stderr", text: errBuf.slice(0, nl) });
+          errBuf = errBuf.slice(nl + 1);
+        }
+        return buf.length;
+      },
+    });
+    // Flush the trailing partial line (no newline) so it isn't dropped. Python's sys.stdout is
+    // line-buffered, so `print('x', end='')` sits in Python's OWN buffer (above our write
+    // handler) and, unflushed, would leak into the NEXT eval's output. Flush Python first so
+    // our write handler receives those bytes, then emit whatever remains. Called right after
+    // the run so it lands before the trailing-value/error records, preserving output order.
+    const flushStreams = () => {
+      try {
+        py.runPython("__import__('sys').stdout.flush(); __import__('sys').stderr.flush()");
+      } catch {
+        /* best-effort */
+      }
+      outBuf += outDec.decode();
+      errBuf += errDec.decode();
+      if (outBuf) { records.push({ kind: "stdout", text: outBuf }); outBuf = ""; }
+      if (errBuf) { records.push({ kind: "stderr", text: errBuf }); errBuf = ""; }
+    };
 
     let isError = false;
     let value: unknown;
     try {
       const paired = await run(code);
+      flushStreams();
       if (paired !== undefined && paired !== null) {
         // Tuple (result, repr, richJson) -> [PyProxy|primitive, string, string] at depth 1.
         const [rawValue, reprText, richJson] = paired.toJs({ depth: 1 });
         paired.destroy?.();
-        value = rawValue;
+        // For any non-primitive trailing value (list/dict/DataFrame/object) rawValue is a
+        // live PyProxy. Display uses reprText/richJson and nothing consumes EvalResult.value,
+        // so free it immediately — otherwise every such eval leaks a proxy.
+        (rawValue as { destroy?: () => void })?.destroy?.();
         // Turn the Python classification into exactly ONE rich OutputRecord. A table/html
         // record REPLACES the plain value record; anything else falls back to value.
         let rich: any = { kind: "value" };
@@ -160,22 +245,64 @@ async def _run(src):
               ? { kind: "html", html: rich.html, widget: rich.widget }
               : { kind: "html", html: rich.html },
           );
+        } else if (rich.kind === "none") {
+          // Deliberately no record: a matplotlib Figure/Axes trailing value whose plot is
+          // already surfaced in the Plots pane (avoids a redundant "<Figure ...>" text line).
         } else {
           records.push({ kind: "value", text: String(reprText) });
         }
       }
     } catch (e: any) {
       isError = true;
-      const full = String(e?.message ?? e);
-      const lines = full.split("\n").filter((l) => l.trim().length > 0);
-      const message = lines.length > 0 ? lines[lines.length - 1] : full;
-      records.push({ kind: "error", message, traceback: full });
+      flushStreams(); // partial output produced before the error should precede the error record
+      // Show the full traceback like a normal Python REPL (the old last-line-only behavior hid
+      // the real error, e.g. `import pandas` surfaced only the "See https://..." hint). But the
+      // raw Pyodide traceback has harness frames (our _run wrapper + eval_code_async internals)
+      // that aren't the user's code. Drop every frame whose File is not "<exec>" along with its
+      // indented body, keeping the header, exception lines, and "During handling..." separators.
+      // Structural (not a single slice) so it handles chained exceptions and SyntaxError too.
+      const raw = String(e?.message ?? e).replace(/\s+$/, "");
+      let message = raw || String(e);
+      if (raw.startsWith("Traceback")) {
+        const lines = raw.split("\n");
+        const kept: string[] = [];
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(/^\s*File "([^"]*)", line \d+(?:, in (\S+))?/);
+          // A harness frame is either a non-user file (eval_code_async internals) OR our own
+          // _run wrapper (which is compiled as "<exec>" too, so a file check alone misses it).
+          if (m && (m[1] !== "<exec>" || m[2] === "_run")) {
+            while (i + 1 < lines.length && /^\s/.test(lines[i + 1]) && !/^\s*File "/.test(lines[i + 1])) i++;
+            continue;
+          }
+          kept.push(lines[i]);
+        }
+        const trimmed = kept.join("\n").trim();
+        if (trimmed) message = trimmed;
+      }
+      records.push({ kind: "error", message, traceback: raw });
     } finally {
       py.setStdout();
       py.setStderr();
     }
 
-    const figures: FigureBlob[] = captureFigures(py);
+    // help(obj) stashed rendered HTML in _WV_HELP (Python side, reset each run). Emit it as a
+    // role:"help" html record so the shell routes it to the Help tab instead of the console.
+    try {
+      const helpHtml = py.runPython("_WV_HELP");
+      if (helpHtml) records.push({ kind: "html", html: String(helpHtml), role: "help" });
+    } catch {
+      /* best-effort: no help pane record */
+    }
+
+    // When the block errored, drop any EMPTY figure: matplotlib opens a page the moment
+    // plt.subplots()/figure() runs, so a plot that raised mid-render leaves a bare axes
+    // frame that would otherwise show as a blank rectangle in Plots. Figures with data —
+    // e.g. drawn by an earlier statement before the error — are kept.
+    const figures: FigureBlob[] = [];
+    for (const cap of captureFigures(py)) {
+      if (isError && cap.empty) continue;
+      figures.push(cap.blob);
+    }
     figures.forEach((_f, i) => records.push({ kind: "figure", index: i }));
     return { incomplete: false, records, figures, value, isError };
   };
