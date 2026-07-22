@@ -10,6 +10,9 @@ const distDir = "dist";
 export function shouldVendorOffline(argv = process.argv): boolean {
   return argv.includes("--offline");
 }
+export function shouldDeploy(argv = process.argv): boolean {
+  return argv.includes("--deploy");
+}
 export function offlineBase(): string {
   return "./pyodide/";
 }
@@ -71,14 +74,32 @@ async function build() {
     await esbuild.build(buildOptions);
     console.log("Build complete!");
 
-    if (shouldVendorOffline()) {
-      const { parseOfflineConfig } = await import("./src/offline/config");
-      const { runOfflineVendor } = await import("./src/offline/vendor");
-      const { loadPyodide } = await import("pyodide");
-      const cfg = parseOfflineConfig(process.argv, process.cwd());
-      console.log(`Vendoring offline Pyodide (${cfg.full ? "full" : "selective"})...`);
-      await runOfflineVendor({ cfg, distDir, loadPyodideFn: loadPyodide as any, base: offlineBase() });
-      console.log("Offline vendoring complete.");
+    if (shouldDeploy() || shouldVendorOffline()) {
+      const { parseDeployConfig } = await import("./src/offline/config");
+      const cfg = parseDeployConfig(process.argv, process.cwd());
+      const onDiskPyPaths: string[] = [];
+
+      if (shouldDeploy()) {
+        const { resolveDeployFiles } = await import("./src/offline/deploy/resolve-files");
+        const { bake } = await import("./src/offline/deploy/bake");
+        const { injectDeployConfig } = await import("./src/offline/deploy/inject");
+        const resolved = resolveDeployFiles(cfg, process.cwd());
+        for (const f of resolved) if (f.name.endsWith(".py")) onDiskPyPaths.push(path.resolve(process.cwd(), f.name));
+        const baked = bake(resolved, cfg, distDir);
+        injectDeployConfig(distDir, {
+          files: baked.files, autoRun: baked.autoRun, allowUrlOverride: cfg.allowUrlOverride,
+        });
+        console.log(`Baked ${baked.files.length} file(s) into dist/.`);
+      }
+
+      if (shouldVendorOffline()) {
+        const { runOfflineVendor } = await import("./src/offline/vendor");
+        const { loadPyodide } = await import("pyodide");
+        // Under --deploy, scan the baked .py files for imports (in addition to requirements).
+        if (onDiskPyPaths.length) cfg.scanFiles = [...cfg.scanFiles, ...onDiskPyPaths];
+        await runOfflineVendor({ cfg, distDir, loadPyodideFn: loadPyodide as any, base: offlineBase() });
+        console.log("Offline vendoring complete.");
+      }
     }
   }
 }

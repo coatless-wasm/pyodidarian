@@ -4,6 +4,7 @@ import type { ViewerConfig, ViewerFile } from "viewer-core";
 import { mountViewerShell } from "viewer-shell";
 import { PyodideEngineDriver } from "./engine/pyodide-driver";
 import { pythonProfile } from "./python-profile";
+import { chooseSource, type DeployGlobal } from "./deploy-source";
 
 // Pyodide package version the app bundles (matches devDependency "pyodide").
 const ENGINE_VERSION = "314.0.2";
@@ -23,6 +24,12 @@ const offline = (window as any).__VIEWER_OFFLINE__ as { pyodideBase?: string; pl
 // runs inside a sandboxed srcdoc iframe with no base URL of its own (Spike B), so a relative
 // url there would fail to load regardless of hosting sub-path.
 const plotlyJsUrl = offline?.plotlyJs ? new URL(offline.plotlyJs, document.baseURI).href : undefined;
+
+// Deployment-baked config injected by the build's injectDeployConfig (Task 4) as
+// `<script>window.__VIEWER_DEPLOY__=...</script>`. Absent when the app was built without
+// `deploy` config (the plain CDN/offline builds), so this stays optional-chained/undefined-checked
+// throughout — same runtime-global-read rationale as `offline` above.
+const deploy = (window as any).__VIEWER_DEPLOY__ as DeployGlobal | undefined;
 
 // Encode inline file content (from the base64 URL param) as a data: URI so the
 // shell's generic file-seeding can fetch it via ViewerFile.fetchPath — no inline
@@ -80,7 +87,25 @@ try {
   console.error("Failed to parse share URL; loading without it:", err);
   parsedUrl = { overrides: {}, autorun: false };
 }
-const config = toViewerConfig(parsedUrl);
+const urlHasCode = parsedUrl.items !== undefined;
+let config: PyodideViewerConfig;
+if (chooseSource(urlHasCode, deploy) === "baked" && deploy) {
+  config = {
+    schemaVersion: 2,
+    engine: "pyodide",
+    engineVersion: ENGINE_VERSION,
+    engineBaseUrl: offline?.pyodideBase,
+    plotlyJsUrl,
+    projectName: "pyodide-repl",
+    panels: deploy.panels ?? { editor: true, terminal: true, files: true, plot: true, environment: true },
+    packages: { install: [] },
+    files: deploy.files,
+    autoOpen: deploy.files.filter((f) => f.isEntry).map((f) => f.vfsPath),
+    autoRun: deploy.autoRun,
+  };
+} else {
+  config = toViewerConfig(parsedUrl);
+}
 const driver = new PyodideEngineDriver();
 const root = document.getElementById("root")!;
 mountViewerShell(root, { driver, profile: pythonProfile, config });

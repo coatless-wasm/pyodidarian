@@ -2,3 +2,9 @@ node_modules/
 dist/
 .playwright-mcp/
 .superpowers/
+
+# Fixtures written at repo root by test/deploy/acceptance.test.ts. pyodide-deploy.json
+# outranks pyodide-offline.json in CONFIG_NAMES, so committing it would shadow the
+# --offline acceptance build. Keep them untracked so a stray `git add -A` can't recommit them.
+/pyodide-deploy.json
+/playground.py

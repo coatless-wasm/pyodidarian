@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { loadPyodide } from "pyodide";
 
@@ -9,6 +9,9 @@ import { loadPyodide } from "pyodide";
 describe("offline acceptance (network denied)", () => {
   const distPyodide = path.resolve("dist/pyodide");
   beforeAll(() => {
+    // A stray pyodide-deploy.json would outrank pyodide-offline.json in CONFIG_NAMES and starve
+    // this build of plotly. Clear it so this test's own config wins regardless of suite order.
+    rmSync("pyodide-deploy.json", { force: true });
     writeFileSync("pyodide-offline.json", JSON.stringify({ requirements: ["pandas", "plotly"] }));
     execFileSync("npx", ["tsx", "build.ts", "--offline"], { stdio: "inherit" });
   }, 600000);

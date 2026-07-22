@@ -1,0 +1,48 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import type { ViewerFile } from "viewer-core";
+import type { DeployConfig } from "../config";
+import type { ResolvedFile } from "./resolve-files";
+
+export interface BakeResult { files: ViewerFile[]; autoRun: string[]; sourcePyPaths: string[] }
+
+const TEXT_DATAURL_MAX = 64 * 1024; // small text -> data: URL; larger/binary -> real asset
+
+function isBinary(bytes: Buffer): boolean {
+  if (bytes.includes(0)) return true; // NUL byte -> binary
+  try { bytes.toString("utf8"); return false; } catch { return true; }
+}
+
+export function bake(resolved: ResolvedFile[], cfg: DeployConfig, distDir: string): BakeResult {
+  const filesDir = path.join(distDir, "files");
+  const files: ViewerFile[] = [];
+  const sourcePyPaths: string[] = [];
+  const byName = new Map<string, string>(); // name -> vfsPath
+
+  for (const f of resolved) {
+    const vfsPath = `${cfg.mountPoint}/${f.name}`;
+    byName.set(f.name, vfsPath);
+    const binary = isBinary(f.bytes);
+    let fetchPath: string;
+    if (!binary && f.bytes.length <= TEXT_DATAURL_MAX) {
+      fetchPath = `data:text/plain;base64,${f.bytes.toString("base64")}`;
+    } else {
+      mkdirSync(path.dirname(path.join(filesDir, f.name)), { recursive: true });
+      writeFileSync(path.join(filesDir, f.name), f.bytes); // raw bytes, streamed at runtime
+      fetchPath = `files/${f.name}`;
+    }
+    files.push({ name: f.name, vfsPath, fetchPath, isEntry: f.name === cfg.entry });
+    if (f.name.endsWith(".py")) sourcePyPaths.push(vfsPath);
+  }
+
+  // Roles: assert entry/autorun name real files; the shell fails these silently otherwise.
+  if (cfg.entry && !byName.has(cfg.entry)) {
+    throw new Error(`deploy config: entry "${cfg.entry}" matches no resolved file.`);
+  }
+  const autoRun = cfg.autorun.map((n) => {
+    const vfs = byName.get(n);
+    if (!vfs) throw new Error(`deploy config: autorun "${n}" matches no resolved file.`);
+    return vfs;
+  });
+  return { files, autoRun, sourcePyPaths };
+}

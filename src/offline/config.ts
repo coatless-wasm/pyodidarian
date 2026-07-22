@@ -10,6 +10,16 @@ export interface OfflineConfig {
   full: boolean;
 }
 
+export interface DeployConfig extends OfflineConfig {
+  files: string[];
+  exclude: string[];
+  entry?: string;
+  autorun: string[];
+  allowUrlOverride: boolean;
+  mountPoint: string;
+  app?: string;
+}
+
 export function defaultSources(version = PY_VERSION): string[] {
   return [
     `https://cdn.jsdelivr.net/pyodide/v${version}/full/`,
@@ -50,5 +60,38 @@ export function parseOfflineConfig(argv: string[], cwd: string): OfflineConfig {
       ? raw.scanFiles.filter((x: unknown): x is string => typeof x === "string")
       : [],
     full: argv.includes("--full"),
+  };
+}
+
+const CONFIG_NAMES = ["pyodide-deploy.json", "pyodide-offline.json"];
+
+function strList(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+}
+
+export function parseDeployConfig(argv: string[], cwd: string): DeployConfig {
+  let cfgPath = "";
+  for (const n of CONFIG_NAMES) {
+    const p = path.join(cwd, n);
+    if (existsSync(p)) { cfgPath = p; break; }
+  }
+  let raw: Record<string, unknown> = {};
+  if (cfgPath) {
+    try { raw = JSON.parse(readFileSync(cfgPath, "utf8")); }
+    catch (e) { throw new Error(`Invalid ${cfgPath}: ${(e as Error).message}`); }
+  }
+  const sources = strList(raw.sources).length ? strList(raw.sources) : defaultSources();
+  return {
+    requirements: toList(raw.requirements, cwd),
+    sources,
+    scanFiles: strList(raw.scanFiles),
+    full: argv.includes("--full"),
+    files: strList(raw.files),
+    exclude: strList(raw.exclude),
+    entry: typeof raw.entry === "string" ? raw.entry : undefined,
+    autorun: strList(raw.autorun),
+    allowUrlOverride: raw.allowUrlOverride === true,
+    mountPoint: typeof raw.mountPoint === "string" ? raw.mountPoint : "/home/pyodide",
+    app: typeof raw.app === "string" ? raw.app : undefined,
   };
 }
