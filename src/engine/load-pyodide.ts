@@ -1,5 +1,5 @@
 import type { PyodideInterface } from "pyodide";
-export type LoadPyodideFn = (opts?: { indexURL?: string }) => Promise<PyodideInterface>;
+export type LoadPyodideFn = (opts?: { indexURL?: string; base?: string }) => Promise<PyodideInterface>;
 const CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.2/full/";
 
 // Browser fallback: inject the CDN <script> then use window.loadPyodide.
@@ -23,16 +23,17 @@ export async function nodeDefaultIndexURL(): Promise<string | undefined> {
   }
 }
 
-export async function cdnLoadPyodide(opts?: { indexURL?: string }): Promise<PyodideInterface> {
+export async function cdnLoadPyodide(opts?: { indexURL?: string; base?: string }): Promise<PyodideInterface> {
   const w = globalThis as any;
+  const scriptBase = opts?.base ?? CDN;
   if (!w.loadPyodide) {
     await new Promise<void>((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = CDN + "pyodide.js";
+      s.src = scriptBase + "pyodide.js";
       s.onload = () => resolve();
       s.onerror = () => reject(new Error("failed to load pyodide.js"));
       document.head.appendChild(s);
     });
   }
-  return w.loadPyodide({ indexURL: opts?.indexURL ?? CDN });
+  return w.loadPyodide({ indexURL: opts?.indexURL ?? opts?.base ?? CDN });
 }

@@ -1,10 +1,18 @@
 import * as esbuild from "esbuild";
 import * as fs from "fs";
 import * as path from "path";
+import { pathToFileURL } from "node:url";
 
 const isWatch = process.argv.includes("--watch");
 
 const distDir = "dist";
+
+export function shouldVendorOffline(argv = process.argv): boolean {
+  return argv.includes("--offline");
+}
+export function offlineBase(): string {
+  return "./pyodide/";
+}
 
 // Dedupe singleton libraries. viewer-shell is consumed as SYMLINKED SOURCE, so without
 // this esbuild resolves the shell's imports against viewer-shell/node_modules and bundles
@@ -25,14 +33,6 @@ function dedupeSingletons(): Record<string, string> {
   }
   return alias;
 }
-
-// Ensure dist directory exists
-if (!fs.existsSync(distDir)) {
-  fs.mkdirSync(distDir, { recursive: true });
-}
-
-// Copy index.html to dist
-fs.copyFileSync("index.html", path.join(distDir, "index.html"));
 
 const buildOptions: esbuild.BuildOptions = {
   entryPoints: ["src/index.tsx"],
@@ -55,6 +55,14 @@ const buildOptions: esbuild.BuildOptions = {
 };
 
 async function build() {
+  // Ensure dist directory exists
+  if (!fs.existsSync(distDir)) {
+    fs.mkdirSync(distDir, { recursive: true });
+  }
+
+  // Copy index.html to dist
+  fs.copyFileSync("index.html", path.join(distDir, "index.html"));
+
   if (isWatch) {
     const ctx = await esbuild.context(buildOptions);
     await ctx.watch();
@@ -62,10 +70,24 @@ async function build() {
   } else {
     await esbuild.build(buildOptions);
     console.log("Build complete!");
+
+    if (shouldVendorOffline()) {
+      const { parseOfflineConfig } = await import("./src/offline/config");
+      const { runOfflineVendor } = await import("./src/offline/vendor");
+      const { loadPyodide } = await import("pyodide");
+      const cfg = parseOfflineConfig(process.argv, process.cwd());
+      console.log(`Vendoring offline Pyodide (${cfg.full ? "full" : "selective"})...`);
+      await runOfflineVendor({ cfg, distDir, loadPyodideFn: loadPyodide as any, base: offlineBase() });
+      console.log("Offline vendoring complete.");
+    }
   }
 }
 
-build().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Only run the build when this file is executed directly (e.g. `tsx build.ts`),
+// not when imported — importing (e.g. from tests) must not trigger a real esbuild run.
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  build().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

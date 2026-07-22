@@ -37,8 +37,9 @@ export class PyodideEngineDriver implements EngineDriver {
     if (this.booted) return;
     opts.onStatus("Loading Python…");
     const load = this.opts.loadPyodide ?? cdnLoadPyodide;
-    const indexURL = this.opts.indexURL ?? opts.config.engineBaseUrl ?? (await nodeDefaultIndexURL());
-    this.py = await load(indexURL ? { indexURL } : undefined);
+    const base = opts.config.engineBaseUrl;
+    const indexURL = this.opts.indexURL ?? base ?? (await nodeDefaultIndexURL());
+    this.py = await load({ indexURL, base });
     this.version = this.py.version;
     this.fs = makePyodideFs(this.py);
     this.plot = opts.plot;
@@ -58,7 +59,7 @@ export class PyodideEngineDriver implements EngineDriver {
       `warnings.filterwarnings('ignore', message='Matplotlib is currently using agg')\n` +
       `warnings.filterwarnings('ignore', message='FigureCanvasAgg is non-interactive')`,
     );
-    this._eval = makeEvaluator(this.py);
+    this._eval = makeEvaluator(this.py, { plotlyJsUrl: (opts.config as any).plotlyJsUrl });
     const bootNames = await this.py.runPythonAsync(`list(globals().keys())`);
     this.bootGlobals = new Set<string>((bootNames?.toJs ? bootNames.toJs() : bootNames) as string[]);
     bootNames?.destroy?.();

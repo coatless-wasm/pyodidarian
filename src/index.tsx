@@ -8,6 +8,22 @@ import { pythonProfile } from "./python-profile";
 // Pyodide package version the app bundles (matches devDependency "pyodide").
 const ENGINE_VERSION = "314.0.2";
 
+// viewer-core's ViewerConfig is engine-neutral and has no plotlyJsUrl field (it's
+// pyodide-specific). Threaded as an ad-hoc extension rather than widening the shared type.
+type PyodideViewerConfig = ViewerConfig & { plotlyJsUrl?: string };
+
+// Runtime offline config injected by the offline build (src/offline/vendor.ts) as
+// `<script>window.__VIEWER_OFFLINE__=...</script>` in dist/index.html. Absent in the
+// CDN build, so every access below is optional-chained. NOT an esbuild define: this is a
+// runtime global read at boot, so eval-console.ts/load-pyodide.ts stay define-free and the
+// vitest driver tests (which run no esbuild pass) keep booting.
+const offline = (window as any).__VIEWER_OFFLINE__ as { pyodideBase?: string; plotlyJs?: string } | undefined;
+// plotlyJs is a RELATIVE filename (e.g. "plotly.min.js") written next to dist/index.html.
+// Resolve it to an ABSOLUTE url against document.baseURI: the pyodide-driver's plotly branch
+// runs inside a sandboxed srcdoc iframe with no base URL of its own (Spike B), so a relative
+// url there would fail to load regardless of hosting sub-path.
+const plotlyJsUrl = offline?.plotlyJs ? new URL(offline.plotlyJs, document.baseURI).href : undefined;
+
 // Encode inline file content (from the base64 URL param) as a data: URI so the
 // shell's generic file-seeding can fetch it via ViewerFile.fetchPath — no inline
 // engine reach, and no contract change (data: URLs are fetchable). vfsPath places
@@ -26,7 +42,7 @@ function inlineFile(name: string, content: string, isEntry: boolean): ViewerFile
 // link produced by this app's own Share button actually loads here — it also still accepts
 // the legacy `?code=` query links. The shell owns file seeding, editor-open, autorun,
 // package install, REPL loop and record routing; every decision travels through this object.
-function toViewerConfig(parsed: ReturnType<typeof parseViewerUrl>): ViewerConfig {
+function toViewerConfig(parsed: ReturnType<typeof parseViewerUrl>): PyodideViewerConfig {
   const files: ViewerFile[] = (parsed.items ?? []).map((it, i) =>
     inlineFile(it.name, it.text ?? "", i === 0),
   );
@@ -37,6 +53,9 @@ function toViewerConfig(parsed: ReturnType<typeof parseViewerUrl>): ViewerConfig
     schemaVersion: 2,
     engine: "pyodide",
     engineVersion: ENGINE_VERSION,
+    // URL override wins; otherwise fall back to the offline build's local pyodide dir.
+    engineBaseUrl: o.engineBaseUrl ?? offline?.pyodideBase,
+    plotlyJsUrl,
     projectName: "pyodide-repl",
     panels: {
       editor: p.editor,

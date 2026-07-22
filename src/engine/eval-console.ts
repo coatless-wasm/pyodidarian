@@ -10,7 +10,8 @@ import { captureFigures } from "./figures";
 // blocks — functions, loops, imports, several statements — and returns the value of the
 // trailing expression, if any. (The previous PyodideConsole.push path compiled in Python's
 // `single` mode, which only accepts ONE statement and errored on whole blocks.)
-export function makeEvaluator(py: PyodideInterface) {
+export function makeEvaluator(py: PyodideInterface, opts: { plotlyJsUrl?: string } = {}) {
+  const plotlyInclude = opts.plotlyJsUrl ? JSON.stringify(opts.plotlyJsUrl) : '"cdn"';
   py.runPython(`
 import codeop as _codeop
 from pyodide.code import eval_code_async as _eval_code_async
@@ -86,7 +87,7 @@ def _classify_dict(result):
     # 2. plotly figure -> self-contained widget html
     if tmod.startswith("plotly"):
         try:
-            html = result.to_html(full_html=True, include_plotlyjs="cdn")
+            html = result.to_html(full_html=True, include_plotlyjs=${plotlyInclude})
             return {"kind": "html", "widget": "plotly", "html": html}
         except Exception:
             pass
@@ -163,6 +164,19 @@ async def _run(src):
     }
     if (incomplete) {
       return { incomplete: true, records, figures: [], isError: false };
+    }
+
+    // Auto-load the distribution packages this block imports (pandas, numpy, matplotlib, …)
+    // before running it. This lets a shared link carry ONLY the code — the `import` lines
+    // declare the dependencies, so no explicit `?packages=` list is needed in the URL.
+    // Pyodide silently ignores imports it can't map to a distribution package (local modules,
+    // and PyPI-only packages such as plotly — those still need an explicit install via
+    // micropip). Best-effort: a load failure must never block the run, which surfaces its own
+    // error (e.g. ModuleNotFoundError) if a package really is unavailable.
+    try {
+      await py.loadPackagesFromImports(code);
+    } catch {
+      /* unknown/unavailable imports are ignored here; the run below surfaces any real error */
     }
 
     // Capture stdout/stderr in chronological order. We use raw `write` (not `batched`) so a

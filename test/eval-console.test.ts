@@ -52,4 +52,14 @@ describe("evalConsole", () => {
     expect(r.isError).toBe(false);
     expect(r.figures.length).toBeGreaterThanOrEqual(1);
   }, 60000);
+
+  // Auto-import: evalConsole loadPackagesFromImports()s the code before running it, so a bare
+  // `import` of a distribution package that was never explicitly installed still works. This is
+  // what lets a shared link carry only the code (no ?packages= list). pyyaml (import name `yaml`)
+  // is in the Pyodide distribution and is NOT pulled in by the matplotlib install in beforeAll.
+  it("auto-loads a distribution package from a bare import (no explicit install)", async () => {
+    const r = await d.evalConsole("import yaml\nyaml.safe_load('n: 42')['n']");
+    expect(r.isError).toBe(false);
+    expect(textOf(r)).toContain("42");
+  }, 60000);
 });
