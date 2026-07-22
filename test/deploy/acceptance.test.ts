@@ -14,6 +14,9 @@ describe("deploy acceptance", () => {
     writeFileSync("pyodide-deploy.json", JSON.stringify({
       files: ["playground.py"], entry: "playground.py", requirements: [],
     }));
+    // build.ts now vendors exlibris's prebuilt exlibris-py bundle into dist/ instead of
+    // bundling an app itself, so the exlibris dist/ output must exist first.
+    execFileSync("npm", ["run", "build"], { cwd: path.resolve("../exlibris"), stdio: "inherit" });
     execFileSync("npx", ["tsx", "build.ts", "--deploy", "--offline"], { stdio: "inherit" });
   }, 600000);
 
@@ -25,11 +28,12 @@ describe("deploy acceptance", () => {
     rmSync("pyodide-deploy.json", { force: true });
   });
 
-  it("--deploy --offline bakes the file + injects __VIEWER_DEPLOY__ + vendors pyodide", () => {
-    // baked file is a real asset or data URL, and the deploy global names it:
+  it("--deploy --offline vendors exlibris-py + injects __VIEWER_CONFIG__ + vendors pyodide", () => {
+    // baked file is a real asset or data URL, and the viewer config names it:
     const html = readFileSync("dist/index.html", "utf8");
-    expect(html).toContain("__VIEWER_DEPLOY__");
+    expect(html).toContain("__VIEWER_CONFIG__");
     expect(html).toContain("playground.py");
+    expect(existsSync("dist/exlibris-py.js")).toBe(true); // vendored exlibris-py bundle
     expect(existsSync("dist/pyodide/pyodide-lock.json")).toBe(true); // offline vendored
   });
 

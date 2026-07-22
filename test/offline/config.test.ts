@@ -58,4 +58,12 @@ describe("offline config", () => {
     const cfg = parseOfflineConfig([], dir);
     expect(cfg.requirements).toEqual(["pandas"]);
   });
+  it("a JSON `null` config parses to defaults instead of throwing", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "off-"));
+    writeFileSync(path.join(dir, "pyodide-offline.json"), "null");
+    const cfg = parseOfflineConfig([], dir);
+    expect(cfg.requirements).toEqual([]);
+    expect(cfg.sources.length).toBe(2);
+    expect(cfg.scanFiles).toEqual([]);
+  });
 });

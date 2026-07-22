@@ -33,4 +33,28 @@ describe("resolveDeployFiles", () => {
     expect(() => resolveDeployFiles({ ...base(), files: ["a.py"], app: "app.json" }, "/tmp"))
       .toThrow(/both/i);
   });
+  it("rejects a path-traversal name from an app.json entry", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
+    writeFileSync(path.join(dir, "app.json"), JSON.stringify([
+      { name: "../../evil.py", content: "x=1", type: "text" },
+    ]));
+    expect(() => resolveDeployFiles({ ...base(), app: "app.json" }, dir))
+      .toThrow(/escapes the mount point/);
+  });
+  it("rejects a path-traversal exact-path files entry", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
+    expect(() => resolveDeployFiles({ ...base(), files: ["../outside.py"] }, dir))
+      .toThrow(/escapes the mount point/);
+  });
+  it("gives a clear error when neither `files` nor `app` is specified", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
+    expect(() => resolveDeployFiles({ ...base(), files: [] }, dir))
+      .toThrow(/no `files` and no `app` specified/);
+  });
+  it("keeps the matched-nothing message when `files` is non-empty but everything is excluded", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
+    writeFileSync(path.join(dir, "test_skip.py"), "y=1");
+    expect(() => resolveDeployFiles({ ...base(), files: ["*.py"], exclude: ["*.py"] }, dir))
+      .toThrow(/no files matched/);
+  });
 });

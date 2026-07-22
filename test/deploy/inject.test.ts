@@ -1,21 +1,67 @@
 // test/deploy/inject.test.ts
 import { describe, it, expect } from "vitest";
-import { injectDeployConfig } from "../../src/offline/deploy/inject";
+import { injectViewerConfig } from "../../src/offline/deploy/inject";
 import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import type { ViewerConfig } from "@coatless-wasm/exlibris";
 
-describe("injectDeployConfig", () => {
-  it("writes a __VIEWER_DEPLOY__ script into index.html head", () => {
+function baseConfig(overrides: Partial<ViewerConfig> = {}): ViewerConfig {
+  return {
+    schemaVersion: 2,
+    engine: "pyodide",
+    engineVersion: "314.0.2",
+    projectName: "pybrarian",
+    mountPoint: "/home/pyodide",
+    panels: { editor: true, terminal: true, files: true, plot: true, environment: true },
+    packages: { install: [] },
+    files: [{ name: "a.py", vfsPath: "/home/pyodide/a.py", fetchPath: "files/a.py", isEntry: true }],
+    autoOpen: ["/home/pyodide/a.py"],
+    autoRun: ["/home/pyodide/a.py"],
+    ...overrides,
+  };
+}
+
+describe("injectViewerConfig", () => {
+  it("writes window.__VIEWER_CONFIG__ and window.__VIEWER_ALLOW_URL_OVERRIDE__ into index.html head", () => {
     const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
     writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");
-    injectDeployConfig(dist, {
-      files: [{ name: "a.py", vfsPath: "/home/pyodide/a.py", fetchPath: "files/a.py", isEntry: true }],
-      autoRun: ["/home/pyodide/a.py"], allowUrlOverride: false,
-    });
+    injectViewerConfig(dist, baseConfig(), false);
     const html = readFileSync(path.join(dist, "index.html"), "utf8");
-    expect(html).toContain("window.__VIEWER_DEPLOY__");
+    expect(html).toContain("window.__VIEWER_CONFIG__");
+    expect(html).toContain("window.__VIEWER_ALLOW_URL_OVERRIDE__=false");
     expect(html).toContain("files/a.py");
-    expect(html.indexOf("__VIEWER_DEPLOY__")).toBeLessThan(html.indexOf("</head>"));
+    expect(html.indexOf("__VIEWER_CONFIG__")).toBeLessThan(html.indexOf("</head>"));
+  });
+
+  it("writes the allowUrlOverride flag verbatim (true)", () => {
+    const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
+    writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");
+    injectViewerConfig(dist, baseConfig(), true);
+    const html = readFileSync(path.join(dist, "index.html"), "utf8");
+    expect(html).toContain("window.__VIEWER_ALLOW_URL_OVERRIDE__=true");
+  });
+
+  it("escapes a malicious file name so it cannot break out of the script tag", () => {
+    const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
+    writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");
+    const maliciousName = "</script><script>alert(1)</script>.py";
+    const config = baseConfig({
+      files: [{ name: maliciousName, vfsPath: "/home/pyodide/a.py", fetchPath: "files/a.py", isEntry: true }],
+    });
+    injectViewerConfig(dist, config, false);
+    const html = readFileSync(path.join(dist, "index.html"), "utf8");
+    const start = html.indexOf("window.__VIEWER_CONFIG__=") + "window.__VIEWER_CONFIG__=".length;
+    const end = html.indexOf(";window.__VIEWER_ALLOW_URL_OVERRIDE__", start);
+    const payload = html.slice(start, end);
+    // (a) no literal `<` reaches the HTML tokenizer between the assignment and the closing tag.
+    expect(payload).not.toContain("<");
+    // (b) reversing the escapes and JSON.parse-ing recovers the original malicious name losslessly.
+    const unescaped = payload
+      .replace(/\\u003c/g, "<")
+      .replace(/\\u003e/g, ">")
+      .replace(/\\u0026/g, "&");
+    const parsed = JSON.parse(unescaped);
+    expect(parsed.files[0].name).toBe(maliciousName);
   });
 });

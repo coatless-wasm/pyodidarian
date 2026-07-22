@@ -73,7 +73,7 @@ export async function resolveClosure(
     let frozen: Record<string, any> = { packages: {} };
     if (pypi.length) {
       // micropip ships as a distribution package in the lock; it must be loaded before it
-      // can be pyimport()'d (matches src/engine/pyodide-driver.ts's ensureMicropip pattern).
+      // can be pyimport()'d (matches the ensureMicropip pattern in exlibris's pyodide driver).
       await py.loadPackage("micropip");
       const micropip = py.pyimport("micropip");
       await micropip.install(pypi, { keep_going: true });

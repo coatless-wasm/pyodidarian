@@ -9,7 +9,7 @@ export function sha256hex(buf: Buffer): string {
 
 export function cacheDir(version: string): string {
   const base = process.env.XDG_CACHE_HOME || path.join(homedir(), ".cache");
-  return path.join(base, "pyodide-repl", "wheels", version);
+  return path.join(base, "pybrarian", "wheels", version);
 }
 
 export function cacheGet(version: string, fileName: string, sha256: string): Buffer | null {

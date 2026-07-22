@@ -4,6 +4,13 @@ import type { DeployConfig } from "../config";
 
 export interface ResolvedFile { name: string; bytes: Buffer }
 
+function assertSafeName(name: string): void {
+  const norm = path.normalize(name);
+  if (path.isAbsolute(name) || norm === ".." || norm.startsWith(".." + path.sep) || norm.startsWith("../")) {
+    throw new Error(`deploy config: file name "${name}" escapes the mount point.`);
+  }
+}
+
 export function resolveDeployFiles(cfg: DeployConfig, cwd: string): ResolvedFile[] {
   if (cfg.app && cfg.files.length) {
     throw new Error("deploy config: set either `files` or `app`, not both.");
@@ -11,10 +18,13 @@ export function resolveDeployFiles(cfg: DeployConfig, cwd: string): ResolvedFile
   if (cfg.app) {
     const entries = JSON.parse(readFileSync(path.resolve(cwd, cfg.app), "utf8")) as
       { name: string; content: string; type: string }[];
-    return entries.map((e) => ({
-      name: e.name,
-      bytes: e.type === "binary" ? Buffer.from(e.content, "base64") : Buffer.from(e.content, "utf8"),
-    }));
+    return entries.map((e) => {
+      assertSafeName(e.name);
+      return {
+        name: e.name,
+        bytes: e.type === "binary" ? Buffer.from(e.content, "base64") : Buffer.from(e.content, "utf8"),
+      };
+    });
   }
   const excluded = new Set(
     cfg.exclude.flatMap((p) => globSync(p, { cwd }).map(String)),
@@ -24,11 +34,13 @@ export function resolveDeployFiles(cfg: DeployConfig, cwd: string): ResolvedFile
     const matches = globSync(pat, { cwd }).map(String);
     const names = matches.length ? matches : [pat]; // exact path that isn't a glob
     for (const name of names) {
+      assertSafeName(name);
       if (excluded.has(name)) continue;
       const abs = path.resolve(cwd, name);
       seen.set(name, readFileSync(abs)); // throws if a declared exact path is missing
     }
   }
+  if (cfg.files.length === 0) throw new Error("deploy config: no `files` and no `app` specified.");
   if (seen.size === 0) throw new Error(`deploy config: no files matched ${JSON.stringify(cfg.files)}`);
   return [...seen].map(([name, bytes]) => ({ name, bytes }));
 }

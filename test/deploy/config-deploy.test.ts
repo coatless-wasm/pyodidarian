@@ -30,4 +30,33 @@ describe("parseDeployConfig", () => {
     expect(cfg.allowUrlOverride).toBe(false); // default fixed
     expect(cfg.mountPoint).toBe("/home/pyodide"); // default
   });
+  it("parses `panels`, dropping non-boolean values", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({
+      panels: { files: false, bogus: "x" },
+    }));
+    const cfg = parseDeployConfig(["--deploy"], dir);
+    expect(cfg.panels).toEqual({ files: false });
+  });
+  it("`panels` is undefined when absent", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({}));
+    const cfg = parseDeployConfig(["--deploy"], dir);
+    expect(cfg.panels).toBeUndefined();
+  });
+  it("`panels` is undefined when it's an array or a string", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({ panels: [] }));
+    expect(parseDeployConfig(["--deploy"], dir).panels).toBeUndefined();
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({ panels: "x" }));
+    expect(parseDeployConfig(["--deploy"], dir).panels).toBeUndefined();
+  });
+  it("a JSON `null` deploy config parses to defaults instead of throwing", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), "null");
+    const cfg = parseDeployConfig(["--deploy"], dir);
+    expect(cfg.files).toEqual([]);
+    expect(cfg.allowUrlOverride).toBe(false);
+    expect(cfg.mountPoint).toBe("/home/pyodide");
+  });
 });

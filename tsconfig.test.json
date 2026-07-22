@@ -6,5 +6,5 @@
     "types": ["vitest/globals"],
     "rootDir": "."
   },
-  "include": ["src/engine", "src/python-profile.ts", "src/index.tsx", "src/offline", "test"]
+  "include": ["src/deploy", "src/offline", "test"]
 }

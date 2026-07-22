@@ -18,6 +18,8 @@ export interface DeployConfig extends OfflineConfig {
   allowUrlOverride: boolean;
   mountPoint: string;
   app?: string;
+  panels?: Record<string, boolean>;
+  projectName?: string;
 }
 
 export function defaultSources(version = PY_VERSION): string[] {
@@ -47,6 +49,7 @@ export function parseOfflineConfig(argv: string[], cwd: string): OfflineConfig {
   if (existsSync(cfgPath)) {
     try {
       raw = JSON.parse(readFileSync(cfgPath, "utf8"));
+      if (typeof raw !== "object" || raw === null || Array.isArray(raw)) raw = {};
     } catch (e) {
       throw new Error(`Invalid ${cfgPath}: ${(e as Error).message}`);
     }
@@ -69,6 +72,13 @@ function strList(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 }
 
+function parsePanels(v: unknown): Record<string, boolean> | undefined {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
+  const out: Record<string, boolean> = {};
+  for (const [k, val] of Object.entries(v)) if (typeof val === "boolean") out[k] = val;
+  return out;
+}
+
 export function parseDeployConfig(argv: string[], cwd: string): DeployConfig {
   let cfgPath = "";
   for (const n of CONFIG_NAMES) {
@@ -77,7 +87,10 @@ export function parseDeployConfig(argv: string[], cwd: string): DeployConfig {
   }
   let raw: Record<string, unknown> = {};
   if (cfgPath) {
-    try { raw = JSON.parse(readFileSync(cfgPath, "utf8")); }
+    try {
+      raw = JSON.parse(readFileSync(cfgPath, "utf8"));
+      if (typeof raw !== "object" || raw === null || Array.isArray(raw)) raw = {};
+    }
     catch (e) { throw new Error(`Invalid ${cfgPath}: ${(e as Error).message}`); }
   }
   const sources = strList(raw.sources).length ? strList(raw.sources) : defaultSources();
@@ -93,5 +106,7 @@ export function parseDeployConfig(argv: string[], cwd: string): DeployConfig {
     allowUrlOverride: raw.allowUrlOverride === true,
     mountPoint: typeof raw.mountPoint === "string" ? raw.mountPoint : "/home/pyodide",
     app: typeof raw.app === "string" ? raw.app : undefined,
+    panels: parsePanels(raw.panels),
+    projectName: typeof raw.projectName === "string" ? raw.projectName : undefined,
   };
 }
