@@ -98,3 +98,7 @@ npm run typecheck  # Type-check without emitting
 ## License
 
 AGPL-3
+
+pybrarian is released under the GNU Affero General Public License v3
+(AGPL-3). Bundled and dependency components (the exlibris runtime, Pyodide,
+CodeMirror, xterm, and others) retain their own licenses.

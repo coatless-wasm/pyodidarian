@@ -1,6 +1,7 @@
 {
   "name": "pybrarian",
   "version": "1.0.0",
+  "license": "AGPL-3.0-only",
   "description": "pybrarian — Python (Pyodide) deploy tool over the exlibris runtime",
   "type": "module",
   "engines": {
