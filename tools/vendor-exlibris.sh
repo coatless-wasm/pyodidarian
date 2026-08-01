@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Vendor the prebuilt exlibris-py bundle into vendor/.
 #
-# pybrarian ships exlibris' compiled Pyodide viewer (exlibris-py.js/.css) as
+# pyodidarian ships exlibris' compiled Pyodide viewer (exlibris-py.js/.css) as
 # bytes committed to THIS repo, exactly as the sibling R package `webrarian`
 # vendors exlibris-r into inst/viewer/. Vendoring - rather than depending on
-# `file:../exlibris` - is what makes pybrarian installable by anyone: exlibris
+# `file:../exlibris` - is what makes pyodidarian installable by anyone: exlibris
 # is a private repo whose package `main`/`types` point at raw `src/*.ts` with
 # `dist/` gitignored, so an npm dependency on it would hand consumers no
 # runtime bundle at all.
@@ -36,9 +36,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 VENDOR_DIR="$REPO_ROOT/vendor"
 
-# The exlibris ref pybrarian is pinned to. Bump this (and re-run) to take a new
+# The exlibris ref pyodidarian is pinned to. Bump this (and re-run) to take a new
 # runtime; do not hand-edit vendor/ or vendor/PROVENANCE.json.
-DEFAULT_REF="vendored-2026-07-23"
+DEFAULT_REF="vendored-2026-08-02"
 
 usage() {
   echo "usage: tools/vendor-exlibris.sh [--ref <git-ref>] [--from-dist [--allow-dirty]] [path-to-exlibris-checkout]" >&2
@@ -210,4 +210,4 @@ echo "  exlibris-py.css ($css_size)"
 echo "  PROVENANCE.json (exlibris ${EXLIBRIS_COMMIT:0:7}, ref $REF, v$EXLIBRIS_VERSION, dirty=$EXLIBRIS_DIRTY)"
 echo
 echo "NOTE: vendor/exlibris.d.ts is hand-maintained - it mirrors exlibris'"
-echo "      src/core/viewer-config.ts. Re-check it whenever this pin moves."
+echo "      src/core/viewer-config.schema.json. Re-check it whenever this pin moves."

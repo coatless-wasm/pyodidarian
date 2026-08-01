@@ -3,8 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ViewerConfig } from "@coatless-wasm/exlibris";
 
-// Inject the engine-neutral v2 ViewerConfig exlibris reads at boot, plus the allowUrlOverride flag.
-// `name`/`vfsPath`/`autoRun` are filename-derived strings, so a name containing `</script>`
+// Inject the engine-neutral ViewerConfig exlibris reads at boot, plus the allowUrlOverride flag.
+// `name`/`vfs-path`/`auto-run` are filename-derived strings, so a name containing `</script>`
 // could otherwise break out of the tag (stored XSS in the deployed static page). Escape the
 // HTML-sensitive characters (and the Unicode line separators, which JS treats as line
 // terminators inside a <script> body) before embedding; the escapes parse back to the

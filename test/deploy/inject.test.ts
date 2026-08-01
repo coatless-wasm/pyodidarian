@@ -8,16 +8,16 @@ import type { ViewerConfig } from "@coatless-wasm/exlibris";
 
 function baseConfig(overrides: Partial<ViewerConfig> = {}): ViewerConfig {
   return {
-    schemaVersion: 2,
+    "schema-version": 1,
     engine: "pyodide",
-    engineVersion: "314.0.2",
-    projectName: "pybrarian",
-    mountPoint: "/home/pyodide",
+    "engine-version": "314.0.2",
+    "project-name": "pyodidarian",
+    "mount-point": "/home/pyodide",
     panels: { editor: true, terminal: true, files: true, plot: true, environment: true },
     packages: { install: [] },
-    files: [{ name: "a.py", vfsPath: "/home/pyodide/a.py", fetchPath: "files/a.py", isEntry: true }],
-    autoOpen: ["/home/pyodide/a.py"],
-    autoRun: ["/home/pyodide/a.py"],
+    files: [{ name: "a.py", "vfs-path": "/home/pyodide/a.py", "fetch-path": "files/a.py", "is-entry": true }],
+    "auto-open": ["/home/pyodide/a.py"],
+    "auto-run": ["/home/pyodide/a.py"],
     ...overrides,
   };
 }
@@ -45,7 +45,7 @@ describe("injectViewerConfig", () => {
   it("serializes an empty files list as a real JSON array, not dropped or null (bare REPL)", () => {
     const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
     writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");
-    const config = baseConfig({ files: [], autoOpen: [], autoRun: [] });
+    const config = baseConfig({ files: [], "auto-open": [], "auto-run": [] });
     injectViewerConfig(dist, config, false);
     const html = readFileSync(path.join(dist, "index.html"), "utf8");
     expect(html).toContain(`"files":[]`);
@@ -67,7 +67,7 @@ describe("injectViewerConfig", () => {
     writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");
     const maliciousName = "</script><script>alert(1)</script>.py";
     const config = baseConfig({
-      files: [{ name: maliciousName, vfsPath: "/home/pyodide/a.py", fetchPath: "files/a.py", isEntry: true }],
+      files: [{ name: maliciousName, "vfs-path": "/home/pyodide/a.py", "fetch-path": "files/a.py", "is-entry": true }],
     });
     injectViewerConfig(dist, config, false);
     const html = readFileSync(path.join(dist, "index.html"), "utf8");

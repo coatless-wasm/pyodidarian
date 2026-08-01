@@ -186,15 +186,15 @@ describe("generated worker: caching strategy", () => {
 describe("generated worker: build-keyed invalidation", () => {
   it("caches under the build-keyed name and drops other builds' caches on activate", async () => {
     const sw = boot("0123456789abcdef");
-    sw.caches.set("pybrarian-sw-oldbuild00000000", new Map());
+    sw.caches.set("pyodidarian-sw-oldbuild00000000", new Map());
     sw.caches.set("someone-elses-cache", new Map());
 
     await sw.get(`${SCOPE}pyodide/pyodide.asm.wasm`);
-    expect([...sw.caches.keys()]).toContain("pybrarian-sw-0123456789abcdef");
+    expect([...sw.caches.keys()]).toContain("pyodidarian-sw-0123456789abcdef");
 
     await sw.dispatch("activate", {});
     expect([...sw.caches.keys()].sort()).toEqual([
-      "pybrarian-sw-0123456789abcdef", // this build's, kept
+      "pyodidarian-sw-0123456789abcdef", // this build's, kept
       "someone-elses-cache",           // not ours, left alone
     ]);
   });

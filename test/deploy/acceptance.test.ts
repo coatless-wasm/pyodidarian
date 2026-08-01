@@ -11,21 +11,25 @@ describe("deploy acceptance", () => {
     // scans the baked playground.py's `import pandas` (Task 5 threads the resolved .py path into
     // scanFiles). If that wiring regressed, nothing would be vendored and the offline boot below
     // would fail — so this fixture proves the import-scan path, not the requirements list.
-    writeFileSync("pyodide-deploy.json", JSON.stringify({
-      files: ["playground.py"], entry: "playground.py", requirements: [],
-    }));
+    writeFileSync("_pyodidarian.yml", [
+      "packages:",
+      "  requirements: []",
+      "files:",
+      "  include: [playground.py]",
+      "  entry: playground.py",
+      "",
+    ].join("\n"));
     // build.ts now vendors exlibris's prebuilt exlibris-py bundle into dist/ instead of
     // bundling an app itself, so the exlibris dist/ output must exist first.
     execFileSync("npm", ["run", "build"], { cwd: path.resolve("../exlibris"), stdio: "inherit" });
     execFileSync("npx", ["tsx", "build.ts", "--deploy", "--offline"], { stdio: "inherit" });
   }, 600000);
 
-  // These fixtures live at the repo root because build.ts reads its config from cwd. Since
-  // pyodide-deploy.json outranks pyodide-offline.json in CONFIG_NAMES, leaving it on disk would
-  // shadow the plain --offline acceptance test's config. Clean up so the suite stays isolated.
+  // These fixtures live at the repo root because build.ts reads its config from cwd. Clean up
+  // so a leftover config cannot leak into another test's build.
   afterAll(() => {
     rmSync("playground.py", { force: true });
-    rmSync("pyodide-deploy.json", { force: true });
+    rmSync("_pyodidarian.yml", { force: true });
   });
 
   it("--deploy --offline vendors exlibris-py + injects __VIEWER_CONFIG__ + vendors pyodide", () => {

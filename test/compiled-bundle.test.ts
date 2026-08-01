@@ -1,4 +1,4 @@
-// `lib/pybrarian.js` is a build artifact that is also committed, because `bin/pybrarian.js`
+// `lib/pyodidarian.js` is a build artifact that is also committed, because `bin/pyodidarian.js`
 // executes it - installing the package must not require a compile step. That combination is a
 // trap: edit `src/` or `build.ts`, forget `npm run compile`, and every test still passes while
 // the CLI users actually run keeps the old behaviour. It happened - a shipped bundle predated
@@ -31,11 +31,11 @@ function compileArgs(outfile: string): string[] {
 
 describe("committed CLI bundle", () => {
   it("matches a fresh compile of the current sources", () => {
-    const out = path.join(mkdtempSync(path.join(tmpdir(), "pybrarian-compile-")), "pybrarian.js");
+    const out = path.join(mkdtempSync(path.join(tmpdir(), "pyodidarian-compile-")), "pyodidarian.js");
     execFileSync(path.join(root, "node_modules/.bin/esbuild"), compileArgs(out), { cwd: root });
 
     const fresh = readFileSync(out, "utf8");
-    const committed = readFileSync(path.join(root, "lib/pybrarian.js"), "utf8");
+    const committed = readFileSync(path.join(root, "lib/pyodidarian.js"), "utf8");
 
     // Report where they diverge rather than the sizes: an edit that keeps the byte count makes
     // "37729 vs 37729" read like a passing test. Never diff the two - it is a 37 KB bundle.
@@ -43,7 +43,7 @@ describe("committed CLI bundle", () => {
     while (at < fresh.length && fresh[at] === committed[at]) at++;
     expect(
       fresh === committed ||
-        `lib/pybrarian.js is stale - it stops matching a fresh compile at byte ${at}. ` +
+        `lib/pyodidarian.js is stale - it stops matching a fresh compile at byte ${at}. ` +
           "Run `npm run compile` and commit the result.",
     ).toBe(true);
   });

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const cfg = (o: any) => ({ requirements: [], sources: [], scanFiles: [], full: false,
-  files: [], exclude: [], autorun: [], allowUrlOverride: false, mountPoint: "/home/pyodide", ...o });
+  files: [], exclude: [], autorun: [], allowUrlOverride: false, mountPoint: "/home/pyodide", unknownKeys: [], ...o });
 
 describe("bake", () => {
   it("small text -> data: URL; large/binary -> dist/files asset; roles resolved", () => {
@@ -17,15 +17,15 @@ describe("bake", () => {
     ];
     const r = bake(resolved, cfg({ entry: "playground.py", autorun: ["playground.py"] }), dist);
     const py = r.files.find((f) => f.name === "playground.py")!;
-    expect(py.fetchPath.startsWith("data:")).toBe(true);
-    expect(py.vfsPath).toBe("/home/pyodide/playground.py");
-    expect(py.isEntry).toBe(true);
+    expect(py["fetch-path"].startsWith("data:")).toBe(true);
+    expect(py["vfs-path"]).toBe("/home/pyodide/playground.py");
+    expect(py["is-entry"]).toBe(true);
     const csv = r.files.find((f) => f.name === "big.csv")!;
-    expect(csv.fetchPath).toBe("files/big.csv");
+    expect(csv["fetch-path"]).toBe("files/big.csv");
     expect(existsSync(path.join(dist, "files", "big.csv"))).toBe(true);
     // binary asset round-trips exact bytes:
     expect([...readFileSync(path.join(dist, "files", "d.bin"))]).toEqual([0, 255, 128]);
-    // autorun resolved to vfsPath; sourcePyPaths lists .py:
+    // autorun resolved to vfs-path; sourcePyPaths lists .py:
     expect(r.autoRun).toEqual(["/home/pyodide/playground.py"]);
     expect(r.sourcePyPaths.some((p) => p.endsWith("playground.py"))).toBe(true);
   });

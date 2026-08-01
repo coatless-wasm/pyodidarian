@@ -1,12 +1,13 @@
 // test/deploy/resolve-files.test.ts
 import { describe, it, expect } from "vitest";
 import { resolveDeployFiles } from "../../src/offline/deploy/resolve-files";
+import type { DeployConfig } from "../../src/offline/config";
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const base = () => ({ requirements: [], sources: [], scanFiles: [], full: false,
-  files: [], exclude: [], autorun: [], allowUrlOverride: false, mountPoint: "/home/pyodide" });
+const base = (): DeployConfig => ({ requirements: [], sources: [], scanFiles: [], full: false,
+  files: [], exclude: [], autorun: [], allowUrlOverride: false, mountPoint: "/home/pyodide", unknownKeys: [] });
 
 describe("resolveDeployFiles", () => {
   it("resolves exact paths + globs minus exclude, reading bytes", () => {
@@ -19,6 +20,28 @@ describe("resolveDeployFiles", () => {
     expect(names).toEqual(["playground.py", "widgets.py"]);
     expect(out.find((f) => f.name === "playground.py")!.bytes.toString()).toBe("import pandas");
   });
+  // files.include takes a directory the way webrarian's does. Before this, a directory match
+  // reached readFileSync and the build died with a bare "EISDIR".
+  it("expands a directory to the files under it, recursively", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
+    writeFileSync(path.join(dir, "app.py"), "x=1");
+    mkdirSync(path.join(dir, "data", "raw"), { recursive: true });
+    writeFileSync(path.join(dir, "data", "cars.csv"), "mpg\n21");
+    writeFileSync(path.join(dir, "data", "raw", "notes.txt"), "hi");
+    const out = resolveDeployFiles({ ...base(), files: ["app.py", "data/"] }, dir);
+    expect(out.map((f) => f.name).sort()).toEqual(["app.py", "data/cars.csv", "data/raw/notes.txt"]);
+    expect(out.find((f) => f.name === "data/cars.csv")!.bytes.toString()).toBe("mpg\n21");
+  });
+
+  it("applies exclude to files reached through a directory", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
+    mkdirSync(path.join(dir, "data"));
+    writeFileSync(path.join(dir, "data", "keep.csv"), "a");
+    writeFileSync(path.join(dir, "data", "drop.tmp"), "b");
+    const out = resolveDeployFiles({ ...base(), files: ["data/"], exclude: ["data/*.tmp"] }, dir);
+    expect(out.map((f) => f.name)).toEqual(["data/keep.csv"]);
+  });
+
   it("imports a shinylive app.json (text + base64 binary)", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
     writeFileSync(path.join(dir, "app.json"), JSON.stringify([

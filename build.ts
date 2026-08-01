@@ -2,6 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { DeployConfig } from "./src/offline/config";
+import { configuredOutputDir } from "./src/offline/config";
 import { writeHeaders } from "./src/deploy/cache-headers";
 import { emitServiceWorker, removeGeneratedServiceWorker } from "./src/deploy/service-worker";
 
@@ -10,11 +11,11 @@ import { emitServiceWorker, removeGeneratedServiceWorker } from "./src/deploy/se
 // The vendored exlibris runtime and the host page ship INSIDE this package, so
 // they have to be resolved relative to this module, never relative to the
 // process cwd or to a sibling checkout. The old `path.resolve("../exlibris/dist")`
-// meant pybrarian only ever built inside its author's own directory layout.
+// meant pyodidarian only ever built inside its author's own directory layout.
 //
 // Walks up from this module so the same code works both from source
 // (<repo>/build.ts, vendor/ alongside) and from the compiled bundle
-// (<pkg>/lib/pybrarian.js, vendor/ one level up).
+// (<pkg>/lib/pyodidarian.js, vendor/ one level up).
 export function packageRoot(): string {
   let dir = path.dirname(fileURLToPath(import.meta.url));
   for (;;) {
@@ -24,7 +25,7 @@ export function packageRoot(): string {
     dir = parent;
   }
   throw new Error(
-    "pybrarian is missing its vendored exlibris runtime (vendor/exlibris-py.js).\n" +
+    "pyodidarian is missing its vendored exlibris runtime (vendor/exlibris-py.js).\n" +
     "  In a source checkout, run: tools/vendor-exlibris.sh",
   );
 }
@@ -84,16 +85,17 @@ export interface CliOptions {
   version: boolean;
 }
 
-export const USAGE = `pybrarian - bundle Python files and packages into a deployable Pyodide site
+export const USAGE = `pyodidarian - bundle Python files and packages into a deployable Pyodide site
 
 Usage:
-  pybrarian [options] [project-dir]
+  pyodidarian [options] [project-dir]
 
 Options:
-  -p, --project <dir>  Project directory holding pyodide-deploy.json / pyodide-offline.json
-                       and the files it references (default: current directory). May also be
-                       given as a positional argument.
-  -o, --out <dir>      Output directory (default: <project-dir>/dist)
+  -p, --project <dir>  Project directory holding _pyodidarian.yml and the files it references
+                       (default: current directory). May also be given as a positional
+                       argument.
+  -o, --out <dir>      Output directory (overrides build.output-dir; default:
+                       <project-dir>/dist)
       --deploy         Bake the project's files into the site and inject its viewer config
       --offline        Vendor the resolved Python wheel closure into <out>/pyodide so the
                        site runs with no network access
@@ -101,11 +103,11 @@ Options:
                        the closure the project needs
       --service-worker Emit sw.js so returning visitors reuse the cached Pyodide runtime and
                        wheels instead of re-downloading them (off by default; may also be set
-                       as "serviceWorker": true in the deploy config)
+                       as build.service-worker: true in the config)
   -h, --help           Show this message
-  -V, --version        Print the pybrarian version
+  -V, --version        Print the pyodidarian version
 
-With no flags, pybrarian only copies the exlibris runtime into <out>; the page needs a
+With no flags, pyodidarian only copies the exlibris runtime into <out>; the page needs a
 --deploy build to receive a viewer config.`;
 
 /**
@@ -141,9 +143,14 @@ export function parseCliOptions(argv: string[], cwd: string = process.cwd()): Cl
   }
 
   const projectDir = path.resolve(cwd, project ?? ".");
+  // --out is relative to the shell's cwd; build.output-dir is relative to the project, the way
+  // _site is in webrarian.
+  const configured = configuredOutputDir(projectDir);
   return {
     projectDir,
-    outDir: path.resolve(cwd, out ?? path.join(projectDir, "dist")),
+    outDir: out
+      ? path.resolve(cwd, out)
+      : path.resolve(projectDir, configured ?? "dist"),
     deploy: shouldDeploy(argv),
     offline: shouldVendorOffline(argv),
     full: argv.includes("--full"),
@@ -164,7 +171,7 @@ export async function build(opts: CliOptions): Promise<void> {
   }
   fs.mkdirSync(outDir, { recursive: true });
 
-  // Vendor exlibris's prebuilt Python bundle + a host page (no app bundling in pybrarian).
+  // Vendor exlibris's prebuilt Python bundle + a host page (no app bundling in pyodidarian).
   for (const f of VENDOR_FILES) {
     fs.copyFileSync(path.join(root, "vendor", f), path.join(outDir, f));
   }
@@ -180,7 +187,7 @@ export async function build(opts: CliOptions): Promise<void> {
   // tree, so every emitted byte (wheels included) has to be on disk before this runs.
   if (opts.serviceWorker || cfg?.serviceWorker) {
     const { buildId } = emitServiceWorker(outDir);
-    console.log(`Service worker enabled (cache pybrarian-sw-${buildId}).`);
+    console.log(`Service worker enabled (cache pyodidarian-sw-${buildId}).`);
   } else if (removeGeneratedServiceWorker(outDir)) {
     console.log("Removed the service worker left by an earlier --service-worker build.");
   }
@@ -210,7 +217,7 @@ async function buildProject(opts: CliOptions): Promise<DeployConfig> {
     const baked = bake(resolved, cfg, outDir);
     const config = assembleViewerConfig(baked, cfg, {
       engineBaseUrl: opts.offline ? offlineBase() : undefined,
-      projectName: cfg.projectName ?? "pybrarian",
+      projectName: cfg.projectName ?? "pyodidarian",
     });
     injectViewerConfig(outDir, config, cfg.allowUrlOverride);
     if (baked.files.length === 0) {
@@ -241,7 +248,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
 }
 
 // Only run the build when this file is executed directly (e.g. `tsx build.ts`),
-// not when imported — importing (e.g. from tests, or from bin/pybrarian.js,
+// not when imported — importing (e.g. from tests, or from bin/pyodidarian.js,
 // which calls main() itself) must not trigger a real build.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {

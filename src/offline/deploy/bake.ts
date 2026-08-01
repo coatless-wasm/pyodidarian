@@ -32,7 +32,7 @@ export function bake(resolved: ResolvedFile[], cfg: DeployConfig, distDir: strin
       writeFileSync(path.join(filesDir, f.name), f.bytes); // raw bytes, streamed at runtime
       fetchPath = `files/${f.name}`;
     }
-    files.push({ name: f.name, vfsPath, fetchPath, isEntry: f.name === cfg.entry });
+    files.push({ name: f.name, "vfs-path": vfsPath, "fetch-path": fetchPath, "is-entry": f.name === cfg.entry });
     if (f.name.endsWith(".py")) sourcePyPaths.push(vfsPath);
   }
 

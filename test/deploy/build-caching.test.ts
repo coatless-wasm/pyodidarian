@@ -23,21 +23,21 @@ describe("--service-worker flag", () => {
 });
 
 describe("serviceWorker deploy-config key", () => {
-  const cfgDir = (raw: unknown) => {
+  const cfgDir = (yml: string) => {
     const d = mkdtempSync(path.join(tmpdir(), "swcfg-"));
-    writeFileSync(path.join(d, "pyodide-deploy.json"), JSON.stringify(raw));
+    writeFileSync(path.join(d, "_pyodidarian.yml"), yml);
     return d;
   };
 
   it("defaults to off, and only `true` turns it on", () => {
-    expect(parseDeployConfig([], cfgDir({ files: [] })).serviceWorker).toBe(false);
-    expect(parseDeployConfig([], cfgDir({ serviceWorker: true })).serviceWorker).toBe(true);
+    expect(parseDeployConfig([], cfgDir("files:\n  include: []\n")).serviceWorker).toBe(false);
+    expect(parseDeployConfig([], cfgDir("build:\n  service-worker: true\n")).serviceWorker).toBe(true);
     // a truthy non-boolean must not be read as consent to install a worker on visitors
-    expect(parseDeployConfig([], cfgDir({ serviceWorker: "yes" })).serviceWorker).toBe(false);
+    expect(parseDeployConfig([], cfgDir("build:\n  service-worker: yes-please\n")).serviceWorker).toBe(false);
   });
 
   it("is also settable from the CLI flag", () => {
-    expect(parseDeployConfig(["--service-worker"], cfgDir({ files: [] })).serviceWorker).toBe(true);
+    expect(parseDeployConfig(["--service-worker"], cfgDir("files:\n  include: []\n")).serviceWorker).toBe(true);
   });
 });
 

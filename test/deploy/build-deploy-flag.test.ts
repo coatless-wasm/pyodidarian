@@ -12,6 +12,7 @@ describe("build deploy flag", () => {
 const cfg = (o: Partial<DeployConfig>): DeployConfig => ({
   requirements: [], sources: [], scanFiles: [], full: false,
   files: [], exclude: [], autorun: [], allowUrlOverride: false, mountPoint: "/home/pyodide",
+  unknownKeys: [],
   ...o,
 });
 

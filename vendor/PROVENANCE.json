@@ -1,11 +1,11 @@
 {
-  "exlibrisCommit": "01a20fa34d63002be875adaf41c506dbfdcd0ad3",
-  "exlibrisRef": "vendored-2026-07-23",
+  "exlibrisCommit": "37e15950ceb2aafde9037c26369ad7315359e350",
+  "exlibrisRef": "vendored-2026-08-02",
   "exlibrisVersion": "0.0.1",
   "exlibrisDirty": false,
-  "vendoredAt": "2026-07-28T15:13:05Z",
+  "vendoredAt": "2026-08-02T17:53:03Z",
   "files": {
-    "exlibris-py.js": "b803506dc812bf9d279247ce8aca66edcbdf2c39ede7044179ce98523324a0b9",
+    "exlibris-py.js": "f146eaed938b53b7a52cfae99b78fc0f5e6111f7ef3b470efec0f26034d63198",
     "exlibris-py.css": "3d97fa85b3d3780d11b69fedefe1572f78661afc4df54060543b9fd3b61c7d20"
   }
 }

@@ -1,7 +1,7 @@
 name: ci
 
 # Typecheck + the full vitest suite. Everything here runs on the public runner with no
-# secrets: pybrarian ships exlibris' compiled runtime under vendor/ (see vendor/PROVENANCE.json)
+# secrets: pyodidarian ships exlibris' compiled runtime under vendor/ (see vendor/PROVENANCE.json)
 # and declares its types via the vendor/exlibris.d.ts shim, so nothing needs a checkout of the
 # private coatless-wasm/exlibris repo.
 #

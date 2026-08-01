@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execFileSync } from "node:child_process";
 import { existsSync, writeFileSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -9,12 +9,14 @@ import { loadPyodide } from "pyodide";
 describe("offline acceptance (network denied)", () => {
   const distPyodide = path.resolve("dist/pyodide");
   beforeAll(() => {
-    // A stray pyodide-deploy.json would outrank pyodide-offline.json in CONFIG_NAMES and starve
-    // this build of plotly. Clear it so this test's own config wins regardless of suite order.
-    rmSync("pyodide-deploy.json", { force: true });
-    writeFileSync("pyodide-offline.json", JSON.stringify({ requirements: ["pandas", "plotly"] }));
+    // build.ts reads its config from cwd, so this writes the repo-root file and removes it
+    // afterwards. Suite order no longer matters: there is one config filename, each acceptance
+    // test writes its own before building, and vitest runs files serially.
+    writeFileSync("_pyodidarian.yml", "packages:\n  requirements: [pandas, plotly]\n");
     execFileSync("npx", ["tsx", "build.ts", "--offline"], { stdio: "inherit" });
   }, 600000);
+
+  afterAll(() => rmSync("_pyodidarian.yml", { force: true }));
 
   it("vendored dist/pyodide exists with lock + wheels + plotly.min.js", () => {
     expect(existsSync(path.join(distPyodide, "pyodide-lock.json"))).toBe(true);
