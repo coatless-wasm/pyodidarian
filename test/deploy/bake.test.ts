@@ -34,4 +34,11 @@ describe("bake", () => {
     expect(() => bake([{ name: "a.py", bytes: Buffer.from("x") }], cfg({ entry: "missing.py" }), dist))
       .toThrow(/missing\.py/);
   });
+  it("bakes cleanly with zero resolved files (bare REPL)", () => {
+    const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
+    const r = bake([], cfg({}), dist);
+    expect(r.files).toEqual([]);
+    expect(r.autoRun).toEqual([]);
+    expect(r.sourcePyPaths).toEqual([]);
+  });
 });

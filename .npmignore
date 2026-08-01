@@ -1,0 +1,28 @@
+# The published package ships the compiled CLI (lib/), its entry point (bin/) and
+# the vendored exlibris runtime (vendor/) - see the "files" allowlist in
+# package.json. This file is the second line of defence, and it also stops npm
+# from falling back to .gitignore, which ignores the compiled output that has to
+# be IN the tarball.
+
+# Sources and build tooling (compiled into lib/ by `npm run compile`)
+src/
+build.ts
+tools/
+tsconfig.json
+tsconfig.*.json
+
+# Tests and test fixtures
+test/
+vitest.config.ts
+pyodide-deploy.json
+pyodide-offline.json
+playground.py
+
+# Local build output of a pybrarian deploy - never part of the package itself
+dist/
+
+# Agent/editor scratch state
+.claude/
+.superpowers/
+.playwright-mcp/
+CLAUDE.md

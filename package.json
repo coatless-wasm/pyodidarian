@@ -1,25 +1,59 @@
 {
   "name": "pybrarian",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "license": "AGPL-3.0-only",
-  "description": "pybrarian — Python (Pyodide) deploy tool over the exlibris runtime",
+  "description": "Bundle Python files and packages into deployable, offline-capable Pyodide sites",
+  "keywords": [
+    "pyodide",
+    "python",
+    "webassembly",
+    "wasm",
+    "static-site",
+    "offline",
+    "repl"
+  ],
+  "homepage": "https://github.com/coatless-wasm/pybrarian#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coatless-wasm/pybrarian.git"
+  },
+  "bugs": {
+    "url": "https://github.com/coatless-wasm/pybrarian/issues"
+  },
   "type": "module",
+  "bin": {
+    "pybrarian": "bin/pybrarian.js"
+  },
+  "main": "./lib/pybrarian.js",
+  "exports": {
+    ".": "./lib/pybrarian.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "vendor/",
+    "host.html",
+    "server.js"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "compile": "esbuild build.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=lib/pybrarian.js",
+    "prepare": "npm run compile",
     "build": "tsx build.ts",
     "serve": "node server.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.test.json"
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "vendor:exlibris": "tools/vendor-exlibris.sh"
   },
   "dependencies": {
-    "@coatless-wasm/exlibris": "file:../exlibris",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "pyodide": "314.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
-    "pyodide": "314.0.2",
+    "esbuild": "^0.25.0",
     "tsx": "^4.8.2",
     "typescript": "^5.0.0",
     "vitest": "^2.0.0"

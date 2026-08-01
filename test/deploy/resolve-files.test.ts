@@ -46,10 +46,14 @@ describe("resolveDeployFiles", () => {
     expect(() => resolveDeployFiles({ ...base(), files: ["../outside.py"] }, dir))
       .toThrow(/escapes the mount point/);
   });
-  it("gives a clear error when neither `files` nor `app` is specified", () => {
+  it("resolves to an empty list when neither `files` nor `app` is specified (bare REPL)", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
-    expect(() => resolveDeployFiles({ ...base(), files: [] }, dir))
-      .toThrow(/no `files` and no `app` specified/);
+    expect(resolveDeployFiles({ ...base(), files: [] }, dir)).toEqual([]);
+  });
+  it("still throws the existing error when `app` is set but its target cannot be resolved", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "rf-"));
+    expect(() => resolveDeployFiles({ ...base(), app: "missing.json" }, dir))
+      .toThrow(/ENOENT|no such file/);
   });
   it("keeps the matched-nothing message when `files` is non-empty but everything is excluded", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "rf-"));

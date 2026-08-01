@@ -42,6 +42,26 @@ describe("injectViewerConfig", () => {
     expect(html).toContain("window.__VIEWER_ALLOW_URL_OVERRIDE__=true");
   });
 
+  it("serializes an empty files list as a real JSON array, not dropped or null (bare REPL)", () => {
+    const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
+    writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");
+    const config = baseConfig({ files: [], autoOpen: [], autoRun: [] });
+    injectViewerConfig(dist, config, false);
+    const html = readFileSync(path.join(dist, "index.html"), "utf8");
+    expect(html).toContain(`"files":[]`);
+  });
+
+  // exlibris reads config.packages.install to decide what to preload, so the install list has
+  // to survive injection intact — a dropped or mangled entry means the package silently never
+  // makes it into the booted session.
+  it("round-trips the packages.install preload list into the injected config", () => {
+    const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
+    writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");
+    injectViewerConfig(dist, baseConfig({ packages: { install: ["pandas", "plotly"] } }), false);
+    const html = readFileSync(path.join(dist, "index.html"), "utf8");
+    expect(html).toContain(`"packages":{"install":["pandas","plotly"]}`);
+  });
+
   it("escapes a malicious file name so it cannot break out of the script tag", () => {
     const dist = mkdtempSync(path.join(tmpdir(), "dist-"));
     writeFileSync(path.join(dist, "index.html"), "<head><title>x</title></head><body></body>");

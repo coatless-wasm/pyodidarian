@@ -1,0 +1,50 @@
+name: ci
+
+# Typecheck + the full vitest suite. Everything here runs on the public runner with no
+# secrets: pybrarian ships exlibris' compiled runtime under vendor/ (see vendor/PROVENANCE.json)
+# and declares its types via the vendor/exlibris.d.ts shim, so nothing needs a checkout of the
+# private coatless-wasm/exlibris repo.
+#
+# The suite does reach the network - the offline/acceptance tests download real Pyodide wheels
+# from cdn.jsdelivr.net and PyPI - so it is slower than a pure unit run and needs egress, but no
+# credentials.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: typecheck + tests
+    runs-on: ubuntu-latest
+    # The acceptance suites boot Pyodide and vendor wheel closures; a cold runner cache makes
+    # them minutes long. Well above the observed runtime, low enough to catch a real hang.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # package.json sets `"engines": { "node": ">=22" }`, so this pin cannot follow webrarian's
+      # viewer.yml (node 20) - npm would refuse the install.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npx vitest run

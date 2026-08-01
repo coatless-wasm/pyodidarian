@@ -40,7 +40,11 @@ export function resolveDeployFiles(cfg: DeployConfig, cwd: string): ResolvedFile
       seen.set(name, readFileSync(abs)); // throws if a declared exact path is missing
     }
   }
-  if (cfg.files.length === 0) throw new Error("deploy config: no `files` and no `app` specified.");
-  if (seen.size === 0) throw new Error(`deploy config: no files matched ${JSON.stringify(cfg.files)}`);
+  // An empty (or absent) `files` list is a valid, deliberate "bare REPL" deploy — no starter
+  // files, just the engine + whatever `requirements` installs. Only complain when `files` was
+  // actually populated but nothing on disk matched it (a genuine misconfiguration).
+  if (cfg.files.length > 0 && seen.size === 0) {
+    throw new Error(`deploy config: no files matched ${JSON.stringify(cfg.files)}`);
+  }
   return [...seen].map(([name, bytes]) => ({ name, bytes }));
 }

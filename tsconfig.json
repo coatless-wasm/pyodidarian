@@ -10,10 +10,9 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "declaration": false,
-    "outDir": "./dist",
-    "rootDir": "./src",
+    "noEmit": true,
     "lib": ["ES2021", "DOM", "DOM.Iterable"]
   },
-  "include": ["src/**/*", "build.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*", "build.ts", "vendor/*.d.ts"],
+  "exclude": ["node_modules", "dist", "lib"]
 }

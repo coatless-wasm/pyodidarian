@@ -51,6 +51,40 @@ describe("parseDeployConfig", () => {
     writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({ panels: "x" }));
     expect(parseDeployConfig(["--deploy"], dir).panels).toBeUndefined();
   });
+  // Every other key here is camelCase, so `autoRun` is what a config author writes. It used to
+  // parse to [] in silence and ship a site whose REPL never ran the entry file.
+  it("accepts the camelCase `autoRun` spelling", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({
+      files: ["app.py"], entry: "app.py", autoRun: ["app.py"],
+    }));
+    const cfg = parseDeployConfig(["--deploy"], dir);
+    expect(cfg.autorun).toEqual(["app.py"]);
+    expect(cfg.unknownKeys).toEqual([]);
+  });
+  it("prefers `autorun` when a config carries both spellings", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({
+      autorun: ["first.py"], autoRun: ["second.py"],
+    }));
+    expect(parseDeployConfig(["--deploy"], dir).autorun).toEqual(["first.py"]);
+  });
+  it("reports keys nothing reads, so a typo is not silent", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-deploy.json"), JSON.stringify({
+      files: ["app.py"], autoRunFiles: ["app.py"], mountpoint: "/home/pyodide",
+    }));
+    const cfg = parseDeployConfig(["--deploy"], dir);
+    expect(cfg.unknownKeys).toEqual(["autoRunFiles", "mountpoint"]);
+  });
+  // pyodide-offline.json doubles as a deploy config, so its deploy keys are not "unknown".
+  it("does not flag deploy keys found in pyodide-offline.json", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
+    writeFileSync(path.join(dir, "pyodide-offline.json"), JSON.stringify({
+      requirements: ["numpy"], files: ["app.py"], entry: "app.py",
+    }));
+    expect(parseDeployConfig(["--offline"], dir).unknownKeys).toEqual([]);
+  });
   it("a JSON `null` deploy config parses to defaults instead of throwing", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "dep-"));
     writeFileSync(path.join(dir, "pyodide-deploy.json"), "null");

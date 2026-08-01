@@ -20,6 +20,16 @@ export interface DeployConfig extends OfflineConfig {
   app?: string;
   panels?: Record<string, boolean>;
   projectName?: string;
+  /**
+   * Emit a service worker that caches the runtime for repeat visitors. Off unless set here
+   * or via `--service-worker`; optional so an omitted key reads as "off", never as "unset".
+   */
+  serviceWorker?: boolean;
+  /**
+   * Top-level keys in the config file that nothing here reads. Parsing stays pure, so the
+   * caller reports them; see the note on KNOWN_KEYS for why silence was the wrong default.
+   */
+  unknownKeys: string[];
 }
 
 export function defaultSources(version = PY_VERSION): string[] {
@@ -72,6 +82,26 @@ function strList(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 }
 
+/**
+ * Every top-level key either parser reads, including the `autorun` spelling kept for
+ * compatibility. The union is deliberate: `pyodide-offline.json` doubles as a deploy config,
+ * so an `--offline` run must not flag `files` or `entry` as unknown.
+ *
+ * A misspelled key used to be silent. `bake` throws when an autorun *value* names no file, but
+ * a wrong *key* parsed to `[]` and the site shipped with the REPL simply never running the
+ * user's code - no error, nothing in the output, nothing to grep for. Reporting unknown keys
+ * turns that class of typo into a message at build time.
+ */
+const KNOWN_KEYS = new Set([
+  "sources", "requirements", "scanFiles", "files", "exclude", "entry",
+  "autoRun", "autorun", "allowUrlOverride", "mountPoint", "app", "panels",
+  "projectName", "serviceWorker",
+]);
+
+function unknownKeysIn(raw: Record<string, unknown>): string[] {
+  return Object.keys(raw).filter((k) => !KNOWN_KEYS.has(k));
+}
+
 function parsePanels(v: unknown): Record<string, boolean> | undefined {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
   const out: Record<string, boolean> = {};
@@ -102,11 +132,16 @@ export function parseDeployConfig(argv: string[], cwd: string): DeployConfig {
     files: strList(raw.files),
     exclude: strList(raw.exclude),
     entry: typeof raw.entry === "string" ? raw.entry : undefined,
-    autorun: strList(raw.autorun),
+    // `autoRun` matches the camelCase of every other key here and is what people reach for;
+    // `autorun` shipped first, so it stays and wins when a config somehow carries both.
+    autorun: strList(raw.autorun ?? raw.autoRun),
     allowUrlOverride: raw.allowUrlOverride === true,
     mountPoint: typeof raw.mountPoint === "string" ? raw.mountPoint : "/home/pyodide",
     app: typeof raw.app === "string" ? raw.app : undefined,
     panels: parsePanels(raw.panels),
     projectName: typeof raw.projectName === "string" ? raw.projectName : undefined,
+    // Opt-in from either side; a non-boolean value in the JSON is never read as "on".
+    serviceWorker: raw.serviceWorker === true || argv.includes("--service-worker"),
+    unknownKeys: unknownKeysIn(raw),
   };
 }

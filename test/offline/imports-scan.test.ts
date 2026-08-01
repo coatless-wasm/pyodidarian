@@ -16,4 +16,7 @@ describe("scanImports", () => {
     expect(pkgs).not.toContain("os");         // stdlib, not in lock
     expect(pkgs).not.toContain("nonesuch_xyz"); // unknown, ignored
   });
+  it("returns an empty list without crashing when there are no files to scan (bare REPL)", () => {
+    expect(scanImports([], readSourceLock())).toEqual([]);
+  });
 });
