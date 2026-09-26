@@ -1,10 +1,27 @@
-node_modules/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
 dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Dev-only Node harness for the micropip conformance tests
+node_modules/
+
+# Collections created by hand in the repo root while testing
+/_pyodidarian.yml
+/pylock.pyodidarian.toml
+/_site/
+
+# Agent and editor state. hatchling picks the sdist's files with this file alone, not git's
+# global excludes, so anything kept out of the repository only by those must be listed here.
+CLAUDE.md
+.claude/
 .playwright-mcp/
 .superpowers/
-
-# Fixtures written at repo root by test/deploy/acceptance.test.ts. pyodide-deploy.json
-# outranks pyodide-offline.json in CONFIG_NAMES, so committing it would shadow the
-# --offline acceptance build. Keep them untracked so a stray `git add -A` can't recommit them.
-/pyodide-deploy.json
-/playground.py

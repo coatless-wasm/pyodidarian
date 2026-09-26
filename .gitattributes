@@ -1,0 +1,8 @@
+# LF in the working tree on every platform. GitHub's Windows runners check out with
+# core.autocrlf=true, which would otherwise rewrite text files to CRLF.
+* text=auto eol=lf
+
+# Hashed bytes: PROVENANCE.json records the vendored files' sha256s, and the Pyodide lock
+# fixture is the real CDN file. Never convert their line endings in either direction.
+src/pyodidarian/_vendor/** -text
+tests/fixtures/** -text

@@ -1,0 +1,89 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyodidarian"
+dynamic = ["version"]
+description = "Bundle Python files and packages into a static site that runs in the browser on Pyodide"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "EXCEPTION.md"]
+authors = [{ name = "James Balamuta", email = "james.balamuta@gmail.com" }]
+keywords = ["pyodide", "webassembly", "wasm", "static-site", "repl", "offline"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = [
+  "packaging>=24.2",
+  "PyYAML>=6.0.1",
+  "build>=1.2.1",
+  "tomli-w>=1.0",
+  "click>=8.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/coatless-wasm/pyodidarian"
+Issues = "https://github.com/coatless-wasm/pyodidarian/issues"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-playwright>=0.7",
+  "jsonschema>=4.23",
+  "ruff>=0.15",
+  "ty>=0.0.80",
+  "coverage[toml]>=7.6",
+]
+
+[tool.hatch.version]
+path = "src/pyodidarian/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyodidarian"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "-m", "not micropip and not network and not e2e and not browser"]
+markers = [
+  "micropip: diff the resolver against real micropip under Node (needs node, npm and network)",
+  "network: talks to PyPI or the Pyodide CDN",
+  "e2e: bind() every example (P6b)",
+  "browser: drive a built site in real browsers (P6b)",
+]
+
+[tool.coverage.run]
+source = ["pyodidarian"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["tests/conformance/node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+exclude = ["src/pyodidarian/examples", "src/pyodidarian/_templates", "tests/conformance"]
