@@ -176,3 +176,11 @@ def pypi(monkeypatch: pytest.MonkeyPatch, fake_index, cached_lock):
 
     monkeypatch.setattr(packages, "PYPI", fake_index.url)
     return fake_index
+
+
+@pytest.fixture
+def mini_runtime(_isolated_cache: Path):
+    """A fake Pyodide 314.0.7 runtime and a small distribution, installed in the cache."""
+    from tests.sitekit import standard
+
+    return standard(_isolated_cache)
