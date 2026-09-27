@@ -1,5 +1,6 @@
 """The public API must match the design spec's table exactly (names, parameters, defaults)."""
 
+import dataclasses
 import inspect
 
 import pytest
@@ -23,6 +24,35 @@ SPEC = {
     "collection_example": [("name", EMPTY), ("dest", None)],
     "collection_root": [("path", ".")],
     "is_collection": [("path", ".")],
+    "bind": [
+        ("path", "."),
+        ("offline", None),
+        ("upgrade", False),
+        ("locked", False),
+        ("clean", None),
+    ],
+    "reading_room": [
+        ("path", "."),
+        ("port", None),
+        ("watch", False),
+        ("block", True),
+        ("open_browser", True),
+    ],
+    "reading_room_close": [("room", None)],
+    "circulate_via_github": [("path", "."), ("overwrite", False)],
+    "circulate_via_netlify": [("path", "."), ("overwrite", False)],
+    "collection_mirror": [
+        ("dest", EMPTY),
+        ("packages", None),
+        ("mode", "packages"),
+        ("share_links", "off"),
+        ("pyodide_version", None),
+    ],
+    "check_inventory": [("packages", None), ("path", ".")],
+    "diagnose_collection": [("path", ".")],
+    "clean_shelves": [("path", ".")],
+    "pyodide_cache_info": [],
+    "pyodide_cache_clear": [("versions", None)],
 }
 
 
@@ -41,3 +71,24 @@ def test_everything_in_all_is_importable() -> None:
 
 def test_version() -> None:
     assert pyodidarian.__version__ == "0.1.0"
+
+
+@pytest.mark.parametrize(
+    "name", ["BindResult", "ReadingRoom", "InventoryRow", "Diagnosis", "Problem", "CacheInfo"]
+)
+def test_return_types_are_frozen_dataclasses_with_their_own_repr(name: str) -> None:
+    cls = getattr(pyodidarian, name)
+    assert dataclasses.is_dataclass(cls) and cls.__dataclass_params__.frozen
+    assert "__repr__" in cls.__dict__
+
+
+def test_the_spec_fields() -> None:
+    fields = {
+        c: [f.name for f in dataclasses.fields(getattr(pyodidarian, c))]
+        for c in ("BindResult", "InventoryRow")
+    }
+    assert fields["BindResult"] == ["output", "size_by_part", "packages", "offline", "lock_updated"]
+    assert fields["InventoryRow"] == ["requirement", "status", "version", "detail"]
+    assert {"url", "port"} <= {f.name for f in dataclasses.fields(pyodidarian.ReadingRoom)}
+    assert callable(pyodidarian.ReadingRoom.close)
+    assert isinstance(pyodidarian.Diagnosis.ok, property)
