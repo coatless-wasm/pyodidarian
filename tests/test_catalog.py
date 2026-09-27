@@ -223,7 +223,9 @@ def test_nested_collection_warns(tmp_path: Path, capsys) -> None:
     assert "is inside the collection" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("name", ["basic", "data-analysis", "local-package", "offline"])
+@pytest.mark.parametrize(
+    "name", ["basic", "branded", "data-analysis", "local-package", "mirror", "offline"]
+)
 def test_examples_copy_out_and_load(name: str, tmp_path: Path) -> None:
     root = collection.collection_example(name, tmp_path / name)
     c = load_config(root)

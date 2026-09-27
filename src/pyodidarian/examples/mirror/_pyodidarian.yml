@@ -1,0 +1,11 @@
+project:
+  name: mirror
+  description: An offline site, plus an air-gapped package mirror built by make_mirror.py.
+packages:
+  requirements: [numpy, tabulate]
+files:
+  include: [try_it.py]
+repl:
+  auto-open: [try_it.py]
+build:
+  offline: true

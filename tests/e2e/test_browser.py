@@ -1,0 +1,598 @@
+"""Drive built sites in real browsers (pytest-playwright: Chromium, Firefox and WebKit).
+
+Run with `uv run pytest -m browser --browser chromium` (and firefox, webkit) after
+`uv run playwright install --with-deps chromium firefox webkit`. Needs the network: sites
+are built from the Pyodide CDN, npm and PyPI.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import platform
+import sys
+import time
+import urllib.parse
+import zlib
+from pathlib import Path
+
+import pytest
+
+from pyodidarian import collection_example, collection_mirror, engine, serve, viewer
+from pyodidarian.bind import bind
+from pyodidarian.serve import reading_room
+from tests.buildkit import make_project
+from tests.e2e.static_host import StaticHost
+from tests.sitekit import collection
+
+# Playwright's bundled Firefox (build 1543) fails to launch on macOS 27+ hosts: "*** You are
+# running in headless mode." / "Could not find profile folder.", reproduced even against a
+# freshly created, empty profile directory passed straight to the firefox binary outside
+# Playwright entirely, and with the sandbox disabled — so this is a real, host-specific
+# browser-launch failure, not a Playwright or harness sandboxing artifact. No upstream issue is
+# linked because none is known to document it, so this is not a cross-platform "documented
+# Playwright or browser gap" under Step 5 item 2: the skip is gated to the one failing host
+# category instead of applying everywhere. Task 21's CI `browser` job runs on ubuntu-latest,
+# where this condition is false, so Firefox is expected to launch there and run all 18 cases.
+_FIREFOX_CANNOT_LAUNCH_HERE = (
+    sys.platform == "darwin" and int(platform.mac_ver()[0].split(".")[0]) >= 27
+)
+
+pytestmark = [
+    pytest.mark.browser,
+    *(
+        [
+            pytest.mark.skip_browser(
+                "firefox",
+                reason="Firefox cannot launch on macOS 27+ hosts: playwright's bundled build "
+                "exits with 'Could not find profile folder.' before opening any page "
+                "(reproduced outside Playwright too; no upstream issue is known). Gated to "
+                "this host category only; CI's ubuntu-latest browser job is unaffected.",
+            )
+        ]
+        if _FIREFOX_CANNOT_LAUNCH_HERE
+        else []
+    ),
+]
+BOOT_MS = 180_000
+TERMINAL = "(document.querySelector('.xterm-rows') || document.body).innerText"
+
+
+@pytest.fixture
+def console_errors(page) -> list[str]:
+    errors: list[str] = []
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    return errors
+
+
+def boot(page, url: str) -> None:
+    # Wide enough that no terminal line the tests look for wraps.
+    page.set_viewport_size({"width": 2400, "height": 1200})
+    page.goto(url)
+    page.wait_for_selector(".cm-editor", timeout=BOOT_MS)
+    page.wait_for_function("document.querySelector('.loading-overlay') === null", timeout=BOOT_MS)
+
+
+def terminal(page) -> str:
+    return page.evaluate(TERMINAL)
+
+
+def wait_for_text(page, text: str, timeout: int = BOOT_MS) -> None:
+    page.wait_for_function(f"t => {TERMINAL}.includes(t)", arg=text, timeout=timeout)
+
+
+def share_url(base: str, items: list[dict], *, packages=(), run: bool = False) -> str:
+    """A share link in exlibris's format (JSON items, zlib, base64: the `jz` flags)."""
+    payload = base64.b64encode(zlib.compress(json.dumps(items).encode())).decode()
+    query = []
+    if packages:
+        query.append("packages=" + ",".join(packages))
+    if run:
+        query.append("run=true")
+    search = "?" + "&".join(query) if query else ""
+    return f"{base}{search}#code={urllib.parse.quote(payload, safe='')}&jz"
+
+
+@pytest.mark.parametrize("version", [v.version for v in engine.tested_versions()])
+def test_boots_every_tested_pyodide(page, console_errors, tmp_path: Path, version: str) -> None:
+    root = collection(
+        tmp_path / "c",
+        f"project:\n  name: boot\npyodide:\n  version: '{version}'\n"
+        "files:\n  include: ['*.py']\nrepl:\n  auto-run: [hello.py]\n",
+        {"hello.py": "import sys\nprint('BOOT-OK', sys.version.split()[0])\n"},
+    )
+    room = reading_room(root, block=False, open_browser=False)
+    try:
+        boot(page, room.url)
+        wait_for_text(page, "BOOT-OK")
+        assert page.evaluate("crossOriginIsolated") is True
+        assert console_errors == []
+    finally:
+        room.close()
+
+
+def test_the_splash_dismisses_once_mounted(page, console_errors, tmp_path: Path) -> None:
+    # pyodidarian's own splash (#pyodidarian-loading, Task 4), not exlibris's .loading-overlay:
+    # the inline observer in splash_script() hides it once something mounts into #root.
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: splash\nfiles:\n  include: ['*.py']\nrepl:\n  auto-run: [hello.py]\n",
+        {"hello.py": "print('SPLASH-OK')\n"},
+    )
+    room = reading_room(root, block=False, open_browser=False)
+    try:
+        boot(page, room.url)
+        wait_for_text(page, "SPLASH-OK")
+        splash = page.locator("#pyodidarian-loading")
+        assert "hidden" in (splash.get_attribute("class") or "")
+        assert not splash.is_visible()
+        assert console_errors == []
+    finally:
+        room.close()
+
+
+def test_a_dead_bundle_shows_reload(page, tmp_path: Path) -> None:
+    # A module script that fails to load (Task 4): the spinner becomes a message and a Reload
+    # button, read from #pyodidarian-status directly, not inferred from exlibris ever mounting.
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: dead\nfiles:\n  include: ['*.py']\nrepl:\n  auto-run: [hello.py]\n",
+        {"hello.py": "print('should not run')\n"},
+    )
+    bind(root)
+    site = root / "_site"
+    next(site.glob("exlibris-py.*.js")).unlink()  # the module script now 404s
+    host = StaticHost(site)
+    try:
+        page.set_viewport_size({"width": 2400, "height": 1200})
+        page.goto(host.url)
+        page.wait_for_function(
+            "() => document.getElementById('pyodidarian-status')"
+            "?.textContent.includes('could not be loaded') ?? false",
+            timeout=BOOT_MS,
+        )
+        splash = page.locator("#pyodidarian-loading")
+        assert splash.get_attribute("data-state") == "error"
+        assert "hidden" not in (splash.get_attribute("class") or "")
+        reload_button = page.get_by_role("button", name="Reload")
+        assert reload_button.count() == 1
+        with page.expect_navigation(timeout=BOOT_MS):
+            reload_button.click()
+    finally:
+        host.close()
+
+
+def test_a_late_mount_still_replaces_the_timeout_message(page, tmp_path: Path, monkeypatch) -> None:
+    # Shrinks splash_script's timeout (Task 4, default 60s) so the test does not wait a real
+    # minute; the module script is delayed past it, so the timeout message must appear first.
+    # The observer must still be watching afterwards ("the observer keeps watching"), so a
+    # bundle that finally mounts still replaces it, read from #pyodidarian-loading directly.
+    real_splash_script = viewer.splash_script
+    monkeypatch.setattr(viewer, "splash_script", lambda: real_splash_script(2))
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: late\nfiles:\n  include: ['*.py']\nrepl:\n  auto-run: [hello.py]\n",
+        {"hello.py": "print('LATE-OK')\n"},
+    )
+    bind(root)
+    host = StaticHost(root / "_site")
+
+    def delay(route) -> None:
+        time.sleep(3)  # past the 2s timeout, so the message shows before the late mount
+        route.continue_()
+
+    page.route("**/exlibris-py.*.js", delay)
+    try:
+        page.set_viewport_size({"width": 2400, "height": 1200})
+        # wait_until="commit": the default ("load") does not fire until the deliberately
+        # delayed module script has finished loading AND executing (a module script, like a
+        # deferred one, blocks "load"), which is exactly the mount this test means to catch
+        # happening late. Waiting only for the navigation to commit lets the assertions below
+        # observe the timeout message before that mount, as the test's own comments intend.
+        page.goto(host.url, wait_until="commit")
+        page.wait_for_function(
+            "() => document.getElementById('pyodidarian-status')"
+            "?.textContent.includes('taking longer than expected') ?? false",
+            timeout=10_000,
+        )
+        splash = page.locator("#pyodidarian-loading")
+        assert "hidden" not in (splash.get_attribute("class") or "")
+        page.wait_for_selector(".cm-editor", timeout=BOOT_MS)
+        wait_for_text(page, "LATE-OK")
+        assert "hidden" in (splash.get_attribute("class") or "")
+    finally:
+        host.close()
+
+
+def test_an_online_site_installs_pinned_pypi_and_local_wheels(
+    page, console_errors, tmp_path: Path
+) -> None:
+    root = tmp_path / "c"
+    make_project(root / "greeter", "greeter", "0.1.0", requires=())
+    collection(
+        root,
+        "project:\n  name: online\npackages:\n  requirements: [tabulate]\n"
+        "  local: [./greeter]\nfiles:\n  include: ['*.py']\nrepl:\n  auto-run: [check.py]\n",
+        {
+            "check.py": "import tabulate, greeter\n"
+            "print('ONLINE-OK', tabulate.__version__, greeter.VALUE)\n"
+        },
+    )
+    bind(root)
+    host = StaticHost(root / "_site", prefix="/repo/")
+    try:
+        boot(page, host.url)
+        wait_for_text(page, "ONLINE-OK")
+        assert any(r.startswith("/repo/wheels/") for r in host.requests)
+        assert console_errors == []
+    finally:
+        host.close()
+
+
+CHECK = """\
+import numpy, tabulate, greeter
+rows = open("/home/pyodide/data/my data #1 (été).csv").read().split()
+print("OFFLINE-OK", numpy.__version__, tabulate.__version__, greeter.VALUE, len(rows))
+"""
+# A visitor's own micropip on an offline site (parent spec, "Offline sites and share links"):
+# the site carries micropip although nothing asked for it (Task 10), exlibris gives it no index
+# (P1 Task 7a), so it installs what the site carries and refuses anything else with its own
+# "Can't fetch metadata" error, asking no one. The quoted arguments never match the printed
+# lines, even when the terminal echoes the source.
+CONSOLE = """\
+import micropip
+await micropip.install("tabulate")
+print("MICROPIP", "installed", "tabulate")
+try:
+    await micropip.install("six")
+except Exception as err:
+    print("MICROPIP", "refused", err)
+"""
+# P1 Task 7a's OFFLINE_INSTALL_NOTE: the reason exlibris gives when it installs a package an
+# offline site does not carry (a link's ?packages=, the Packages tab).
+OFFLINE_INSTALL_NOTE = "this site is offline, so it can install only the packages it bundles"
+
+
+def test_an_offline_site_under_a_sub_path_makes_no_request_to_another_origin(
+    page, console_errors, tmp_path: Path
+) -> None:
+    root = tmp_path / "c"
+    make_project(root / "greeter", "greeter", "0.1.0", requires=())
+    collection(
+        root,
+        "project:\n  name: offline\npackages:\n  requirements: [numpy, tabulate]\n"
+        "  local: [./greeter]\nfiles:\n  include: ['*.py', data/]\n"
+        "repl:\n  auto-run: [check.py, console.py]\nbuild:\n  offline: true\n",
+        {"check.py": CHECK, "console.py": CONSOLE, "data/my data #1 (été).csv": "x\n1\n2\n"},
+    )
+    bind(root)
+    # A GitHub Pages project site: https://user.github.io/<repo>/.
+    host = StaticHost(root / "_site", prefix="/course/week1/")
+    origin = host.url.split("/course/")[0] + "/"
+    elsewhere: list[str] = []
+
+    def guard(route) -> None:
+        if route.request.url.startswith(origin):
+            route.continue_()
+        else:
+            elsewhere.append(route.request.url)
+            route.abort()
+
+    page.context.route("**/*", guard)
+    try:
+        boot(page, host.url)
+        wait_for_text(page, "OFFLINE-OK")
+        assert "OFFLINE-OK" in terminal(page) and " 1 3" in terminal(page)
+        wait_for_text(page, "MICROPIP installed tabulate")  # a bundled package installs
+        wait_for_text(page, "MICROPIP refused")  # six is not bundled
+        assert "Can't fetch metadata for 'six'" in terminal(page)
+        assert elsewhere == []
+        assert console_errors == []
+        # An open link asks for six, which this site does not carry (parent spec, "Offline
+        # sites and share links"): a ✗ with its reason, never a request to another origin, and
+        # the baked files still run, since the link carries no files. The failed install may
+        # log to the console, so console errors are checked above, before the link.
+        boot(page, host.url + "?packages=six")
+        wait_for_text(page, "✗ six:")
+        wait_for_text(page, OFFLINE_INSTALL_NOTE)
+        wait_for_text(page, "OFFLINE-OK")
+        assert elsewhere == []
+    finally:
+        host.close()
+
+
+def test_a_mirror_installs_a_package_with_no_network(page, console_errors, tmp_path: Path) -> None:
+    # collection_mirror() (Task 15) carries no files and no repl, so nothing in it can
+    # auto-run: only a share link runs code inside one. This is the plan's own proof, flagged
+    # missing by the Task 15 fix round, that a visitor's own micropip.install() works against
+    # a mirror's static simple/<name>/index.html with no request to another origin.
+    result = collection_mirror(tmp_path / "m", packages=["tabulate"], share_links="open")
+    host = StaticHost(result.output)
+    elsewhere: list[str] = []
+
+    def guard(route) -> None:
+        if route.request.url.startswith(host.url):
+            route.continue_()
+        else:
+            elsewhere.append(route.request.url)
+            route.abort()
+
+    page.context.route("**/*", guard)
+    link = share_url(
+        host.url,
+        [
+            {
+                "name": "check.py",
+                "text": 'import micropip\nawait micropip.install("tabulate")\n'
+                'import tabulate\nprint("MIRROR-OK", tabulate.__version__)\n',
+            }
+        ],
+        run=True,
+    )
+    try:
+        boot(page, link)
+        wait_for_text(page, "MIRROR-OK")
+        assert elsewhere == []
+        assert console_errors == []
+    finally:
+        host.close()
+
+
+FIGURE = (
+    "import plotly.graph_objects as go\n"
+    "fig = go.Figure(go.Bar(x=[1, 2], y=[3, 4]))\nprint('FIGURE-READY')\nfig\n"
+)
+
+
+def figure_drawn(page) -> None:
+    """Wait until plotly has drawn inside exlibris's sandboxed figure frame (``srcdoc``)."""
+    page.wait_for_function("() => document.querySelectorAll('iframe').length > 0", timeout=BOOT_MS)
+    for _ in range(600):
+        frames = [f for f in page.frames if f.url == "about:srcdoc"]
+        if frames and frames[0].evaluate(
+            "() => document.querySelectorAll('.js-plotly-plot .main-svg').length > 0"
+        ):
+            return
+        page.wait_for_timeout(100)
+    raise AssertionError("no plotly figure was drawn in the figure frame")
+
+
+def plots_collection(tmp_path: Path, *, offline: bool) -> Path:
+    return collection(
+        tmp_path / "c",
+        "project:\n  name: plots\npackages:\n  requirements: [plotly]\n"
+        "files:\n  include: ['*.py']\nrepl:\n  auto-run: [fig.py]\n"
+        f"build:\n  offline: {str(offline).lower()}\n",
+        {"fig.py": FIGURE},
+    )
+
+
+def test_online_plotly_figures_render(page, console_errors, tmp_path: Path) -> None:
+    # Online, the figure frame loads plotly.js from the CDN exlibris names, under the page's
+    # COEP require-corp: this pins that the response may be embedded there (the parent spec's
+    # "Plotly under COEP": a CORS-enabled CDN with crossorigin="anonymous", from P2 on).
+    room = reading_room(plots_collection(tmp_path, offline=False), block=False, open_browser=False)
+    try:
+        boot(page, room.url)
+        wait_for_text(page, "FIGURE-READY")
+        figure_drawn(page)
+        assert console_errors == []
+    finally:
+        room.close()
+
+
+def test_offline_plotly_figures_need_no_cdn(page, console_errors, tmp_path: Path) -> None:
+    # The frame is sandboxed (an opaque origin), so the site's own plotly.js is another
+    # origin's script to it: without CORP cross-origin (Task 6) COEP blocks it.
+    root = plots_collection(tmp_path, offline=True)
+    bind(root)
+    host = StaticHost(root / "_site")
+    elsewhere: list[str] = []
+
+    def guard(route) -> None:
+        if route.request.url.startswith(host.url):
+            route.continue_()
+        else:
+            elsewhere.append(route.request.url)
+            route.abort()
+
+    page.context.route("**/*", guard)
+    try:
+        boot(page, host.url)
+        wait_for_text(page, "FIGURE-READY")
+        figure_drawn(page)
+        assert any(r.startswith("/plotly.") for r in host.requests)
+        assert elsewhere == []
+        assert console_errors == []
+    finally:
+        host.close()
+
+
+# The link's ?packages= names tabulate: it is not in the Pyodide distribution, so only the
+# link can install it. (exlibris-py loads distribution packages a block imports by itself,
+# `loadPackagesFromImports` in its eval console, so a distribution package such as six would
+# import in every mode and could not show whether the link's packages were used.) The script
+# prints what it found, so no test depends on how exlibris reports an install; its quoted
+# arguments never match the printed line, even when the terminal echoes the source.
+# Which copy of the startup script ran is read from the global it sets, printed by a file that
+# runs after it: exlibris runs the startup script without writing its output to the terminal
+# (Shell.tsx at the vendored commit), and no spec says it does. Its quoted arguments never match
+# the printed line, even when the terminal echoes the source.
+STARTUP_SEEN = 'print("STARTUP", globals().get("STARTED_BY", "never-ran"))\n'
+
+SHARED_SCRIPT = (
+    STARTUP_SEEN
+    + """\
+try:
+    import tabulate
+except ImportError:
+    print("SHARED", "without-the-link-package")
+else:
+    print("SHARED", "with", tabulate.__name__)
+"""
+)
+
+
+@pytest.mark.parametrize("mode", ["open", "fixed", "off"])
+def test_share_links_follow_the_sites_mode(page, console_errors, tmp_path: Path, mode: str) -> None:
+    # `off` is written bare, as a user would: pyodidarian reads YAML's false back as "off".
+    root = collection(
+        tmp_path / "c",
+        f"project:\n  name: share\nfiles:\n  include: ['*.py']\n"
+        f"repl:\n  startup-script: setup.py\n  auto-run: [hello.py]\n  share-links: {mode}\n",
+        {
+            "hello.py": STARTUP_SEEN + "print('BAKED')\n",
+            "setup.py": 'STARTED_BY = "from-the-site"\n',
+        },
+    )
+    room = reading_room(root, block=False, open_browser=False)
+    link = share_url(
+        room.url,
+        [
+            {"name": "hello.py", "text": SHARED_SCRIPT},
+            # A link file at the startup script's path (parent spec, 2026-09-25): the startup
+            # script is part of the environment, so the site's own copy always runs, and the
+            # link's is added as setup-shared.py in every mode that accepts links.
+            {"name": "setup.py", "text": 'STARTED_BY = "from-the-link"\n'},
+        ],
+        packages=["tabulate"],
+        run=True,
+    )
+    try:
+        boot(page, link)
+        share = page.locator('[title="Share code"]')
+        if mode == "open":
+            wait_for_text(page, "SHARED with tabulate")
+            text = terminal(page)
+            assert "BAKED" not in text
+            assert "STARTUP from-the-site" in text and "setup-shared.py" in text
+            assert share.count() == 1
+        elif mode == "fixed":
+            wait_for_text(page, "SHARED without-the-link-package")  # the packages were ignored
+            text = terminal(page)  # the link's autorun flag was kept: its files ran
+            assert "was added as hello-shared.py" in text
+            assert "carry files only" in text
+            assert "BAKED" not in text
+            assert "STARTUP from-the-site" in text and "setup-shared.py" in text
+            assert share.count() == 1
+        else:
+            wait_for_text(page, "BAKED")
+            text = terminal(page)
+            assert text.count("does not accept share links") == 1  # one notice
+            assert "SHARED" not in text and "setup-shared.py" not in text
+            assert "STARTUP from-the-site" in text
+            assert share.count() == 0
+        assert console_errors == []
+    finally:
+        room.close()
+
+
+BG = "getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim()"
+ACCENT = "getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim()"
+EDITOR_BG = "getComputedStyle(document.querySelector('.cm-editor')).backgroundColor"
+
+
+def test_a_light_brand_stays_out_of_dark_mode(page, tmp_path: Path) -> None:
+    # P1's theming contract: in dark mode exlibris's own text and syntax colours are for a dark
+    # background, so the branded example's parchment applies only in light mode.
+    root = collection_example("branded", tmp_path / "branded")
+    bind(root)
+    host = StaticHost(root / "_site")
+    try:
+        page.emulate_media(color_scheme="light")
+        boot(page, host.url)
+        assert page.evaluate(BG).lower() == "#f8f1e0"
+        page.emulate_media(color_scheme="dark")
+        assert page.evaluate(BG).lower() not in ("", "#f8f1e0")
+        assert page.evaluate(EDITOR_BG) != "rgb(248, 241, 224)"
+        assert page.evaluate(ACCENT).lower() == "#b84130"  # the accent applies in both
+    finally:
+        host.close()
+
+
+REDEPLOY = (
+    "project:\n  name: redeploy\npackages:\n  requirements: [{reqs}]\n"
+    "files:\n  include: ['*.py']\nrepl:\n  auto-run: [app.py]\n"
+    "build:\n  offline: true\n  service-worker: {sw}\n"
+)
+
+
+@pytest.mark.parametrize("service_worker", [False, True], ids=["headers", "service-worker"])
+def test_a_redeploy_is_never_served_stale(page, tmp_path: Path, service_worker: bool) -> None:
+    # M36: a returning visitor must get the new package set, not a cached site lock.
+    sw = "true" if service_worker else "false"
+    root = collection(
+        tmp_path / "c",
+        REDEPLOY.format(reqs="numpy", sw=sw),
+        {"app.py": "import numpy\nprint('VERSION-1')\n"},
+    )
+    bind(root)
+    host = StaticHost(root / "_site")
+    try:
+        boot(page, host.url)
+        wait_for_text(page, "VERSION-1")
+        if service_worker:
+            page.wait_for_function(
+                "navigator.serviceWorker.getRegistrations().then(r => r.length > 0)",
+                timeout=BOOT_MS,
+            )
+            boot(page, host.url)  # a second visit, now through the worker
+            wait_for_text(page, "VERSION-1")
+        (root / "_pyodidarian.yml").write_text(
+            REDEPLOY.format(reqs="numpy, tabulate", sw=sw), encoding="utf-8"
+        )
+        (root / "app.py").write_text(
+            "import tabulate\nprint('VERSION-2', tabulate.__version__)\n", encoding="utf-8"
+        )
+        bind(root)
+        boot(page, host.url)
+        wait_for_text(page, "VERSION-2")
+        assert "ModuleNotFoundError" not in terminal(page)
+    finally:
+        host.close()
+
+
+def test_turning_the_service_worker_off_retires_it(page, tmp_path: Path) -> None:
+    config = "project:\n  name: sw\nbuild:\n  service-worker: {}\n"
+    root = collection(tmp_path / "c", config.format("true"))
+    bind(root)
+    host = StaticHost(root / "_site")
+    try:
+        boot(page, host.url)
+        page.wait_for_function(
+            "navigator.serviceWorker.getRegistrations().then(r => r.length > 0)", timeout=BOOT_MS
+        )
+        (root / "_pyodidarian.yml").write_text(config.format("false"), encoding="utf-8")
+        bind(root)
+        assert (
+            (root / "_site/sw.js")
+            .read_text(encoding="utf-8")
+            .startswith("// pyodidarian-sw (retired)")
+        )
+        page.goto(host.url)
+        page.wait_for_function(
+            "navigator.serviceWorker.getRegistrations().then(r => r.length === 0)",
+            timeout=60_000,
+        )
+    finally:
+        host.close()
+
+
+def test_watch_mode_reloads_after_an_edit(page, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(serve, "WATCH_INTERVAL", 0.2)
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: watch\nfiles:\n  include: ['*.py']\nrepl:\n  auto-run: [app.py]\n",
+        {"app.py": "print('EDIT-ONE')\n"},
+    )
+    room = reading_room(root, watch=True, block=False, open_browser=False)
+    try:
+        boot(page, room.url)
+        wait_for_text(page, "EDIT-ONE")
+        with page.expect_navigation(timeout=60_000):
+            (root / "app.py").write_text("print('EDIT-TWO')\n", encoding="utf-8")
+        page.wait_for_selector(".cm-editor", timeout=BOOT_MS)
+        wait_for_text(page, "EDIT-TWO")
+    finally:
+        room.close()

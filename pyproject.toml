@@ -31,8 +31,11 @@ dependencies = [
   "PyYAML>=6.0.1",
   "build>=1.2.1",
   "tomli-w>=1.0",
-  "click>=8.1",
+  "click>=8.2",
 ]
+
+[project.scripts]
+pyodidarian = "pyodidarian.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/coatless-wasm/pyodidarian"

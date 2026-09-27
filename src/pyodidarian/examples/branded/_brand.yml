@@ -1,0 +1,21 @@
+# Posit's brand.yml format: https://posit-dev.github.io/brand-yml/
+meta:
+  name: Fuel Economy Lab
+logo: assets/logo.svg
+color:
+  palette:
+    brick: "#B84130"
+    umber: "#62291F"
+    parchment: "#F8F1E0"
+  primary: brick
+  background: parchment
+  foreground: umber
+typography:
+  fonts:
+    - family: Source Sans 3
+      source: google
+      weight: [400, 600]
+    - family: Fira Code
+      source: google
+  base: Source Sans 3
+  monospace: Fira Code

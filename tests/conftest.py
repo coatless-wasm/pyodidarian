@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from pyodidarian import _http
+from pyodidarian import _http, _ui
 
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 _real_getaddrinfo = socket.getaddrinfo
@@ -50,6 +50,13 @@ def _no_network(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch)
 @pytest.fixture(autouse=True)
 def _no_backoff(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(_http, "_sleep", lambda seconds: None)
+
+
+@pytest.fixture(autouse=True)
+def _normal_verbosity() -> Iterator[None]:
+    """``pyodidarian --quiet`` and ``--verbose`` set a module-level level; put it back."""
+    yield
+    _ui.set_verbosity("normal")
 
 
 @dataclass

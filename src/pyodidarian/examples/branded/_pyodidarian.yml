@@ -1,0 +1,12 @@
+project:
+  name: branded
+  description: A site themed from a brand.yml file.
+files:
+  include: ["*.py"]
+repl:
+  auto-open: [explore.py]
+ui:
+  loading:
+    message: Opening the lab…
+  meta:
+    title: Fuel Economy Lab
