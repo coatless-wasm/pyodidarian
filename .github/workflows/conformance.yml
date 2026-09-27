@@ -1,0 +1,46 @@
+name: micropip conformance
+
+# Diffs the resolver against real micropip running in real Pyodide under Node
+# (tests/test_micropip_conformance.py). Weekly, because PyPI moves, and whenever the
+# resolver, the lock format or the Pyodide version table changes.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/pyodidarian/resolver/**"
+      - "src/pyodidarian/lockfile.py"
+      - "src/pyodidarian/_data/pyodide-versions.json"
+      - "tests/conformance/**"
+      - "tests/test_micropip_conformance.py"
+  pull_request:
+    paths:
+      - "src/pyodidarian/resolver/**"
+      - "src/pyodidarian/lockfile.py"
+      - "src/pyodidarian/_data/pyodide-versions.json"
+      - "tests/conformance/**"
+      - "tests/test_micropip_conformance.py"
+
+permissions:
+  contents: read
+
+jobs:
+  micropip:
+    name: resolver vs micropip
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/conformance/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests/conformance
+      - run: uv sync --locked
+      - run: uv run pytest -m micropip -v

@@ -148,3 +148,31 @@ def http_server() -> Iterator[FixtureServer]:
     server = FixtureServer()
     yield server
     server.close()
+
+
+@pytest.fixture
+def fake_index(http_server: FixtureServer):
+    from tests.fakeindex import FakeIndex
+
+    return FakeIndex(http_server)
+
+
+FIXTURE_LOCK = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+
+
+@pytest.fixture
+def cached_lock(_isolated_cache: Path) -> Path:
+    """Put the Pyodide 314.0.7 lock in the cache, as if it had been downloaded."""
+    dest = _isolated_cache / "runtime" / "314.0.7" / "pyodide-lock.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(FIXTURE_LOCK.read_bytes())
+    return dest
+
+
+@pytest.fixture
+def pypi(monkeypatch: pytest.MonkeyPatch, fake_index, cached_lock):
+    """Make the fake index stand in for PyPI in the high-level API."""
+    from pyodidarian import packages
+
+    monkeypatch.setattr(packages, "PYPI", fake_index.url)
+    return fake_index

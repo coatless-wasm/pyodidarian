@@ -1,0 +1,9 @@
+project:
+  name: local-package
+  description: A pure-Python package from this directory, built into a wheel at bind time.
+packages:
+  local: [./greeter]
+files:
+  include: [main.py]
+repl:
+  auto-open: [main.py]

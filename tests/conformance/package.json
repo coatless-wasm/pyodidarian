@@ -1,0 +1,10 @@
+{
+  "name": "pyodidarian-micropip-conformance",
+  "private": true,
+  "description": "Dev-only ground truth: real micropip inside real Pyodide under Node, for tests/test_micropip_conformance.py",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "dependencies": {
+    "pyodide": "314.0.7"
+  }
+}

@@ -1,0 +1,7 @@
+project:
+  name: basic
+  description: A single Python file in the browser.
+files:
+  include: ["*.py"]
+repl:
+  auto-open: [hello.py]

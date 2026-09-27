@@ -1,0 +1,11 @@
+project:
+  name: offline
+  description: Everything vendored into the site; no network needed at runtime.
+packages:
+  requirements: [numpy]
+files:
+  include: ["*.py"]
+repl:
+  auto-open: [compute.py]
+build:
+  offline: true

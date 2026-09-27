@@ -1,50 +1,72 @@
 #!/usr/bin/env bash
-# Vendor the prebuilt exlibris-py bundle into vendor/.
+# Vendor the prebuilt exlibris-py bundle into the Python package.
 #
-# pyodidarian ships exlibris' compiled Pyodide viewer (exlibris-py.js/.css) as
-# bytes committed to THIS repo, exactly as the sibling R package `webrarian`
-# vendors exlibris-r into inst/viewer/. Vendoring - rather than depending on
-# `file:../exlibris` - is what makes pyodidarian installable by anyone: exlibris
-# is a private repo whose package `main`/`types` point at raw `src/*.ts` with
-# `dist/` gitignored, so an npm dependency on it would hand consumers no
-# runtime bundle at all.
+# pyodidarian ships exlibris' compiled Pyodide viewer as bytes committed to this repo,
+# under src/pyodidarian/_vendor/exlibris/, exactly as webrarian vendors exlibris-r into
+# inst/viewer/. The two scripts share one interface (--ref, --from-dist, --allow-dirty,
+# EXLIBRIS_DIR, VENDOR_EXLIBRIS_REF and a destination variable) and one PROVENANCE.json core
+# (exlibrisCommit, exlibrisRef, exlibrisVersion, exlibrisDirty, vendoredAt, files, sources,
+# plus one engine-client field: pyodideVersion here, webrClientVersion in webrarian).
 #
-# Every vendored file is recorded, with its sha256 and the exlibris commit/ref
-# that produced it, in vendor/PROVENANCE.json, so a stale or hand-edited
-# bundle is detectable.
+# Copied from the exlibris build (dist/):  exlibris-py.js, exlibris-py.css, THIRD-PARTY-py.md,
+#                                           LICENSE, EXCEPTION.md (the runtime exception)
+# Copied from the exlibris source tree:     src/core/viewer-config.schema.json
+# Written here:                             PROVENANCE.json (commit, ref, version, the Pyodide
+#                                           version exlibris is built against, the sha256 of
+#                                           each vendored file, and in "sources" of the dist/
+#                                           notices they came from)
+# Not touched:                              host.html (pyodidarian's own page template)
 #
 # Usage:
-#   tools/vendor-exlibris.sh [--ref <git-ref>] [--from-dist [--allow-dirty]] \
-#                            [path-to-exlibris-checkout]
+#   tools/vendor-exlibris.sh [--ref <git-ref>] [--from-dist] [--allow-dirty] [exlibris-checkout]
 #
-# Default mode (reproducible): `git archive <ref>` the exlibris checkout into a
-# temp tree, build it there, and copy the output. The exlibris checkout is only
-# ever READ - its working tree, branch and dist/ are left untouched, so the
-# recorded ref always describes the copied bytes even when the checkout sits on
-# some unrelated branch.
+# Default mode (reproducible): `git archive <ref>` the checkout into a temp tree, build it
+# there with `npm run build`, and copy the output; the checkout itself is only read.
 #
-# --from-dist: copy the checkout's existing dist/ instead of building. Faster,
-# but only reproducible from a clean tree, so a dirty tree is refused unless
-# --allow-dirty is also passed (recorded as "exlibrisDirty": true).
+# `--from-dist <checkout>` and `--ref <ref> <checkout>` mean the same here and in
+# webrarian's script: the first copies the checkout's built dist/, the second builds that
+# ref from scratch and vendors the result. Only the bare form differs: run bare this script
+# builds DEFAULT_REF, whereas webrarian's copies the checkout's built dist/. So pass
+# --from-dist or --ref explicitly in any command meant for both repositories.
+#   --from-dist    copy the checkout's existing dist/ instead of building a ref; that is
+#                  the build of the checked-out commit, so --ref is refused with it rather
+#                  than ignored (both scripts refuse the pair; --ref always names the ref
+#                  that is built)
+#   --allow-dirty  only with --from-dist: copy from a dirty tree (recorded as
+#                  "exlibrisDirty": true); without --from-dist nothing of the working tree
+#                  reaches the output, so the flag is refused rather than ignored (both
+#                  scripts refuse it with --ref; webrarian's accepts it bare, where its
+#                  bare run copies dist/)
 #
-# The checkout defaults to ../exlibris relative to this repo's root; override
-# with an explicit argument or the EXLIBRIS_DIR environment variable.
+# Environment:
+#   EXLIBRIS_DIR            the exlibris checkout when no argument is given (else ../exlibris)
+#   VENDOR_EXLIBRIS_REF     the ref recorded in PROVENANCE.json, e.g. the branch a pinned
+#                           commit is on while exlibris is unpushed; the commit recorded is
+#                           always the one built
+#   PYODIDARIAN_VENDOR_DIR  the destination (default src/pyodidarian/_vendor/exlibris; the
+#                           test suite uses it)
+#
+# The Pyodide version exlibris-py is built and tested against (its npm `pyodide`
+# dependency) is recorded as "pyodideVersion". It must be listed in
+# src/pyodidarian/_data/pyodide-versions.json, the table bind() picks versions from, or the
+# script stops: run the browser tests on that version and add its row first.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-VENDOR_DIR="$REPO_ROOT/vendor"
+VENDOR_DIR="${PYODIDARIAN_VENDOR_DIR:-$REPO_ROOT/src/pyodidarian/_vendor/exlibris}"
 
-# The exlibris ref pyodidarian is pinned to. Bump this (and re-run) to take a new
-# runtime; do not hand-edit vendor/ or vendor/PROVENANCE.json.
+# The exlibris ref pyodidarian is pinned to. Bump it and re-run to take a new runtime;
+# never hand-edit the vendored files or PROVENANCE.json.
 DEFAULT_REF="vendored-2026-08-02"
 
 usage() {
-  echo "usage: tools/vendor-exlibris.sh [--ref <git-ref>] [--from-dist [--allow-dirty]] [path-to-exlibris-checkout]" >&2
+  echo "usage: tools/vendor-exlibris.sh [--ref <git-ref>] [--from-dist] [--allow-dirty] [exlibris-checkout]" >&2
 }
 
 REF="$DEFAULT_REF"
+REF_GIVEN=0
 FROM_DIST=0
 ALLOW_DIRTY=0
 EXLIBRIS_ARG=""
@@ -52,7 +74,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --ref)
       [[ $# -ge 2 ]] || { echo "error: --ref needs a value" >&2; exit 2; }
-      REF="$2"; shift 2 ;;
+      REF="$2"; REF_GIVEN=1; shift 2 ;;
     --from-dist) FROM_DIST=1; shift ;;
     --allow-dirty) ALLOW_DIRTY=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -61,153 +83,159 @@ while [[ $# -gt 0 ]]; do
     *) EXLIBRIS_ARG="$1"; shift ;;
   esac
 done
-
-# --- locate the exlibris checkout ------------------------------------------
+if [[ "$ALLOW_DIRTY" -eq 1 && "$FROM_DIST" -eq 0 ]]; then
+  echo "error: --allow-dirty applies only with --from-dist" >&2
+  usage
+  exit 2
+fi
+if [[ "$REF_GIVEN" -eq 1 && "$FROM_DIST" -eq 1 ]]; then
+  echo "error: --ref and --from-dist cannot be combined" >&2
+  usage
+  exit 2
+fi
 
 if [[ -n "$EXLIBRIS_ARG" ]]; then
   CANDIDATES=("$EXLIBRIS_ARG")
 elif [[ -n "${EXLIBRIS_DIR:-}" ]]; then
   CANDIDATES=("$EXLIBRIS_DIR")
 else
-  CANDIDATES=(
-    "$REPO_ROOT/../exlibris"
-    "$REPO_ROOT/../../exlibris"
-    "$HOME/Documents/GitHub/exlibris"
-  )
+  CANDIDATES=("$REPO_ROOT/../exlibris" "$REPO_ROOT/../../exlibris" "$HOME/Documents/GitHub/exlibris")
 fi
 
-EXLIBRIS_DIR=""
+EXLIBRIS=""
 for candidate in "${CANDIDATES[@]}"; do
   resolved="$(cd "$candidate" 2>/dev/null && pwd || true)"
-  if [[ -n "$resolved" && -f "$resolved/build.ts" ]] \
+  if [[ -n "$resolved" && -f "$resolved/package.json" ]] \
      && git -C "$resolved" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    EXLIBRIS_DIR="$resolved"
+    EXLIBRIS="$resolved"
     break
   fi
 done
-
-if [[ -z "$EXLIBRIS_DIR" ]]; then
-  echo "error: no exlibris git checkout found in any of:" >&2
-  for candidate in "${CANDIDATES[@]}"; do echo "  $candidate" >&2; done
-  echo "  Pass its path explicitly: tools/vendor-exlibris.sh /path/to/exlibris" >&2
+if [[ -z "$EXLIBRIS" ]]; then
+  echo "error: no exlibris git checkout found in: ${CANDIDATES[*]}" >&2
   exit 1
 fi
 
-# sha256 helper: macOS ships shasum, most Linux images ship sha256sum.
 if command -v shasum >/dev/null 2>&1; then
   sha256_of() { shasum -a 256 "$1" | awk '{ print $1 }'; }
 elif command -v sha256sum >/dev/null 2>&1; then
   sha256_of() { sha256sum "$1" | awk '{ print $1 }'; }
 else
-  echo "error: neither shasum nor sha256sum is available; cannot record provenance" >&2
+  echo "error: neither shasum nor sha256sum is available" >&2
   exit 1
 fi
 
 json_escape() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
-
-version_from() {
-  awk -F'"' '/^[[:space:]]*"version"[[:space:]]*:/ { print $4; exit }' "$1" 2>/dev/null
-}
-
-# --- produce a dist/ to copy from ------------------------------------------
+version_from() { awk -F'"' '/^[[:space:]]*"version"[[:space:]]*:/ { print $4; exit }' "$1" 2>/dev/null; }
 
 WORK=""
-cleanup() { [[ -n "$WORK" && -d "$WORK" ]] && rm -rf "$WORK"; }
+cleanup() { if [[ -n "$WORK" && -d "$WORK" ]]; then rm -rf "$WORK"; fi; }
 trap cleanup EXIT
 
 if [[ "$FROM_DIST" -eq 1 ]]; then
-  # Copy whatever the checkout has already built.
-  EXLIBRIS_COMMIT="$(git -C "$EXLIBRIS_DIR" rev-parse HEAD)"
-  REF="$(git -C "$EXLIBRIS_DIR" describe --tags --exact-match HEAD 2>/dev/null || echo "$EXLIBRIS_COMMIT")"
-  EXLIBRIS_DIRTY="false"
-  if [[ -n "$(git -C "$EXLIBRIS_DIR" status --porcelain)" ]]; then
+  COMMIT="$(git -C "$EXLIBRIS" rev-parse HEAD)"
+  REF="$(git -C "$EXLIBRIS" describe --tags --exact-match HEAD 2>/dev/null \
+         || git -C "$EXLIBRIS" symbolic-ref --short -q HEAD \
+         || echo "${COMMIT:0:7}")"
+  DIRTY="false"
+  if [[ -n "$(git -C "$EXLIBRIS" status --porcelain)" ]]; then
     if [[ "$ALLOW_DIRTY" -eq 0 ]]; then
-      echo "error: exlibris checkout has a dirty working tree: $EXLIBRIS_DIR" >&2
-      git -C "$EXLIBRIS_DIR" status --porcelain >&2
-      echo "  The recorded commit ($EXLIBRIS_COMMIT) would not describe the copied" >&2
-      echo "  bytes. Commit/stash the changes, or re-run with --allow-dirty." >&2
+      echo "error: $EXLIBRIS has uncommitted changes; commit them or pass --allow-dirty" >&2
       exit 1
     fi
-    echo "warning: vendoring from a DIRTY exlibris checkout (--allow-dirty)" >&2
-    EXLIBRIS_DIRTY="true"
+    echo "warning: vendoring from a dirty exlibris checkout (--allow-dirty)" >&2
+    DIRTY="true"
   fi
-  SRC_DIST="$EXLIBRIS_DIR/dist"
-  EXLIBRIS_VERSION="$(version_from "$EXLIBRIS_DIR/package.json")"
-  if [[ ! -f "$SRC_DIST/exlibris-py.js" ]]; then
-    echo "error: $SRC_DIST/exlibris-py.js not found - run 'npm run build' in $EXLIBRIS_DIR first." >&2
-    exit 1
-  fi
+  SRC="$EXLIBRIS"
 else
-  # Reproducible path: export <ref> to a temp tree and build THAT, so the
-  # checkout's branch/worktree/dist are irrelevant and left alone.
-  if ! EXLIBRIS_COMMIT="$(git -C "$EXLIBRIS_DIR" rev-parse "${REF}^{commit}" 2>/dev/null)"; then
-    echo "error: ref '$REF' not found in $EXLIBRIS_DIR" >&2
+  if ! COMMIT="$(git -C "$EXLIBRIS" rev-parse "${REF}^{commit}" 2>/dev/null)"; then
+    echo "error: ref '$REF' not found in $EXLIBRIS" >&2
     exit 1
   fi
-  EXLIBRIS_DIRTY="false"
+  DIRTY="false"
   WORK="$(mktemp -d)"
-  echo "Exporting exlibris $REF (${EXLIBRIS_COMMIT:0:7}) to a temp tree..."
-  git -C "$EXLIBRIS_DIR" archive "$EXLIBRIS_COMMIT" | tar -x -C "$WORK"
-  EXLIBRIS_VERSION="$(version_from "$WORK/package.json")"
-
-  # Reuse the checkout's node_modules when its lockfile is byte-identical to the
-  # ref's (the common case, and it saves a multi-minute install). Otherwise the
-  # installed tree may not be the one the ref pins, so install from the ref's own
-  # lockfile instead.
-  if [[ -d "$EXLIBRIS_DIR/node_modules" ]] \
-     && cmp -s "$EXLIBRIS_DIR/package-lock.json" "$WORK/package-lock.json"; then
-    echo "Reusing $EXLIBRIS_DIR/node_modules (lockfile matches $REF)."
-    ln -s "$EXLIBRIS_DIR/node_modules" "$WORK/node_modules"
+  echo "Exporting exlibris $REF (${COMMIT:0:7}) to a temp tree..."
+  git -C "$EXLIBRIS" archive "$COMMIT" | tar -x -C "$WORK"
+  if [[ -d "$EXLIBRIS/node_modules" ]] && cmp -s "$EXLIBRIS/package-lock.json" "$WORK/package-lock.json"; then
+    ln -s "$EXLIBRIS/node_modules" "$WORK/node_modules"
   else
-    echo "Installing exlibris dependencies from the $REF lockfile (npm ci)..."
     (cd "$WORK" && npm ci)
   fi
-
   echo "Building exlibris $REF..."
-  (cd "$WORK" && ./node_modules/.bin/tsx build.ts)
-  SRC_DIST="$WORK/dist"
+  (cd "$WORK" && npm run build)
+  SRC="$WORK"
+fi
+# The ref recorded in PROVENANCE.json. Vendoring at a pinned commit would record that
+# commit; the caller may name the ref it pinned instead (the branch, while exlibris is
+# unpushed), as with webrarian's script. The commit itself is always the one built.
+if [[ -n "${VENDOR_EXLIBRIS_REF:-}" ]]; then
+  REF="$VENDOR_EXLIBRIS_REF"
+fi
+VERSION="$(version_from "$SRC/package.json")"
+[[ -n "$VERSION" ]] || VERSION="unknown"
+
+# The installed npm package wins (it is what the build used); else the exact pin in
+# package.json.
+if [[ -f "$SRC/node_modules/pyodide/package.json" ]]; then
+  PYODIDE_VERSION="$(version_from "$SRC/node_modules/pyodide/package.json")"
+else
+  PYODIDE_VERSION="$(awk -F'"' '/^[[:space:]]*"pyodide"[[:space:]]*:/ { print $4; exit }' "$SRC/package.json")"
+fi
+if [[ ! "$PYODIDE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "error: could not read an exact pyodide version from exlibris (got '${PYODIDE_VERSION}'); run 'npm ci' in $EXLIBRIS" >&2
+  exit 1
+fi
+VERSIONS_TABLE="$REPO_ROOT/src/pyodidarian/_data/pyodide-versions.json"
+if ! grep -Eq "\"version\"[[:space:]]*:[[:space:]]*\"${PYODIDE_VERSION//./\\.}\"" "$VERSIONS_TABLE"; then
+  echo "error: exlibris is built against Pyodide $PYODIDE_VERSION, which $VERSIONS_TABLE does not list; run the browser tests on it and add its row first" >&2
+  exit 1
 fi
 
-[[ -n "$EXLIBRIS_VERSION" ]] || EXLIBRIS_VERSION="unknown"
-
-# --- copy ------------------------------------------------------------------
-
-mkdir -p "$VENDOR_DIR"
-for f in exlibris-py.js exlibris-py.css; do
-  [[ -f "$SRC_DIST/$f" ]] || { echo "error: $SRC_DIST/$f not found" >&2; exit 1; }
-  cp "$SRC_DIST/$f" "$VENDOR_DIR/$f"
+# name in the vendor dir <- path in the exlibris tree
+FILES=(
+  "exlibris-py.js:dist/exlibris-py.js"
+  "exlibris-py.css:dist/exlibris-py.css"
+  "THIRD-PARTY-py.md:dist/THIRD-PARTY-py.md"
+  "viewer-config.schema.json:src/core/viewer-config.schema.json"
+  "LICENSE:dist/LICENSE"
+  "EXCEPTION.md:dist/EXCEPTION.md"
+)
+# The dist/ notices recorded under "sources", keyed as exlibris names them (webrarian's
+# PROVENANCE.json records its THIRD-PARTY-r.md and EXCEPTION.md the same way).
+SOURCES=("THIRD-PARTY-py.md" "EXCEPTION.md")
+for pair in "${FILES[@]}"; do
+  [[ -f "$SRC/${pair#*:}" ]] || { echo "error: $SRC/${pair#*:} not found (is this an exlibris >= P1 tree, and was it built?)" >&2; exit 1; }
 done
 
-# --- provenance record -----------------------------------------------------
-
-# Hashes are of the freshly written destination files, i.e. of exactly the bytes
-# this package ships. Keys under "files" are relative to vendor/ (where this
-# JSON lives).
-js_sha="$(sha256_of "$VENDOR_DIR/exlibris-py.js")"
-css_sha="$(sha256_of "$VENDOR_DIR/exlibris-py.css")"
-vendored_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+mkdir -p "$VENDOR_DIR"
+entries=""
+for pair in "${FILES[@]}"; do
+  name="${pair%%:*}"
+  cp "$SRC/${pair#*:}" "$VENDOR_DIR/$name"
+  entries+="    \"$name\": \"$(sha256_of "$VENDOR_DIR/$name")\","$'\n'
+done
+entries="${entries%,$'\n'}"
+sources=""
+for name in "${SOURCES[@]}"; do
+  sources+="    \"$name\": \"$(sha256_of "$SRC/dist/$name")\","$'\n'
+done
+sources="${sources%,$'\n'}"
 
 cat > "$VENDOR_DIR/PROVENANCE.json" <<JSON
 {
-  "exlibrisCommit": "$(json_escape "$EXLIBRIS_COMMIT")",
+  "exlibrisCommit": "$(json_escape "$COMMIT")",
   "exlibrisRef": "$(json_escape "$REF")",
-  "exlibrisVersion": "$(json_escape "$EXLIBRIS_VERSION")",
-  "exlibrisDirty": $EXLIBRIS_DIRTY,
-  "vendoredAt": "$vendored_at",
+  "exlibrisVersion": "$(json_escape "$VERSION")",
+  "exlibrisDirty": $DIRTY,
+  "pyodideVersion": "$(json_escape "$PYODIDE_VERSION")",
+  "vendoredAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "files": {
-    "exlibris-py.js": "$js_sha",
-    "exlibris-py.css": "$css_sha"
+$entries
+  },
+  "sources": {
+$sources
   }
 }
 JSON
 
-js_size=$(du -h "$VENDOR_DIR/exlibris-py.js" | cut -f1 | tr -d ' ')
-css_size=$(du -h "$VENDOR_DIR/exlibris-py.css" | cut -f1 | tr -d ' ')
-
-echo "Vendored exlibris-py from $SRC_DIST into $VENDOR_DIR"
-echo "  exlibris-py.js  ($js_size)"
-echo "  exlibris-py.css ($css_size)"
-echo "  PROVENANCE.json (exlibris ${EXLIBRIS_COMMIT:0:7}, ref $REF, v$EXLIBRIS_VERSION, dirty=$EXLIBRIS_DIRTY)"
-echo
-echo "NOTE: vendor/exlibris.d.ts is hand-maintained - it mirrors exlibris'"
-echo "      src/core/viewer-config.schema.json. Re-check it whenever this pin moves."
+echo "Vendored exlibris ${COMMIT:0:7} ($REF, v$VERSION, Pyodide $PYODIDE_VERSION, dirty=$DIRTY) into $VENDOR_DIR"

@@ -62,3 +62,11 @@ def test_setup_uv_is_pinned_to_a_release() -> None:
     assert refs, "no workflow sets up uv"
     for ref in refs:
         assert PINNED_REF.match(ref.rsplit(":", 1)[1]), f"{ref} is not vX.Y.Z or a commit sha"
+
+
+def test_conformance_runs_weekly_and_on_resolver_changes() -> None:
+    wf = load("conformance.yml")
+    triggers = wf[True]  # PyYAML reads the bare key `on` as True
+    assert triggers["schedule"][0]["cron"] == "17 6 * * 1"
+    assert "src/pyodidarian/resolver/**" in triggers["pull_request"]["paths"]
+    assert "uv run pytest -m micropip -v" in steps(wf["jobs"]["micropip"])
