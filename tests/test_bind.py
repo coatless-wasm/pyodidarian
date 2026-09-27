@@ -258,6 +258,38 @@ def test_a_failed_refresh_keeps_the_last_good_files(tmp_path: Path, cached_lock)
     assert [p.name for p in site.iterdir() if p.name.startswith(viewer.VFS_DIR)] == ["vfs-files"]
 
 
+def test_a_successful_refresh_swaps_in_the_new_files(tmp_path: Path, cached_lock) -> None:
+    # The success path of refresh_files (Task 14): a file removed from files.include is gone
+    # from vfs-files/, and the page's embedded config -- the file list and, unset, auto-open,
+    # which follows the remaining files -- is rewritten to match (progress.md's "untested in
+    # Task 10: refresh_files' success path (swap, removed file gone, new page)").
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: c\nfiles:\n  include: ['*.py']\n",
+        {"a_extra.py": "print('extra')\n", "b_main.py": "print('good')\n"},
+    )
+    built = build_site(load_config(root))
+    site = root / "_site"
+    assert (site / "vfs-files/a_extra.py").is_file()
+    before = page_config(site)
+    assert [f["fetch-path"] for f in before["files"]] == [
+        "vfs-files/a_extra.py",
+        "vfs-files/b_main.py",
+    ]
+    assert before["auto-open"] == ["/home/pyodide/a_extra.py"]  # the first .py file, sorted
+    (root / "_pyodidarian.yml").write_text(
+        "project:\n  name: c\nfiles:\n  include: ['b_main.py']\n", encoding="utf-8"
+    )
+    refreshed = refresh_files(load_config(root), built)
+    assert not (site / "vfs-files/a_extra.py").exists()
+    assert (site / "vfs-files/b_main.py").read_text(encoding="utf-8") == "print('good')\n"
+    config = page_config(site)
+    assert [f["fetch-path"] for f in config["files"]] == ["vfs-files/b_main.py"]
+    assert config["auto-open"] == ["/home/pyodide/b_main.py"]  # follows the new file list
+    assert refreshed.viewer_config.auto_open == ("/home/pyodide/b_main.py",)
+    assert [p.name for p in site.iterdir() if p.name.startswith(viewer.VFS_DIR)] == ["vfs-files"]
+
+
 def test_the_brand_themes_the_page(tmp_path: Path, cached_lock) -> None:
     root = collection(
         tmp_path / "c",

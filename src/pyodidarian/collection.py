@@ -200,11 +200,20 @@ def _detection_lock():
 
 
 def _report_detected(requirements: Sequence[str], sources: Mapping[str, str], root: Path) -> None:
-    """Tell the user what detection found. (P6b extends this with check_inventory().)"""
+    """Tell the user what detection found, and warn about packages Pyodide cannot install."""
     if not requirements:
         return
     listed = ", ".join(f"{r} ({sources.get(r, 'detected')})" for r in requirements)
     _ui.info(f"Detected {len(requirements)} package(s): {listed}")
+    from pyodidarian.inventory import inventory_rows
+
+    for row in inventory_rows(requirements, load_config(root)):
+        if row.status == "unavailable":
+            name = Requirement(row.requirement).name
+            _ui.warning(
+                f"{row.requirement} cannot be installed in Pyodide ({row.detail.splitlines()[0]}); "
+                f"`pyodidarian withdraw-package {name}` removes it"
+            )
 
 
 def catalog(
