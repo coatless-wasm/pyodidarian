@@ -1,4 +1,6 @@
 import os
+import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -147,6 +149,102 @@ def test_staged_gives_up_on_a_rename_that_stays_busy(tmp_path: Path, monkeypatch
     with pytest.raises(PermissionError), _output.staged(target) as tmp:
         (tmp / "index.html").write_text("new", encoding="utf-8")
     assert (target / "index.html").read_text(encoding="utf-8") == "previous"
+    assert _output.leftover_builds(target) == []
+
+
+# Root may rename inside a read-only directory, so the POSIX refusal below needs a plain user.
+AS_ROOT = sys.platform != "win32" and os.geteuid() == 0
+
+
+@pytest.fixture
+def refuse_renames(monkeypatch):
+    """Have the operating system itself refuse to rename a site, ``times`` times.
+
+    The two tests above raise a ``PermissionError`` of their own. Here it comes from the real
+    ``os.replace``. On Windows a file inside the site is held open, as an antivirus scanner or
+    the search indexer holds one after files change, and Windows refuses to rename a directory
+    with an open handle inside it (``ERROR_ACCESS_DENIED``, ``ERROR_SHARING_VIOLATION``, both
+    ``EACCES`` in Python, so ``PermissionError``). Elsewhere the site's parent is made
+    read-only, so the rename fails with ``EACCES``. The hold is lifted at the ``times``-th
+    refusal, before the swap's cleanup runs, and again at teardown. Returns the renames tried.
+    """
+    releases = []
+
+    def refuse(target: Path, *, times: int) -> list[str]:
+        if sys.platform == "win32":
+            handle = (target / "index.html").open(encoding="utf-8")
+            release = handle.close
+        else:
+            mode = stat.S_IMODE(target.parent.stat().st_mode)
+            target.parent.chmod(mode & ~0o222)
+
+            def release() -> None:
+                target.parent.chmod(mode)
+
+        releases.append(release)
+        real = os.replace
+        renames: list[str] = []
+
+        def watched(source, dest) -> None:
+            rename = f"{Path(source).name} -> {Path(dest).name}"
+            try:
+                real(source, dest)
+            except PermissionError:
+                renames.append(f"{rename} (refused)")
+                if renames.count(f"{rename} (refused)") == times:
+                    release()
+                raise
+            renames.append(rename)
+
+        monkeypatch.setattr(_output.os, "replace", watched)
+        return renames
+
+    yield refuse
+    for release in releases:
+        release()
+
+
+@pytest.mark.skipif(AS_ROOT, reason="root may rename inside a read-only directory")
+def test_staged_retries_a_rename_the_system_refuses(
+    tmp_path: Path, monkeypatch, refuse_renames
+) -> None:
+    monkeypatch.setattr(_output, "RENAME_ATTEMPTS", 5)  # the Windows setting, on every platform
+    target = tmp_path / "_site"
+    target.mkdir()
+    (target / "index.html").write_text("old", encoding="utf-8")
+    with _output.staged(target) as tmp:
+        (tmp / "index.html").write_text("new", encoding="utf-8")
+        renames = refuse_renames(target, times=2)
+    assert (target / "index.html").read_text(encoding="utf-8") == "new"
+    pid = os.getpid()
+    assert renames[:2] == [f"_site -> _site.tmp-{pid}-old (refused)"] * 2
+    # A Windows scanner may refuse a rename of its own after the hold is lifted; the backoff
+    # (real sleeps here) is there to wait it out, so only the successful renames are exact.
+    assert [r for r in renames if not r.endswith("(refused)")] == [
+        f"_site -> _site.tmp-{pid}-old",
+        f"_site.tmp-{pid} -> _site",
+    ]
+    assert _output.leftover_builds(target) == []
+
+
+@pytest.mark.skipif(AS_ROOT, reason="root may rename inside a read-only directory")
+def test_a_rename_the_system_keeps_refusing_leaves_the_previous_site(
+    tmp_path: Path, monkeypatch, refuse_renames
+) -> None:
+    # This platform's own setting: five attempts on Windows, one everywhere else.
+    attempts = _output.RENAME_ATTEMPTS
+    assert attempts == (5 if sys.platform == "win32" else 1)
+    delays: list[float] = []
+    monkeypatch.setattr(_output.time, "sleep", delays.append)
+    target = tmp_path / "_site"
+    target.mkdir()
+    (target / "index.html").write_text("previous", encoding="utf-8")
+    with pytest.raises(PermissionError), _output.staged(target) as tmp:
+        (tmp / "index.html").write_text("new", encoding="utf-8")
+        renames = refuse_renames(target, times=attempts)
+    assert (target / "index.html").read_text(encoding="utf-8") == "previous"
+    assert renames == [f"_site -> _site.tmp-{os.getpid()}-old (refused)"] * attempts
+    assert delays == pytest.approx([0.1, 0.2, 0.4, 0.8][: attempts - 1])
     assert _output.leftover_builds(target) == []
 
 

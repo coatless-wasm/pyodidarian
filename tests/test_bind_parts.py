@@ -152,6 +152,27 @@ def test_online_install_list() -> None:
         "https://corp/p.whl",
         "rich==14.0.0",
     ]
+    # A PyPI release the resolver took over the distribution's 4.15.0 (a specifier excluded
+    # it), which a distribution package depends on through the lock, is installed first:
+    # loadPackage("pydantic") then skips it instead of loading the distribution's copy.
+    override = Closure(
+        (
+            entry("annotated-types"),
+            entry("pydantic", depends=("annotated-types", "typing-extensions")),
+            entry("typing-extensions", "pypi", index_url=packages.PYPI, version="4.16.0"),
+        ),
+        (),
+        "314.0.7",
+        "2026_0",
+    )
+    assert install_list(
+        override,
+        offline=False,
+        wheel_urls={},
+        pypi=packages.PYPI,
+        roots={"pydantic"},
+        lock_depends={"annotated-types": (), "pydantic": ("annotated-types", "typing-extensions")},
+    ) == ["typing-extensions==4.16.0", "pydantic"]
 
 
 def test_offline_install_list_names_only_the_roots() -> None:
