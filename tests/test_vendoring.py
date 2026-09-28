@@ -63,6 +63,22 @@ def test_a_corrupt_cache_entry_is_fetched_again(mini_runtime, tmp_path: Path, ht
     assert wheels["six"].path.read_bytes() == good
 
 
+def test_a_corrupt_cache_entry_that_fails_to_refetch_leaves_no_partial_file(
+    mini_runtime, tmp_path: Path, http_server
+) -> None:
+    """The retry after a corrupt cache hit can itself fail outright (not just mismatch); the
+    first, corrupt copy must not be left sitting at the destination."""
+    entry = dist_entry(mini_runtime, "six")
+    cached = mini_runtime.cache / "wheels" / entry.sha256 / entry.file_name
+    cached.write_bytes(b"corrupted")
+    # no route registered for entry.file_name: the retry's download fails outright (404)
+    moved = ClosureEntry(**{**entry.__dict__, "url": f"{http_server.url}/{entry.file_name}"})
+    with pytest.raises(BuildError, match=r"could not vendor 1 package\(s\)"):
+        _vendoring.vendor_wheels([moved], tmp_path, VERSION)
+    dest = tmp_path / _vendoring.engine_dir(VERSION) / entry.file_name
+    assert not dest.exists()
+
+
 def test_every_failure_is_listed(tmp_path: Path, http_server) -> None:
     missing = [
         ClosureEntry(
@@ -105,6 +121,30 @@ def test_built_wheels_go_under_their_hash(tmp_path: Path) -> None:
     wheels = _vendoring.copy_built_wheels([entry], tmp_path / "site")
     assert wheels["greeter"].rel == f"wheels/{sha[:8]}/{filename}"
     assert (tmp_path / "site" / wheels["greeter"].rel).read_bytes() == data
+
+
+def test_a_built_wheel_that_changed_leaves_no_mismatched_copy(tmp_path: Path) -> None:
+    """``copy_built_wheels`` must not leave a mismatched copy at its destination when the
+    built file's hash does not match what the lock recorded."""
+    filename, data = make_wheel("greeter", "0.1.0")
+    built = tmp_path / "build" / filename
+    built.parent.mkdir()
+    built.write_bytes(data)
+    entry = ClosureEntry(
+        name="greeter",
+        version="0.1.0",
+        source="local",
+        file_name=filename,
+        url=None,
+        path=str(built),
+        sha256="0" * 64,  # wrong: forces the mismatch path
+        depends=(),
+        origin="./greeter",
+    )
+    with pytest.raises(BuildError, match="changed while the site was being built"):
+        _vendoring.copy_built_wheels([entry], tmp_path / "site")
+    dest = tmp_path / "site" / _vendoring.wheel_rel(entry, entry.sha256)
+    assert not dest.exists()
 
 
 def test_site_lock_lists_what_the_site_carries(mini_runtime, tmp_path: Path) -> None:

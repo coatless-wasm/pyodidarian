@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import base64
 import json
-import platform
+import os
+import subprocess
 import sys
 import time
 import urllib.parse
 import zlib
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -25,37 +27,29 @@ from tests.buildkit import make_project
 from tests.e2e.static_host import StaticHost
 from tests.sitekit import collection
 
-# Playwright's bundled Firefox (build 1543) fails to launch on macOS 27+ hosts: "*** You are
-# running in headless mode." / "Could not find profile folder.", reproduced even against a
-# freshly created, empty profile directory passed straight to the firefox binary outside
-# Playwright entirely, and with the sandbox disabled — so this is a real, host-specific
-# browser-launch failure, not a Playwright or harness sandboxing artifact. No upstream issue is
-# linked because none is known to document it, so this is not a cross-platform "documented
-# Playwright or browser gap" under Step 5 item 2: the skip is gated to the one failing host
-# category instead of applying everywhere. Task 21's CI `browser` job runs on ubuntu-latest,
-# where this condition is false, so Firefox is expected to launch there and run all 18 cases.
-_FIREFOX_CANNOT_LAUNCH_HERE = (
-    sys.platform == "darwin" and int(platform.mac_ver()[0].split(".")[0]) >= 27
-)
-
-pytestmark = [
-    pytest.mark.browser,
-    *(
-        [
-            pytest.mark.skip_browser(
-                "firefox",
-                reason="Firefox cannot launch on macOS 27+ hosts: playwright's bundled build "
-                "exits with 'Could not find profile folder.' before opening any page "
-                "(reproduced outside Playwright too; no upstream issue is known). Gated to "
-                "this host category only; CI's ubuntu-latest browser job is unaffected.",
-            )
-        ]
-        if _FIREFOX_CANNOT_LAUNCH_HERE
-        else []
-    ),
-]
+pytestmark = pytest.mark.browser
 BOOT_MS = 180_000
 TERMINAL = "(document.querySelector('.xterm-rows') || document.body).innerText"
+
+
+# Firefox's profile service opens <home>/Library/Application Support/Firefox/profiles.ini on
+# startup, even when Playwright hands it a fresh -profile directory. On a Mac whose own
+# Firefox keeps that folder out of the test process's reach ("Operation not permitted"),
+# Playwright's Firefox exits with "Could not find profile folder." before opening a page.
+# CoreFoundation takes the home directory from CFFIXED_USER_HOME, so a scratch home keeps it
+# away from the user's own browser data. The folders Firefox creates there (Library,
+# Documents, Downloads) get macOS's "everyone deny delete" ACL, dropped afterwards so pytest
+# can remove them.
+@pytest.fixture(scope="session")
+def browser_type_launch_args(
+    browser_type_launch_args: dict, browser_name: str, tmp_path_factory: pytest.TempPathFactory
+) -> Iterator[dict]:
+    if browser_name != "firefox" or sys.platform != "darwin":
+        yield browser_type_launch_args
+        return
+    home = tmp_path_factory.mktemp("firefox-home")
+    yield {**browser_type_launch_args, "env": {**os.environ, "CFFIXED_USER_HOME": str(home)}}
+    subprocess.run(["chmod", "-R", "-N", str(home)], check=False)
 
 
 @pytest.fixture

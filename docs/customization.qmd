@@ -1,0 +1,121 @@
+---
+title: Customization and branding
+description: Theme a site from brand.yml, and set its title, panels and share links.
+---
+
+## brand.yml
+
+A `_brand.yml` file next to `_pyodidarian.yml` themes the site. It follows Posit's
+[brand.yml](https://posit-dev.github.io/brand-yml/) format, so the same file can style your
+Quarto documents and Shiny apps. `brand:` in `_pyodidarian.yml` can point at another file,
+or hold the brand inline.
+
+```{.yaml filename="_brand.yml"}
+meta:
+  name: Fuel Economy Lab
+logo: assets/logo.svg
+color:
+  palette:
+    brick: "#B84130"
+    parchment: "#F8F1E0"
+    umber: "#62291F"
+  primary: brick
+  background: parchment
+  foreground: umber
+typography:
+  fonts:
+    - family: Source Sans 3
+      source: google
+      weight: [400, 600]
+  base: Source Sans 3
+  monospace: Fira Code
+```
+
+What reaches the page:
+
+| brand.yml | Where it shows |
+|---|---|
+| `color.primary` | buttons, the active tab, links and focus rings |
+| `color.background`, `color.foreground` | the panels, the editor and the terminal; the header, border and secondary-text shades are mixed from these two |
+| `typography.base` | the interface font |
+| `typography.monospace` | the editor, the terminal and data viewers |
+| `typography.fonts` | Google and Bunny fonts are linked; `source: file` fonts are copied into the site |
+| `logo` (`small`) | the favicon |
+| `logo` (`medium` or `large`) | the loading screen |
+
+The shorthands work: `logo: file.svg` is one logo at every size, `base: Inter` means
+`base: {family: Inter}`, and a colour may name a palette entry. A value that is not a valid
+CSS colour or font name is ignored with a warning. An offline build does not link hosted
+fonts (that would be a request to another site): the page falls back to the next font.
+
+The editor follows the visitor's light or dark system setting, and its dark theme's text and
+syntax colours are made for a dark background. So a light palette (any `background` but a
+dark hex colour, or a `background` without a `foreground`) applies in light mode only, and
+dark-mode visitors get the editor's own dark theme. A dark palette (a dark hex `background`
+with a `foreground`) applies in both. `primary` and the fonts apply in both either way.
+webrarian follows the same rule, so one `_brand.yml` looks the same in both.
+
+## Page settings
+
+```{.yaml filename="_pyodidarian.yml"}
+ui:
+  loading:
+    message: Opening the lab…
+  custom-css: styles/site.css
+  meta:
+    title: Fuel Economy Lab
+    description: Explore fuel economy data in your browser.
+    og-image: card.png
+    og-type: website
+    site-url: https://example.github.io/fuel-economy/
+    twitter-card: summary_large_image
+```
+
+The page title is `ui.meta.title`, or else `project.name`. A link-preview image given as a
+file needs `ui.meta.site-url`, because previews need an absolute address. `og-type` is the
+link preview's Open Graph type (`website` unless you set it). `custom-css` loads after the
+theme, so it can override anything.
+
+The loading message is shown as plain text. To replace the loading screen's contents with
+your own HTML, use `custom-html`. The screen itself and its status line stay, so if the editor
+fails to load, the error and a Reload button still appear under your HTML:
+
+```{.yaml filename="_pyodidarian.yml"}
+ui:
+  loading:
+    custom-html: "<div class='my-loader'><h3>Loading the lab</h3><p>This takes a moment on a first visit.</p></div>"
+```
+
+These settings mean the same in webrarian's `_webrarian.yml`.
+
+## Panels
+
+```{.yaml filename="_pyodidarian.yml"}
+repl:
+  panels: {editor: true, terminal: true, files: false, plot: true, environment: false}
+```
+
+## Share links
+
+The Share button makes a link that carries the open files (and, depending on the site, its
+packages and panel settings). What a link may do is the site's choice:
+
+```{.yaml filename="_pyodidarian.yml"}
+repl:
+  share-links: fixed
+```
+
+| `share-links` | A link may… | Share button |
+|---|---|---|
+| `open` (the default) | add files over the site's own (a file with the same path replaces it), add packages, change panels | shown |
+| `fixed` | add files only; a file whose path is taken is added as `<name>-shared.py`, and package and panel settings are ignored, with one note in the terminal | shown |
+| `off` | nothing: the link is ignored, with one note in the terminal | hidden |
+
+A site is a sandbox: a link's files load on top of the site's files, packages and startup
+script, and run only if the link asks to (in `fixed` mode too). The startup script is part
+of the site, so the site's own copy always runs; a link file with the startup script's path
+is added as `<name>-shared.py` in every mode. When a link carries files, the site's own
+`auto-run` list is skipped: the visitor came for the shared code. Package names in a link are
+checked before they are installed, and on an offline site a link can only add packages the
+site already carries (see [Packages](packages.qmd#offline-builds)). Write `off` in quotes or
+not: pyodidarian reads a bare `off` (which YAML would turn into `false`) as `off`.

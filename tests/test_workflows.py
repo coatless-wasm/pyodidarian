@@ -70,3 +70,45 @@ def test_conformance_runs_weekly_and_on_resolver_changes() -> None:
     assert triggers["schedule"][0]["cron"] == "17 6 * * 1"
     assert "src/pyodidarian/resolver/**" in triggers["pull_request"]["paths"]
     assert "uv run pytest -m micropip -v" in steps(wf["jobs"]["micropip"])
+
+
+def test_ci_runs_every_release_check() -> None:
+    jobs = load("ci.yml")["jobs"]
+    assert {"lint", "test", "vendor", "build", "e2e", "browser"} <= set(jobs)
+    assert "uv run pytest tests/test_package.py tests/test_provenance.py -q" in steps(
+        jobs["vendor"]
+    )
+    build = steps(jobs["build"])
+    assert "uv build" in build
+    assert any(s.startswith("uvx twine@") and s.endswith("check --strict dist/*") for s in build)
+    assert "uv run pytest -m e2e" in steps(jobs["e2e"])
+    browser = jobs["browser"]
+    assert browser["strategy"]["matrix"]["browser"] == ["chromium", "firefox", "webkit"]
+    assert "uv run playwright install --with-deps ${{ matrix.browser }}" in steps(browser)
+    assert "uv run pytest -m browser --browser ${{ matrix.browser }}" in steps(browser)
+
+
+def test_release_uses_trusted_publishing_on_tags() -> None:
+    wf = load("release.yml")
+    assert wf[True] == {"push": {"tags": ["v*"]}}  # PyYAML reads `on:` as True
+    assert wf["permissions"] == {"contents": "read"}
+    build, publish = wf["jobs"]["build"], wf["jobs"]["publish"]
+    assert "permissions" not in build
+    assert any("GITHUB_REF_NAME" in s for s in steps(build))
+    assert "uv run pytest -q" in steps(build)
+    assert publish["needs"] == "build"
+    assert publish["permissions"] == {"id-token": "write"}
+    assert publish["environment"]["name"] == "pypi"
+    assert uses("release.yml", "pypa/gh-action-pypi-publish") == ["publish:v1.14.2"]
+    for step in publish["steps"]:
+        assert "password" not in step.get("with", {})  # no API token: Trusted Publishing
+
+
+def test_ci_builds_the_docs_site() -> None:
+    docs = steps(load("ci.yml")["jobs"]["docs"])
+    assert "uv sync --locked --group docs" in docs
+    assert "uv run python tools/gen_docs_data.py --check" in docs
+    # griffe comes with the docs group, so the reference check runs here instead of skipping.
+    assert "uv run pytest tests/test_docs.py" in docs
+    assert "uv run quartodoc build" in docs
+    assert "quarto render docs" in docs

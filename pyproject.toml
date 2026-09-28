@@ -9,7 +9,12 @@ description = "Bundle Python files and packages into a static site that runs in 
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
-license-files = ["LICENSE", "EXCEPTION.md"]
+license-files = [
+  "LICENSE",
+  "EXCEPTION.md",
+  "src/pyodidarian/_vendor/exlibris/EXCEPTION.md",
+  "src/pyodidarian/_vendor/exlibris/THIRD-PARTY-py.md",
+]
 authors = [{ name = "James Balamuta", email = "james.balamuta@gmail.com" }]
 keywords = ["pyodide", "webassembly", "wasm", "static-site", "repl", "offline"]
 classifiers = [
@@ -49,6 +54,11 @@ dev = [
   "ruff>=0.15",
   "ty>=0.0.80",
   "coverage[toml]>=7.6",
+]
+docs = [
+  "quartodoc>=0.11.1",
+  # quartodoc 0.11.1 passes griffe 1.x docstring options that griffe 2 removed.
+  "griffe>=1.7,<2",
 ]
 
 [tool.hatch.version]

@@ -1,0 +1,46 @@
+---
+title: How the pieces fit together
+description: pyodidarian, webrarian, exlibris and Pyodide, and the licences of what a site ships.
+---
+
+## Three projects, one editor
+
+- **[exlibris](https://github.com/coatless-wasm/exlibris)** is the editor in the browser:
+  the four panels, the share links and the drivers for Pyodide and webR. It reads one JSON
+  object, the viewer config, that the page carries.
+- **pyodidarian** (this package) turns a folder of Python files into a site: it resolves
+  packages, copies files, writes the viewer config and the page, and vendors exlibris's
+  compiled Pyodide bundle, `exlibris-py`.
+- **[webrarian](https://coatless-wasm.github.io/webrarian/)** does the same for R with webR.
+  The two share function names (`catalog`, `bind`, `reading_room`, `circulate_via_github`),
+  settings (`files.include`, `repl.share-links`, `build.offline`) and the editor.
+
+This release of pyodidarian ({{< var version >}}) carries exlibris {{< var exlibris.version >}},
+commit `{{< var exlibris.short >}}` ({{< var exlibris.ref >}}); `PROVENANCE.json` next to
+the bundle records the full commit and the sha256 of every vendored file, and the test suite
+checks them.
+
+## Pyodide
+
+Pyodide is CPython compiled to WebAssembly, with a distribution of packages built for it.
+pyodidarian supports the Pyodide versions it has been tested with
+({{< var pyodide.tested >}}; the default is {{< var pyodide.default >}}). An online site
+loads the runtime from the jsDelivr CDN; an offline site carries it.
+
+## Licences
+
+pyodidarian is licensed under the GNU AGPL v3, with an exception for the files it generates:
+your site is yours to license as you like. What a site ships keeps its own licence, and every
+site says so in its `LICENSES/` folder:
+
+| File | About |
+|---|---|
+| `index.html` | a page listing the files below |
+| `exlibris.md` | the editor: AGPL v3 with a runtime exception for generated sites (the `EXCEPTION.md` the editor's banner names, reproduced), and its source commit |
+| `THIRD-PARTY-py.md` | the code bundled into the editor, including the code nested inside it |
+| `pyodide.md` | Pyodide (MPL 2.0) and CPython (PSF), with source links |
+| `PACKAGES.md` | every Python package, its version, licence and source |
+| `pyodidarian.md` | pyodidarian's output exception |
+
+webrarian sites use the same names, with `THIRD-PARTY-r.md`, `webR.md` and `webrarian.md` in
+place of the Python ones.

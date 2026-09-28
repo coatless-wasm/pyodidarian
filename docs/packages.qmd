@@ -1,0 +1,113 @@
+---
+title: Packages
+description: Where packages come from, local and GitHub packages, and the lock.
+---
+
+## Two sources
+
+Pyodide ships its own distribution: a few hundred packages built for the browser, compiled
+ones such as numpy, pandas, scipy and matplotlib among them. Anything else comes from PyPI,
+and PyPI can only help when a package has a pure-Python wheel (`py3-none-any`) or one built
+for Pyodide.
+
+```{.yaml filename="_pyodidarian.yml"}
+packages:
+  requirements: [numpy, seaborn, "tabulate==0.9.0", "rich>=13"]
+  requirements-file: requirements.txt
+```
+
+Requirements are standard (PEP 508) strings, and a `requirements-file` is merged with the
+list; the list wins when both name a package. pyodidarian resolves them the way micropip,
+Pyodide's installer, would in the browser:
+
+1. A package in the Pyodide distribution whose version satisfies the requirement comes from
+   the distribution, together with the distribution's own dependencies.
+2. Anything else comes from PyPI (then from any `packages.index-urls`): the newest release
+   that satisfies every requirement and has a wheel Pyodide can install.
+3. Environment markers are evaluated for Pyodide (`sys_platform == "emscripten"`, Python
+   {{< var pyodide.python >}}).
+
+A package that cannot be installed fails with the reason, for example that PyPI has
+releases but none with a pure-Python or Pyodide wheel. `pyodidarian check-inventory`
+shows where each package would come from, before you build:
+
+```bash
+pyodidarian check-inventory numpy tabulate scikit-image
+```
+
+Extras (`pandas[excel]`) work for PyPI packages. For a distribution package micropip drops
+them, and so does pyodidarian, with a warning; `packages.extras: install` adds their
+dependencies instead.
+
+## Local and GitHub packages
+
+A package of your own, or one from GitHub, is built into a wheel at bind time:
+
+```{.yaml filename="_pyodidarian.yml"}
+packages:
+  local: [./mypkg]
+  github: ["user/repo@v1.2", "user/monorepo/packages/tool@main"]
+```
+
+The project needs a `pyproject.toml` (or `setup.py`), and it must build a pure-Python
+wheel: compiling C extensions for the browser needs the Emscripten toolchain, which is out
+of scope. Builds run in an isolated environment with `uv` when it is installed, and `pip`
+otherwise. GitHub sources are downloaded at the commit the ref points to; set `GITHUB_TOKEN`
+for a private repository, or when GitHub's rate limit for anonymous requests runs out.
+
+The `package` template sets this up for the package in the current directory:
+`packages.local: [.]`, and an `examples/` folder whose files the site opens.
+
+## The lock
+
+The first `bind` writes `pylock.pyodidarian.toml` (PEP 751): the exact version, wheel and
+sha256 of every package, and the commit of every GitHub package. Later builds reuse it
+while your requirements stay the same, so the site does not change under you when a new
+release appears. Commit it.
+
+```bash
+pyodidarian bind --upgrade   # resolve again, to the newest versions
+pyodidarian bind --locked    # fail if the lock is missing or out of date (CI does this)
+```
+
+A local package is rebuilt on every bind; the lock records what it built, so under
+`--locked` a changed local package is reported as a stale lock.
+
+## Offline builds
+
+With `build.offline: true` (or `pyodidarian bind --offline`) the Pyodide runtime and every
+wheel are copied into the site, under `pyodide/<version>/`, with a `pyodide-lock.json` that
+lists exactly those wheels. micropip is always among them, so `import micropip` works in the
+console. The site then makes no request to any other origin; if plotly is installed, its
+JavaScript is copied too, so figures render offline. Online sites load the runtime from the
+jsDelivr CDN and PyPI packages from PyPI when the page opens.
+
+That holds for visitors too. On an offline site, a share link's `?packages=`, the Packages
+tab and `await micropip.install(...)` can add only packages the site already carries.
+Anything else fails, with a ✗ and the reason (in the console, micropip's own "Can't fetch
+metadata" error), and the page never asks PyPI or the CDN. To let visitors add packages,
+list them in `packages.requirements`, or build online.
+
+On an online site, packages load in this order: the site's own wheels and lock, then the
+Pyodide CDN and PyPI, then any `packages.index-urls`, for the packages the site installs
+when it opens and for a visitor's own `micropip.install()` alike.
+
+## Other indexes
+
+```{.yaml filename="_pyodidarian.yml"}
+packages:
+  index-urls: ["https://pypi.example.org/simple/"]
+```
+
+Indexes are searched after PyPI, and the first one with the package wins. If PyPI cannot be
+reached, or refuses the request (a proxy's 403, or 401/407/429), the next index is tried with
+a warning.
+
+On an online site, each visitor's browser downloads a package from another index itself, by
+its wheel URL, when the page opens, and a visitor's own `micropip.install()` searches these
+indexes after PyPI. The page is cross-origin isolated, so an index must be public and answer
+with CORS headers (`Access-Control-Allow-Origin`): a private or internal index works when you
+run `bind` and then fails for every visitor. `bind` warns when an online build installs from
+another index. For a private index, build offline (`build.offline: true`, or
+`pyodidarian bind --offline`): the wheels are then copied into the site, and the page names no
+index at all.

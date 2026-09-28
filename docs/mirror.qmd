@@ -1,0 +1,61 @@
+---
+title: Offline mirrors
+description: A self-contained Python console with its own package index, for networks with no internet access.
+---
+
+`collection_mirror` writes a stand-alone Python console site that needs no network at all:
+the Pyodide runtime, a set of wheels and a package index, all in one folder. Visitors install
+packages from it with micropip, exactly as they would from PyPI:
+
+```python
+import micropip
+await micropip.install("tabulate")
+```
+
+## Building one
+
+```bash
+pyodidarian collection-mirror mirror -p numpy -p tabulate
+```
+
+```python
+import pyodidarian
+
+pyodidarian.collection_mirror("mirror", packages=["numpy", "tabulate"])
+```
+
+- `packages` are resolved as a collection's are (Pyodide distribution first, then PyPI),
+  and every dependency is included. micropip itself is always included.
+- `mode="full"` also includes every package in the Pyodide distribution: a few hundred
+  megabytes.
+- `share_links` is `"off"` by default: a mirror is a console, not a place for shared code.
+  Pass `share_links="open"` to allow links.
+- `pyodide_version` picks the runtime (default: {{< var pyodide.default >}}).
+
+Every download is verified by its sha256 and resumes if interrupted. If any package cannot
+be downloaded, the mirror is not written, and the error lists every package that failed.
+An existing folder is replaced only if it is empty or an earlier mirror.
+
+## What is inside
+
+| Path | What it is |
+|---|---|
+| `pyodide/<version>/` | the runtime, every wheel, and a `pyodide-lock.json` listing them |
+| `simple/<name>/index.html` | a package index (PEP 503) for every wheel not in the Pyodide distribution |
+| `index.html`, `exlibris-py.<hash>.*` | the console |
+| `LICENSES/`, `_headers` | licences and caching rules |
+
+The console's micropip uses `./simple/{package_name}/index.html` as its index. That layout
+works on any static host: micropip picks how to read an index from its content type, which a
+static host derives from the file name.
+
+## Serving it
+
+Copy the folder to any web server, or preview it:
+
+```bash
+pyodidarian reading-room mirror
+```
+
+The shipped `mirror` example (`pyodidarian collection-example mirror`) holds a
+`make_mirror.py` that builds a mirror from its collection's package list.

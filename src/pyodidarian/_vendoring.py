@@ -8,6 +8,7 @@ included, so ``loadPackage`` finds all of them without leaving the site.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import shutil
@@ -72,15 +73,22 @@ def vendor_runtime(version: PyodideVersion, site: Path) -> list[Path]:
 def _fetch_verified(entry: ClosureEntry, dest: Path) -> str:
     if entry.url is None or entry.sha256 is None:
         raise BuildError(f"{entry.pin} has no download URL or sha256")
-    cached = fetch_wheel(entry.url, entry.file_name, entry.sha256)
-    digest = copy_hashed(cached, dest)
-    if digest != entry.sha256:  # the cache entry is corrupt: fetch it once more
-        cached.unlink(missing_ok=True)
+    try:
         cached = fetch_wheel(entry.url, entry.file_name, entry.sha256)
         digest = copy_hashed(cached, dest)
-    if digest != entry.sha256:
-        dest.unlink(missing_ok=True)
-        raise BuildError(f"{entry.file_name} does not match its sha256")
+        if digest != entry.sha256:  # the cache entry is corrupt: fetch it once more
+            cached.unlink(missing_ok=True)
+            cached = fetch_wheel(entry.url, entry.file_name, entry.sha256)
+            digest = copy_hashed(cached, dest)
+        if digest != entry.sha256:
+            raise BuildError(f"{entry.file_name} does not match its sha256")
+    except BaseException:
+        # never leave a corrupt or partial copy at dest, on any failure path (a mismatch
+        # here or the retry's own fetch_wheel raising outright). Best-effort: a locked file
+        # (more likely on Windows) must not replace the real error with a cleanup one.
+        with contextlib.suppress(OSError):
+            dest.unlink(missing_ok=True)
+        raise
     return digest
 
 
@@ -117,9 +125,15 @@ def copy_built_wheels(entries: Iterable[ClosureEntry], site: Path) -> dict[str, 
             raise BuildError(f"{entry.pin} was not built in this run")
         rel = wheel_rel(entry, entry.sha256)
         dest = Path(site) / rel
-        digest = copy_hashed(Path(entry.path), dest)
-        if digest != entry.sha256:
-            raise BuildError(f"{entry.file_name} changed while the site was being built")
+        try:
+            digest = copy_hashed(Path(entry.path), dest)
+            if digest != entry.sha256:
+                raise BuildError(f"{entry.file_name} changed while the site was being built")
+        except BaseException:
+            # never leave a mismatched copy at dest; best-effort, as above
+            with contextlib.suppress(OSError):
+                dest.unlink(missing_ok=True)
+            raise
         out[entry.name] = VendoredWheel(entry, dest, rel, digest)
     return out
 

@@ -1,0 +1,102 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: pyodidarian
+  description: Bundle Python files and packages into a static site that runs in the browser on Pyodide.
+  site-url: https://coatless-wasm.github.io/pyodidarian/
+  repo-url: https://github.com/coatless-wasm/pyodidarian
+  navbar:
+    left:
+      - text: Get started
+        href: getting-started.qmd
+      - text: Guides
+        menu:
+          - files.qmd
+          - packages.qmd
+          - customization.qmd
+          - deployment.qmd
+          - mirror.qmd
+          - troubleshooting.qmd
+          - ecosystem.qmd
+      - text: Configuration
+        href: configuration.qmd
+      - text: Reference
+        href: reference/index.qmd
+    right:
+      - icon: github
+        href: https://github.com/coatless-wasm/pyodidarian
+
+format:
+  html:
+    theme:
+      light: [flatly, theme.scss]
+      dark: [darkly, theme-dark.scss]
+    toc: true
+    code-copy: true
+
+quartodoc:
+  package: pyodidarian
+  dir: reference
+  title: Reference
+  sections:
+    - title: Collections
+      desc: Start a collection, and read and change its settings.
+      contents:
+        - catalog
+        - collection_example
+        - collection_settings
+        - settings_get
+        - settings_set
+        - collection_root
+        - is_collection
+    - title: Files and packages
+      desc: What the site bundles.
+      contents:
+        - acquire_file
+        - withdraw_file
+        - collection_files
+        - acquire_package
+        - withdraw_package
+        - collection_packages
+    - title: Build and preview
+      contents:
+        # `bind` alone names the module pyodidarian.bind for griffe; this is the function.
+        - name: bind.bind
+          signature_name: short
+        - reading_room
+        - reading_room_close
+        - clean_shelves
+    - title: Publish
+      contents:
+        - circulate_via_github
+        - circulate_via_netlify
+        - collection_mirror
+    - title: Diagnostics and the cache
+      contents:
+        - check_inventory
+        - diagnose_collection
+        - pyodide_cache_info
+        - pyodide_cache_clear
+    - title: Results
+      contents:
+        - BindResult
+        - ReadingRoom
+        - InventoryRow
+        - Diagnosis
+        - Problem
+        - CacheInfo
+        - Config
+        - CollectionFiles
+        - CollectionPackages
+    - title: Errors
+      contents:
+        - PyodidarianError
+        - ConfigError
+        - FilesError
+        - HttpError
+        - EngineError
+        - ResolutionError
+        - LockError
+        - BuildError

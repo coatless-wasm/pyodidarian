@@ -1,0 +1,80 @@
+---
+title: Deployment
+description: Publish a site on GitHub Pages, Netlify or any static host.
+---
+
+A built site is a folder of static files. Anything that serves files can host it.
+
+## GitHub Pages
+
+```bash
+pyodidarian circulate-via-github
+```
+
+writes `.github/workflows/pyodidarian.yml` at the root of your repository. On every push to
+the default branch it installs the pyodidarian version that wrote it, runs
+`pyodidarian bind --locked` (so commit `pylock.pyodidarian.toml`) and publishes the site.
+Pull requests build the site without publishing it. Then, once, in the repository:
+**Settings > Pages > Build and deployment > Source: GitHub Actions**.
+
+GitHub Pages cannot set response headers, which has two consequences:
+
+- The page is not cross-origin isolated. Pyodide runs on the page's main thread, so Ctrl+C
+  cannot stop a busy loop anywhere yet, but code that yields (`await asyncio.sleep(...)`)
+  can be interrupted only on an isolated page.
+- The caching rules in `_headers` are ignored. Turn on the service worker to cache the
+  site's own unchanging files in visitors' browsers: the editor, built wheels and, for an
+  offline build (`build.offline: true`), the Pyodide runtime and every wheel. An online
+  site loads the runtime from jsDelivr, another origin, which the worker leaves alone; the
+  browser's own cache keeps it, following jsDelivr's caching headers.
+
+```{.yaml filename="_pyodidarian.yml"}
+build:
+  service-worker: true
+```
+
+## Netlify
+
+```bash
+pyodidarian circulate-via-netlify
+```
+
+writes a `netlify.toml` that only names the publish folder (Netlify builds nothing) and a
+workflow that builds the site and deploys it with the Netlify CLI. Add the repository
+secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`. Without CI, run `pyodidarian bind` and
+drag `_site/` onto [app.netlify.com/drop](https://app.netlify.com/drop).
+
+The site's own `_headers` file carries the cross-origin isolation headers and every caching
+rule, so a deploy from CI and a drag-and-drop of `_site/` get the same headers. Netlify also
+reads a `netlify.toml`, and joins the values of a header both files set for a path. So when
+you write your own `netlify.toml` (next to `_pyodidarian.yml`, or at the root of the git
+repository that holds it), `bind` leaves out of `_headers` each path your file gives a
+`Cache-Control` header (spelled exactly as `_headers` spells it), and each of
+`Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` your file sets. Whichever of
+the two your file does not set stays in `_headers`.
+
+Both commands refuse to overwrite existing files unless you pass `--overwrite`.
+
+## Other hosts
+
+Cloudflare Pages reads the site's `_headers` file as Netlify does. On any other host, copy
+`_site/` into place; everything in it uses relative addresses, so it works under a sub-path
+such as `https://example.org/course/week1/`.
+
+## Caching
+
+Every build writes `_headers` with two kinds of rules:
+
+- **Immutable** (cached for a year, never re-checked): the Pyodide runtime and wheels under
+  `pyodide/<version>/`, built wheels under `wheels/<hash>/` and the editor's
+  `exlibris-py.<hash>` files. Their addresses change whenever their bytes do.
+- **no-cache** (kept, but re-checked on every visit): `index.html`, your files, the site's
+  own `pyodide-lock.json`, `LICENSES/` and `sw.js`, which every build rewrites at the same
+  address. A returning visitor always gets the new site.
+
+The service worker follows the same split and deletes an older build's cache when it
+starts. Its caches are named after the site's address, so two sites on one host
+(`user.github.io/course/week1/` and `.../week2/`) never delete each other's. While it is off,
+every build writes a small `sw.js` that removes a worker, and only this site's caches, from a
+returning visitor's browser, so turning it off always takes effect, even when CI builds the
+site from scratch. A visitor who never had the worker never downloads that file.

@@ -1,0 +1,80 @@
+---
+title: Files and notebooks
+description: Which files a site bundles, where they appear, and how notebooks are converted.
+---
+
+## Choosing files
+
+`files.include` lists what the site bundles; `files.exclude` takes things back out:
+
+```{.yaml filename="_pyodidarian.yml"}
+files:
+  include: ["*.py", data/, "notebooks/*.ipynb", "reports/**/*.csv"]
+  exclude: ["test_*.py", data/raw/]
+```
+
+The patterns work like `.gitignore`, on paths relative to the collection:
+
+- A pattern without a `/` matches at any depth: `*.py` includes `app.py` and `lib/util.py`.
+- A pattern with a `/` is anchored at the collection: `data/*.csv`.
+- `*` and `?` stay within one folder; `**` crosses folders; `{csv,json}` lists choices.
+- A folder, or a pattern ending in `/`, includes everything inside it.
+- A wildcard never matches a name that starts with a dot unless the pattern does, so
+  `include: ["*"]` does not publish `.env` or `.git`.
+
+Some things are never bundled: the output folder and leftovers of interrupted builds,
+`.git/`, `__pycache__/`, `node_modules/`, virtual environments (`.venv/`, or any folder with
+a `pyvenv.cfg`), `_pyodidarian.yml` and the lock. A pattern that matches nothing is reported
+when you build; `pyodidarian collection-files` lists what is included.
+
+## Where files appear
+
+Every file is written to the browser's file system under `files.mount-point`
+(`/home/pyodide`), at the same relative path: `data/cars.csv` becomes
+`/home/pyodide/data/cars.csv`, which is also the working directory, so
+`open("data/cars.csv")` works. File names may contain spaces, `#`, `%` or accented letters.
+
+## What opens and runs
+
+```{.yaml filename="_pyodidarian.yml"}
+repl:
+  startup-script: setup.py
+  auto-open: [analysis.py, notes.py]
+  auto-run: [analysis.py]
+```
+
+- `startup-script` runs once when the page starts, before anything opens. Use it for
+  imports and settings every visitor needs.
+- `auto-open` opens files in the editor. Left unset, the first `.py` file opens (not the
+  startup script).
+- `auto-run` runs files after start-up.
+
+Each entry must be a file the site includes, or `bind` stops and lists what is included.
+Write an entry as a path relative to the collection (`scripts/setup.py`); a bare file name
+(`setup.py`) also works when exactly one included file has it, as in webrarian. A notebook
+can be named by its `.ipynb` path or its converted `.py` name.
+
+## Notebooks
+
+A notebook (`.ipynb`) is bundled as a Python file in the percent format that VS Code,
+Spyder and Jupytext understand. `notebooks/intro.ipynb` becomes `notebooks/intro.py`:
+
+- each code cell becomes a `# %%` block;
+- each Markdown cell becomes a `# %% [markdown]` block with every line commented;
+- outputs and raw cells are dropped;
+- IPython magics (`%matplotlib inline`), shell escapes (`!pip install x`) and help
+  requests (`len?`) are commented out with a note, because plain Python cannot run them;
+  a cell that is valid Python is copied unchanged.
+
+A notebook whose `.py` name is also an included file is an error: rename one of them.
+
+## Adding and removing
+
+```bash
+pyodidarian acquire-file report.py data/ "figures/*.png"
+pyodidarian withdraw-file data/
+```
+
+`acquire-file` refuses paths that do not exist or lie outside the collection, and patterns
+that match nothing, without changing the file. These commands rewrite `_pyodidarian.yml`,
+which drops any comments in it.

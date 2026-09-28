@@ -1,0 +1,38 @@
+---
+title: pyodidarian
+subtitle: Python in the browser, as a static site
+---
+
+pyodidarian bundles your Python files and packages into a static site that runs in the
+browser on [Pyodide](https://pyodide.org). Visitors get an editor, a terminal, a files
+panel and a plot pane, with your code and data already loaded and your packages already
+installed. Nothing runs on a server: the site is plain files you can publish on GitHub
+Pages, Netlify or any web host, or open with the network off.
+
+```bash
+pip install pyodidarian            # or: uv tool install pyodidarian
+pyodidarian catalog my-site --template data-analysis
+cd my-site
+pyodidarian bind
+pyodidarian reading-room
+```
+
+The same steps from Python:
+
+```python
+import pyodidarian
+
+pyodidarian.catalog("my-site", template="data-analysis")
+pyodidarian.bind("my-site")
+pyodidarian.reading_room("my-site")
+```
+
+`catalog()` writes `_pyodidarian.yml`, `bind()` builds the site into `_site/`, and
+`reading_room()` previews it at `http://127.0.0.1:<port>/`. [Get started](getting-started.qmd)
+walks through a first site; the guides cover [files and notebooks](files.qmd),
+[packages](packages.qmd), [branding](customization.qmd), [deployment](deployment.qmd),
+[offline mirrors](mirror.qmd) and [troubleshooting](troubleshooting.qmd).
+
+pyodidarian is the Python sibling of the R package
+[webrarian](https://coatless-wasm.github.io/webrarian/); both use the same editor,
+[exlibris](ecosystem.qmd), and the same function names.

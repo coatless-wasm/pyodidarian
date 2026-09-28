@@ -1,0 +1,58 @@
+---
+title: Troubleshooting
+description: Diagnose a collection, and fix the problems people meet first.
+---
+
+## Start with a diagnosis
+
+```bash
+pyodidarian diagnose-collection
+```
+
+checks the configuration, the files, the output folder, the lock, the Pyodide version, the
+vendored editor and whether the CDN and PyPI can be reached, and lists every problem it
+finds. It exits with status 1 when there is an error.
+
+## Common problems
+
+**"build.output-dir … was not written by pyodidarian, so it will not be replaced."**
+`bind` only replaces a folder that is empty or that an earlier build wrote (it carries a
+`.pyodidarian-build` file). Pick another `build.output-dir`, or empty the folder yourself.
+The collection itself, its parent folders and folders outside it are always refused.
+
+**"`repl.auto-run` names app.py, which is not one of the included files."** Every
+`auto-open`, `auto-run` and `startup-script` entry must be bundled; add it to
+`files.include`. **"… which matches 2 included files"**: a bare name such as `app.py` is
+in more than one folder; write the path relative to the collection (`src/app.py`).
+
+**A package cannot be installed.** Run `pyodidarian check-inventory <name>`. A package with
+compiled code needs a Pyodide build: either it is in the Pyodide distribution, or it cannot
+run in the browser yet.
+
+**"pylock.pyodidarian.toml is out of date"** in CI: your requirements changed since the lock
+was written. Run `pyodidarian bind` locally and commit the lock.
+
+**Downloads fail behind a proxy or without a network.** A cached index page is reused with
+a warning; a package already in the cache needs no network. If the TLS check fails on
+macOS with the python.org installer, run `Install Certificates.command`; behind a proxy
+that re-signs traffic, point `SSL_CERT_FILE` at its CA bundle.
+
+**A value turns into `true` or `false`.** YAML reads bare `yes`, `no`, `on` and `off` as
+booleans. pyodidarian accepts a bare `off` for `repl.share-links`, but quote names such as
+`project.name: 'off'`.
+
+**A visitor sees an old version after you redeploy.** The page, your files and the site's
+package lock are always re-checked, so this should not happen on Netlify or Cloudflare
+Pages. On GitHub Pages, caching is the browser's own; the service worker
+(`build.service-worker: true`) makes redeploys predictable there. It caches only this
+site's own files (the runtime too, for an offline build), so a slow first load of an online
+site on GitHub Pages is jsDelivr's, and the worker does not change it.
+
+**Ctrl+C does not stop a loop.** Pyodide runs on the page's main thread: a loop that never
+yields blocks the tab, and the only way out is to reload the page. Code that awaits
+(`await asyncio.sleep(0)`) can be interrupted on a cross-origin-isolated page, such as the
+preview (not in Jupyter, and not on GitHub Pages).
+
+**The page stays on "Loading Python…".** The page says so after a minute and offers a
+Reload button. Check the browser console; `diagnose-collection` tells you whether the CDN
+can be reached. An offline build needs no network.

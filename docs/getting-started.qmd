@@ -1,0 +1,102 @@
+---
+title: Getting started
+description: Install pyodidarian, build a first site and preview it.
+---
+
+## Install
+
+pyodidarian needs Python 3.11 or newer. It is a pure-Python package with no Node or
+compiler requirement:
+
+```bash
+pip install pyodidarian
+# or, as a stand-alone command:
+uv tool install pyodidarian
+```
+
+The first build downloads the Pyodide {{< var pyodide.default >}} runtime (Python
+{{< var pyodide.python >}}) and any wheels it needs, and keeps them in a cache
+(`pyodidarian pyodide-cache-info` shows where), so later builds are quick. Building a
+[local package](packages.qmd#local-and-github-packages) also needs `uv` or `pip`.
+
+## Start a collection
+
+A collection is a directory with a `_pyodidarian.yml` file. `catalog` creates one, from a
+template or around the files you already have:
+
+```bash
+pyodidarian catalog fuel-economy --template data-analysis
+```
+
+The templates are `minimal` (the config only: a bare Python console), `data-analysis`
+(`analysis.py`, a `data/` folder, numpy, pandas and matplotlib, and a startup script) and
+`package` (to show off a package in the same directory; see
+[Packages](packages.qmd#local-and-github-packages)). Run in a directory that already holds
+code, `catalog` also lists the packages your files import and the files worth including.
+
+The template's settings:
+
+```{.yaml filename="_pyodidarian.yml"}
+project:
+  name: fuel-economy
+packages:
+  requirements: [numpy, pandas, matplotlib]
+files:
+  include: ["*.py", data/]
+repl:
+  startup-script: startup.py
+  auto-open: [analysis.py]
+```
+
+## Add files and packages
+
+```bash
+pyodidarian acquire-file notes.py data/
+pyodidarian acquire-package seaborn "tabulate>=0.9"
+```
+
+`acquire-package` checks that Pyodide can install the package before it changes anything;
+a typo or a package with compiled code that has no Pyodide build fails with the reason.
+`withdraw-file` and `withdraw-package` take things out again.
+
+## Build and preview
+
+```bash
+pyodidarian bind
+pyodidarian reading-room --watch
+```
+
+`bind` writes the site into `_site/` and prints its size. The first build also writes
+`pylock.pyodidarian.toml`, which records the exact version of every package; commit it.
+`reading-room` serves the site on this computer and opens a browser; with `--watch` it
+rebuilds and reloads the page whenever you save a file. Stop it with Ctrl+C.
+
+From Python, `pyodidarian.reading_room(watch=True, block=False)` serves in the background
+and returns at once; in Jupyter the preview appears in the notebook.
+
+## Publish
+
+```bash
+pyodidarian circulate-via-github
+```
+
+writes a GitHub Actions workflow that builds the site and publishes it to GitHub Pages. See
+[Deployment](deployment.qmd) for Netlify and other hosts.
+
+## What a site contains
+
+| Path | What it is |
+|---|---|
+| `index.html` | The page, with the site's settings inside it |
+| `exlibris-py.<hash>.js`, `.css` | The editor |
+| `vfs-files/` | Your files |
+| `wheels/` | Wheels built from your local and GitHub packages |
+| `pyodide/<version>/` | The Pyodide runtime and wheels, in an offline build |
+| `LICENSES/` | The licences of everything the site ships |
+| `_headers` | Cross-origin isolation and caching rules for Netlify and Cloudflare Pages |
+| `sw.js` | The service worker if you turn it on; otherwise a small script that removes one a returning visitor may still have |
+
+An online site loads Pyodide and its packages from the jsDelivr CDN and PyPI when the page
+opens, so it is small. `build.offline: true` (or `pyodidarian bind --offline`) puts
+everything into the site instead, so it works with no network at all and never asks another
+site for anything.

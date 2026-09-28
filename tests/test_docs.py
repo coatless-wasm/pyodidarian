@@ -1,0 +1,116 @@
+"""The docs are checked against the code: every YAML block loads, generated pages are
+current, the reference covers the whole API, and no guide hand-writes the exlibris pin."""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+import pyodidarian
+from pyodidarian import brand
+from pyodidarian.config import load_yaml, parse_config
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+PAGES = sorted(DOCS.glob("*.qmd")) + [ROOT / "README.md"]
+BLOCK = re.compile(r"^```\{?\.?yaml([^}\n]*)\}?\n(.*?)^```", re.MULTILINE | re.DOTALL)
+
+
+def blocks() -> list[tuple[str, str, str]]:
+    out = []
+    for page in PAGES:
+        text = page.read_text(encoding="utf-8")
+        for attrs, body in BLOCK.findall(text):
+            name = re.search(r'filename="([^"]+)"', attrs)
+            out.append((page.name, name.group(1) if name else "", body))
+    return out
+
+
+BLOCKS = blocks()
+
+
+def test_the_guides_have_yaml_to_check() -> None:
+    assert len(BLOCKS) >= 10
+
+
+@pytest.mark.parametrize(("page", "filename", "body"), BLOCKS, ids=lambda v: str(v)[:40])
+def test_every_yaml_block_loads(page: str, filename: str, body: str, tmp_path: Path) -> None:
+    data = load_yaml(body, source=f"{page} ({filename or 'yaml'})")
+    if filename in ("", "_pyodidarian.yml"):
+        config = parse_config(data or {}, root=tmp_path, source=page)
+        assert config.warnings == (), f"{page}: {config.warnings}"
+    elif filename == "_brand.yml":
+        assert isinstance(brand.normalize_brand(data), dict)
+    else:
+        assert data is not None, f"{page}: empty {filename}"
+
+
+def _generator():
+    spec = importlib.util.spec_from_file_location("gen_docs_data", ROOT / "tools/gen_docs_data.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_generated_pages_are_current() -> None:
+    gen = _generator()
+    assert (DOCS / "configuration.qmd").read_text(encoding="utf-8") == gen.configuration_qmd(), (
+        "run `uv run python tools/gen_docs_data.py`"
+    )
+    assert (DOCS / "_variables.yml").read_text(encoding="utf-8") == gen.variables_yml()
+
+
+def test_every_navbar_page_exists() -> None:
+    site = yaml.safe_load((DOCS / "_quarto.yml").read_text(encoding="utf-8"))
+    left = site["website"]["navbar"]["left"]
+    pages = [i["href"] for i in left if "href" in i] + [p for i in left for p in i.get("menu", [])]
+    for page in pages:
+        if not page.startswith("reference/"):
+            assert (DOCS / page).is_file(), page
+    guides = {
+        "getting-started.qmd",
+        "files.qmd",
+        "packages.qmd",
+        "customization.qmd",
+        "deployment.qmd",
+        "mirror.qmd",
+        "troubleshooting.qmd",
+        "ecosystem.qmd",
+    }
+    assert guides <= set(pages)
+
+
+def reference_entries() -> list[str]:
+    """The object paths the quartodoc sections list (a string, or a mapping's ``name``)."""
+    site = yaml.safe_load((DOCS / "_quarto.yml").read_text(encoding="utf-8"))
+    return [
+        entry["name"] if isinstance(entry, dict) else entry
+        for section in site["quartodoc"]["sections"]
+        for entry in section["contents"]
+    ]
+
+
+def test_the_reference_covers_the_public_api() -> None:
+    listed = [entry.rsplit(".", 1)[-1] for entry in reference_entries()]
+    assert sorted(listed) == sorted(n for n in pyodidarian.__all__ if n != "__version__")
+
+
+def test_no_reference_page_documents_a_module() -> None:
+    # `pyodidarian.bind` is the function at run time, but griffe resolves `bind` to the
+    # submodule, whose page would list every helper in it; `bind.bind` names the function.
+    griffe = pytest.importorskip("griffe", reason="needs the docs group: uv sync --group docs")
+    package = griffe.load("pyodidarian")
+    for entry in reference_entries():
+        assert not package[entry].is_module, f"{entry} documents a module"
+
+
+def test_no_guide_names_the_exlibris_pin_by_hand() -> None:
+    # M49: the pin comes from PROVENANCE.json through docs/_variables.yml.
+    for page in PAGES:
+        text = page.read_text(encoding="utf-8")
+        assert not re.search(r"\b[0-9a-f]{40}\b", text), page.name
+        assert "vendored-20" not in text, page.name

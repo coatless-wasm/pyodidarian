@@ -25,3 +25,9 @@ CLAUDE.md
 .claude/
 .playwright-mcp/
 .superpowers/
+
+# Docs build output (quartodoc writes the reference pages and objects.json)
+/docs/_site/
+/docs/.quarto/
+/docs/reference/
+/docs/objects.json
