@@ -1,18 +1,18 @@
 """``LICENSES/``: what every generated site and mirror says about the code it ships (M37).
 
-* ``exlibris.md``: the editor's licence (AGPL-3.0-only), its runtime exception (reproduced
+* ``exlibris.md``: the editor's license (AGPL-3.0-only), its runtime exception (reproduced
   verbatim: the bundle's banner calls it ``EXCEPTION.md``) and the exact source commit, from
   the vendored ``PROVENANCE.json``.
 * ``THIRD-PARTY-py.md``: the notices of everything bundled into ``exlibris-py.js``, including
   the code nested inside it (exlibris's generator appends those).
 * ``pyodide.md``: Pyodide (MPL-2.0) and CPython (PSF) with source links at the exact versions;
   an online site says the runtime is loaded from the CDN instead of shipped.
-* ``PACKAGES.md``: one row per package, with its version, the licence from its wheel's
+* ``PACKAGES.md``: one row per package, with its version, the license from its wheel's
   metadata and a source link: PyPI for PyPI packages, the index's project page for a package
   from another index, and for Pyodide distribution
   packages the pyodide-recipes directory they were built from, at the tag of that Pyodide
   release (shared libraries and ``-tests`` archives are not wheels and have no metadata; their
-  recipe states the licence).
+  recipe states the license).
 * ``pyodidarian.md``: pyodidarian's output exception: the site itself is yours to license.
   (Not ``EXCEPTION.md``, the name the exlibris banner uses for exlibris's own exception.)
 * ``index.html``: a page listing them, so the ``LICENSES/`` link works on any static host.
@@ -65,7 +65,7 @@ class PackageNotice:
 
 
 def wheel_license(path: Path) -> str:
-    """The licence a wheel's METADATA declares: ``License-Expression``, else a short
+    """The license a wheel's METADATA declares: ``License-Expression``, else a short
     ``License`` field, else its ``License ::`` classifiers; ``"not stated"`` otherwise.
 
     A Pyodide shared library or ``-tests`` archive (``.zip``, ``.tar``) is not a wheel and has
@@ -137,7 +137,7 @@ def _table(rows: Sequence[PackageNotice], *, with_license: bool) -> list[str]:
         return text.replace("|", "\\|").replace("\n", " ")
 
     if with_license:
-        out = ["| Package | Version | Licence | Source |", "|---|---|---|---|"]
+        out = ["| Package | Version | License | Source |", "|---|---|---|---|"]
         out += [
             f"| {cell(r.name)} | {cell(r.version)} | {cell(r.license)} | {cell(r.source)} |"
             for r in rows
@@ -154,7 +154,7 @@ def packages_md(notices: Sequence[PackageNotice]) -> str:
     lines = ["# Python packages", ""]
     if shipped:
         lines += [
-            "These wheels are part of this site. Each keeps its own licence files inside the "
+            "These wheels are part of this site. Each keeps its own license files inside the "
             "wheel (`*.dist-info/licenses/`).",
             "",
             *_table(shipped, with_license=True),
@@ -177,7 +177,7 @@ def exlibris_md() -> str:
     provenance = json.loads((_VENDOR / "PROVENANCE.json").read_text(encoding="utf-8"))
     commit = provenance["exlibrisCommit"]
     exception = (_VENDOR / "EXCEPTION.md").read_text(encoding="utf-8").strip()
-    licence = (_VENDOR / "LICENSE").read_text(encoding="utf-8").strip()
+    license_text = (_VENDOR / "LICENSE").read_text(encoding="utf-8").strip()
     return "\n".join(
         [
             "# exlibris",
@@ -186,7 +186,7 @@ def exlibris_md() -> str:
             f"(commit `{commit}`, {provenance['exlibrisRef']}): the `exlibris-py` script and "
             "stylesheet next to `index.html`.",
             "",
-            "- Licence: GNU Affero General Public License v3.0 only, with the exlibris runtime "
+            "- License: GNU Affero General Public License v3.0 only, with the exlibris runtime "
             "exception below.",
             f"- Source code: {EXLIBRIS_SOURCE.format(commit=commit)}",
             "- Notices for the code bundled into it: [THIRD-PARTY-py.md](THIRD-PARTY-py.md)",
@@ -200,7 +200,7 @@ def exlibris_md() -> str:
             "## GNU Affero General Public License v3.0",
             "",
             "```text",
-            licence,
+            license_text,
             "```",
             "",
         ]
@@ -229,7 +229,7 @@ def pyodide_md(version: PyodideVersion, *, offline: bool) -> str:
             (_DATA / "MPL-2.0.txt").read_text(encoding="utf-8").strip(),
             "```",
             "",
-            f"## CPython {version.python} licence",
+            f"## CPython {version.python} license",
             "",
             "```text",
             (_DATA / "CPython-LICENSE.txt").read_text(encoding="utf-8").strip(),
@@ -252,11 +252,11 @@ def pyodide_md(version: PyodideVersion, *, offline: bool) -> str:
 
 _INDEX = """<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Licences</title>
+<head><meta charset="utf-8"><title>Licenses</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}}
 </style></head>
 <body>
-<h1>Licences</h1>
+<h1>Licenses</h1>
 <p>The code this site ships, and the terms it comes under.</p>
 <ul>
 {items}

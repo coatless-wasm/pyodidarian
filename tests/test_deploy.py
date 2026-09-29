@@ -1,3 +1,6 @@
+import os
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -10,10 +13,20 @@ from pyodidarian.errors import FilesError
 from tests.sitekit import collection
 
 
-def git_repo(path: Path, branch: str = "main") -> Path:
+def git_repo(path: Path, branch: str = "main", origin_head: str | None = None) -> Path:
+    """A repository checked out on ``branch``; ``origin_head`` is origin's default branch as
+    ``git clone`` records it (``refs/remotes/origin/HEAD``)."""
     (path / ".git").mkdir(parents=True)
     (path / ".git" / "HEAD").write_text(f"ref: refs/heads/{branch}\n", encoding="utf-8")
+    if origin_head is not None:
+        remotes = path / ".git" / "refs" / "remotes" / "origin"
+        remotes.mkdir(parents=True)
+        (remotes / "HEAD").write_text(f"ref: refs/remotes/origin/{origin_head}\n", encoding="utf-8")
     return path
+
+
+def published_branches(workflow: Path) -> list[str]:
+    return yaml.safe_load(workflow.read_text(encoding="utf-8"))[True]["push"]["branches"]
 
 
 def steps(job: dict) -> list[dict]:
@@ -71,6 +84,94 @@ def test_a_collection_in_a_subdirectory(tmp_path: Path, capsys) -> None:
     assert "sites/course/pylock.pyodidarian.toml" in cache["with"]["key"]
     err = capsys.readouterr().err
     assert "Source to GitHub Actions" in err and "cannot set response headers" in err
+
+
+def test_a_workflow_written_on_a_feature_branch_publishes_the_default_branch(
+    tmp_path: Path, capsys
+) -> None:
+    # A protected main means writing the workflow on a branch and merging it: the workflow
+    # must publish pushes to origin's default branch, not to the branch it was written on.
+    repo = git_repo(tmp_path / "repo", branch="feature-x", origin_head="trunk")
+    collection(repo, "project:\n  name: c\n")
+    (github,) = deploy.circulate_via_github(repo)
+    (_, netlify) = deploy.circulate_via_netlify(repo)
+    assert published_branches(github) == ["trunk"]
+    assert published_branches(netlify) == ["trunk"]
+    err = capsys.readouterr().err
+    assert "every push to trunk (origin's default branch)" in err
+    assert "feature-x" not in err
+
+
+def git(cwd: Path, *args: str) -> None:
+    config = cwd.parent / "gitconfig"  # no user or system settings (signing, hooks, names)
+    config.touch()
+    env = {
+        **os.environ,
+        "GIT_CONFIG_GLOBAL": str(config),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        # Loose ref files, the layout default_branch reads, even where git defaults to
+        # reftable (a reftable repository gets the warned fall-back instead).
+        "GIT_DEFAULT_REF_FORMAT": "files",
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.org",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.org",
+    }
+    subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True)
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+def test_a_worktree_reads_the_default_branch_through_its_git_file(tmp_path: Path) -> None:
+    # A worktree's .git is a file ("gitdir: ..."): its HEAD is its own, and origin's refs are
+    # in the main repository's git directory ("commondir").
+    main = tmp_path / "main"
+    main.mkdir()
+    git(main, "init", "-b", "trunk")
+    git(main, "commit", "--allow-empty", "-m", "start")
+    git(main, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
+    git(main, "worktree", "add", "-b", "feature-x", str(tmp_path / "wt"))
+    worktree = tmp_path / "wt"
+    assert (worktree / ".git").is_file()
+    collection(worktree, "project:\n  name: c\n")
+    (written,) = deploy.circulate_via_github(worktree)
+    assert written == worktree / ".github/workflows/pyodidarian.yml"
+    assert published_branches(written) == ["trunk"]
+
+
+def test_a_submodule_reads_the_default_branch_through_a_relative_git_file(
+    tmp_path: Path,
+) -> None:
+    parent = git_repo(tmp_path / "parent")
+    modules = parent / ".git" / "modules" / "site"
+    (modules / "refs" / "remotes" / "origin").mkdir(parents=True)
+    (modules / "HEAD").write_text("ref: refs/heads/feature-x\n", encoding="utf-8")
+    (modules / "refs" / "remotes" / "origin" / "HEAD").write_text(
+        "ref: refs/remotes/origin/trunk\n", encoding="utf-8"
+    )
+    sub = collection(parent / "site", "project:\n  name: c\n")
+    (sub / ".git").write_text("gitdir: ../.git/modules/site\n", encoding="utf-8")
+    (written,) = deploy.circulate_via_github(sub)
+    assert published_branches(written) == ["trunk"]
+
+
+@pytest.mark.parametrize(
+    ("head", "branch"),
+    [("ref: refs/heads/feature-x\n", "feature-x"), ("0123456789abcdef\n", "main")],
+    ids=["checked-out", "detached"],
+)
+def test_without_origins_default_branch_it_warns_which_branch_publishes(
+    tmp_path: Path, capsys, head: str, branch: str
+) -> None:
+    # A repository created here and pushed has no refs/remotes/origin/HEAD: the checked-out
+    # branch (or main) is a guess, and the user is told how to correct it.
+    repo = git_repo(tmp_path / "repo")
+    (repo / ".git" / "HEAD").write_text(head, encoding="utf-8")
+    collection(repo, "project:\n  name: c\n")
+    (written,) = deploy.circulate_via_github(repo)
+    assert published_branches(written) == [branch]
+    err = " ".join(capsys.readouterr().err.split())
+    assert f"pushes to {branch} (" in err
+    assert "git remote set-head origin --auto" in err and "--overwrite" in err
 
 
 def test_outside_a_git_repository_it_says_where_to_move_it(tmp_path: Path, capsys) -> None:

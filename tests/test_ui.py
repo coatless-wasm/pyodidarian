@@ -29,14 +29,14 @@ def stream(monkeypatch: pytest.MonkeyPatch) -> FakeStream:
     _ui.set_verbosity("normal")
 
 
-def test_symbols_without_colour_when_not_a_tty(stream: FakeStream) -> None:
+def test_symbols_without_color_when_not_a_tty(stream: FakeStream) -> None:
     _ui.success("built")
     _ui.failure("broke")
     _ui.warning("careful")
     assert stream.getvalue() == "✓ built\n✗ broke\n! careful\n"
 
 
-def test_colour_only_on_a_tty(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_color_only_on_a_tty(monkeypatch: pytest.MonkeyPatch) -> None:
     tty = FakeStream(tty=True)
     monkeypatch.setattr(_ui, "_stream", lambda: tty)
     monkeypatch.delenv("NO_COLOR", raising=False)
@@ -44,7 +44,7 @@ def test_colour_only_on_a_tty(monkeypatch: pytest.MonkeyPatch) -> None:
     assert tty.getvalue() == "\033[32m✓\033[0m built\n"
 
 
-def test_no_color_disables_colour_on_a_tty(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_no_color_disables_color_on_a_tty(monkeypatch: pytest.MonkeyPatch) -> None:
     tty = FakeStream(tty=True)
     monkeypatch.setattr(_ui, "_stream", lambda: tty)
     monkeypatch.setenv("NO_COLOR", "1")

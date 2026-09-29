@@ -43,7 +43,7 @@ An existing folder is replaced only if it is empty or an earlier mirror.
 | `pyodide/<version>/` | the runtime, every wheel, and a `pyodide-lock.json` listing them |
 | `simple/<name>/index.html` | a package index (PEP 503) for every wheel not in the Pyodide distribution |
 | `index.html`, `exlibris-py.<hash>.*` | the console |
-| `LICENSES/`, `_headers` | licences and caching rules |
+| `LICENSES/`, `_headers` | licenses and caching rules |
 
 The console's micropip uses `./simple/{package_name}/index.html` as its index. That layout
 works on any static host: micropip picks how to read an index from its content type, which a

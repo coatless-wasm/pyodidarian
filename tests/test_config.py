@@ -187,11 +187,11 @@ def test_loading_html_and_og_type_are_settings_as_in_webrarian(tmp_path: Path) -
 def test_brand_subtree_is_exempt(tmp_path: Path) -> None:
     c = cfg.load_config(
         write(
-            tmp_path, "brand:\n  color:\n    palette: {dark_grey: '#333'}\n    primary: dark_grey\n"
+            tmp_path, "brand:\n  color:\n    palette: {dark_gray: '#333'}\n    primary: dark_gray\n"
         )
     )
     assert c.warnings == ()
-    assert c.brand == {"color": {"palette": {"dark_grey": "#333"}, "primary": "dark_grey"}}
+    assert c.brand == {"color": {"palette": {"dark_gray": "#333"}, "primary": "dark_gray"}}
 
 
 def test_duplicate_keys_are_an_error(tmp_path: Path) -> None:

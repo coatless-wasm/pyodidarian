@@ -1,0 +1,52 @@
+name: pages
+
+# Publishes the docs site (docs/: Quarto and quartodoc) to GitHub Pages from main.
+# ci.yml's docs job builds the same site on every push and pull request without
+# publishing it. The repository's Settings > Pages > Source must be "GitHub Actions"
+# (the release checkpoint's runbook sets it).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a deploy in progress is never canceled.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build the docs site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - run: uv sync --locked --group docs
+      - run: uv run python tools/gen_docs_data.py --check
+      - run: uv run quartodoc build
+        working-directory: docs
+      - run: quarto render docs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_site
+
+  deploy:
+    name: publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

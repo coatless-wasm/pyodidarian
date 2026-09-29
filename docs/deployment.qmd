@@ -17,11 +17,19 @@ the default branch it installs the pyodidarian version that wrote it, runs
 Pull requests build the site without publishing it. Then, once, in the repository:
 **Settings > Pages > Build and deployment > Source: GitHub Actions**.
 
+The command names the branch it chose. It reads the default branch from `origin/HEAD`, which
+`git clone` records, so you can write the workflow on a feature branch and merge it. A
+repository you created on this computer and pushed may not record it: the workflow then
+publishes pushes to the branch you have checked out, and the command warns. Run
+`git remote set-head origin --auto` and write the workflow again with `--overwrite`, or
+change `branches:` in the file.
+
 GitHub Pages cannot set response headers, which has two consequences:
 
-- The page is not cross-origin isolated. Pyodide runs on the page's main thread, so Ctrl+C
-  cannot stop a busy loop anywhere yet, but code that yields (`await asyncio.sleep(...)`)
-  can be interrupted only on an isolated page.
+- The page is not cross-origin isolated, so Ctrl+C cannot interrupt running Python there.
+  Python runs in a worker, so a busy loop never freezes the page: **Restart Python** above
+  the console stops it, sets up the site's packages, files and startup script again, and
+  keeps the files open in the editor.
 - The caching rules in `_headers` are ignored. Turn on the service worker to cache the
   site's own unchanging files in visitors' browsers: the editor, built wheels and, for an
   offline build (`build.offline: true`), the Pyodide runtime and every wheel. An online
@@ -40,8 +48,9 @@ pyodidarian circulate-via-netlify
 ```
 
 writes a `netlify.toml` that only names the publish folder (Netlify builds nothing) and a
-workflow that builds the site and deploys it with the Netlify CLI. Add the repository
-secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`. Without CI, run `pyodidarian bind` and
+workflow that builds the site and deploys it with the Netlify CLI on every push to the
+default branch, chosen as above. Add the repository secrets `NETLIFY_AUTH_TOKEN` and
+`NETLIFY_SITE_ID`. Without CI, run `pyodidarian bind` and
 drag `_site/` onto [app.netlify.com/drop](https://app.netlify.com/drop).
 
 The site's own `_headers` file carries the cross-origin isolation headers and every caching

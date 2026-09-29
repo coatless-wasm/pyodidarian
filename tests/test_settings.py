@@ -100,8 +100,8 @@ def test_settings_set_drops_comments_as_documented(project: Path) -> None:
 
 
 def test_settings_set_brand_keys_keep_their_spelling(project: Path) -> None:
-    collection.settings_set(project, {"brand.color.palette.dark_grey": "#333"})
-    assert load_config(project).brand == {"color": {"palette": {"dark_grey": "#333"}}}
+    collection.settings_set(project, {"brand.color.palette.dark_gray": "#333"})
+    assert load_config(project).brand == {"color": {"palette": {"dark_gray": "#333"}}}
 
 
 def test_settings_set_reports_what_changed(project: Path, capsys) -> None:

@@ -281,7 +281,7 @@ def _local_modules(root: Path, files: Iterable[Path]) -> set[str]:
 
 def package_for_import(module: str, lock: PyodideLock | None) -> str:
     """The package that provides ``module``: the Pyodide lock first, then the known
-    mismatches, else the module name itself (canonicalised)."""
+    mismatches, else the module name itself (canonicalized)."""
     if lock is not None:
         owner = lock.import_map().get(module)
         if owner:

@@ -484,7 +484,7 @@ def _as_list(paths: PathLike | Iterable[PathLike]) -> list[str]:
 
 
 def _entry(text: str) -> str:
-    """Normalise a user-typed path: forward slashes, no leading ``./``."""
+    """Normalize a user-typed path: forward slashes, no leading ``./``."""
     t = text.replace(os.sep, "/") if os.sep != "/" else text
     while t.startswith("./"):
         t = t[2:]

@@ -16,7 +16,8 @@
       "properties": {
         "install": { "type": "array", "items": { "type": "string" } },
         "repos": { "type": "array", "items": { "type": "string" } },
-        "repo-url": { "type": "string" }
+        "repo-url": { "type": "string" },
+        "library-images": { "type": "array", "items": { "type": "string" } }
       }
     },
     "files": {
@@ -42,6 +43,7 @@
     "auto-open": { "type": "array", "items": { "type": "string" } },
     "auto-run": { "type": "array", "items": { "type": "string" } },
     "startup-script": { "type": ["string", "null"] },
-    "share-links": { "enum": ["open", "fixed", "off"] }
+    "share-links": { "enum": ["open", "fixed", "off"] },
+    "persist-edits": { "type": "boolean" }
   }
 }

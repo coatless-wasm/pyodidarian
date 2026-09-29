@@ -48,10 +48,16 @@ Pages. On GitHub Pages, caching is the browser's own; the service worker
 site's own files (the runtime too, for an offline build), so a slow first load of an online
 site on GitHub Pages is jsDelivr's, and the worker does not change it.
 
-**Ctrl+C does not stop a loop.** Pyodide runs on the page's main thread: a loop that never
-yields blocks the tab, and the only way out is to reload the page. Code that awaits
-(`await asyncio.sleep(0)`) can be interrupted on a cross-origin-isolated page, such as the
-preview (not in Jupyter, and not on GitHub Pages).
+**Ctrl+C does not stop a loop.** Ctrl+C interrupts Python only on a cross-origin-isolated
+page, such as the preview or a site on Netlify or Cloudflare Pages (not in Jupyter, and not
+on GitHub Pages). Everywhere, **Restart Python** above the console stops a running loop and
+sets the site up again, keeping the files open in the editor. The page itself never
+freezes: Python runs in a worker.
+
+**`input()` raises `EOFError`.** A worker cannot ask the visitor for text, so `input()`
+raises `EOFError` ("input() is not available in this viewer: …") and `sys.stdin` reads as
+empty. Put the value in the code instead. For the same reason `from js import document`
+(or `window`, `alert`) fails with `ImportError`: a worker has no page to reach.
 
 **The page stays on "Loading Python…".** The page says so after a minute and offers a
 Reload button. Check the browser console; `diagnose-collection` tells you whether the CDN

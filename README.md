@@ -114,8 +114,8 @@ uv sync --group docs && uv run python tools/gen_docs_data.py
 `docs/_variables.yml` carries the vendored commit, ref and version, and
 `tests/test_docs.py` fails until it is regenerated.
 
-## Licence
+## License
 
 AGPL-3.0-only (`LICENSE`), with an additional permission for the files pyodidarian
 generates (`EXCEPTION.md`): your sites are yours to license as you choose. Every site lists
-the licences of what it ships in its `LICENSES/` folder.
+the licenses of what it ships in its `LICENSES/` folder.

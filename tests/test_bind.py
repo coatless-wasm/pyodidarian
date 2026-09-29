@@ -302,7 +302,7 @@ def test_the_brand_themes_the_page(tmp_path: Path, cached_lock) -> None:
     )
     bind(root)
     html = (root / "_site/index.html").read_text(encoding="utf-8")
-    # The accent applies in both colour schemes; a light palette only in light mode.
+    # The accent applies in both color schemes; a light palette only in light mode.
     assert "<style>:root { --accent-color: #B84130; --accent-hover: #9c3729; } " in html
     assert "@media (prefers-color-scheme: light) { :root { --bg-primary: #F8F1E0;" in html
     assert 'href="assets/brand/favicon.svg"' in html and "data:image/svg+xml" not in html
@@ -504,3 +504,14 @@ def test_clean_false_keeps_files_the_build_does_not_write(site_root: Path) -> No
         assert not (site / rel).exists(), rel
     bind(site_root)
     assert not (site_root / "_site/CNAME").exists()
+
+
+def test_persist_edits_reaches_the_page(tmp_path: Path, cached_lock) -> None:
+    kept = collection(tmp_path / "kept", "project:\n  name: kept\n")
+    bind(kept)
+    assert page_config(kept / "_site")["persist-edits"] is True
+    fresh = collection(
+        tmp_path / "fresh", "project:\n  name: fresh\nrepl:\n  persist-edits: false\n"
+    )
+    bind(fresh)
+    assert page_config(fresh / "_site")["persist-edits"] is False

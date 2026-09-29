@@ -1,6 +1,6 @@
 """``pyodide-lock.json``: the packages the Pyodide distribution ships.
 
-Names are canonicalised (PEP 503) everywhere: the lock's keys are already canonical, but its
+Names are canonicalized (PEP 503) everywhere: the lock's keys are already canonical, but its
 ``depends`` lists and ``name`` fields are not (``pydantic_core``, ``Pillow``).
 """
 

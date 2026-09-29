@@ -107,6 +107,7 @@ class ViewerConfig:
     startup_script: str | None = None
     share_links: ShareLinks = "open"
     offline: bool = False  # no request to another origin, even for a share link's packages
+    persist_edits: bool = True
 
     def to_wire(self) -> dict[str, Any]:
         wire: dict[str, Any] = {
@@ -143,6 +144,8 @@ class ViewerConfig:
             wire["startup-script"] = self.startup_script
         wire["share-links"] = self.share_links
         wire["offline"] = self.offline
+        # The viewer keeps visitors' editor files in their browser unless this is false.
+        wire["persist-edits"] = self.persist_edits
         return wire
 
 

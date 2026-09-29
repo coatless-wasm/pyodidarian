@@ -68,6 +68,12 @@ def boot(page, url: str) -> None:
     page.wait_for_function("document.querySelector('.loading-overlay') === null", timeout=BOOT_MS)
 
 
+def on_site(url: str, origin: str) -> bool:
+    """A request to the site's own origin. WebKit's route interception also sees the
+    `blob:<origin>/<id>` URL the Python worker starts from, which is the site's own."""
+    return url.startswith((origin, "blob:" + origin))
+
+
 def terminal(page) -> str:
     return page.evaluate(TERMINAL)
 
@@ -267,7 +273,7 @@ def test_an_offline_site_under_a_sub_path_makes_no_request_to_another_origin(
     elsewhere: list[str] = []
 
     def guard(route) -> None:
-        if route.request.url.startswith(origin):
+        if on_site(route.request.url, origin):
             route.continue_()
         else:
             elsewhere.append(route.request.url)
@@ -306,7 +312,7 @@ def test_a_mirror_installs_a_package_with_no_network(page, console_errors, tmp_p
     elsewhere: list[str] = []
 
     def guard(route) -> None:
-        if route.request.url.startswith(host.url):
+        if on_site(route.request.url, host.url):
             route.continue_()
         else:
             elsewhere.append(route.request.url)
@@ -385,7 +391,7 @@ def test_offline_plotly_figures_need_no_cdn(page, console_errors, tmp_path: Path
     elsewhere: list[str] = []
 
     def guard(route) -> None:
-        if route.request.url.startswith(host.url):
+        if on_site(route.request.url, host.url):
             route.continue_()
         else:
             elsewhere.append(route.request.url)
@@ -488,7 +494,7 @@ EDITOR_BG = "getComputedStyle(document.querySelector('.cm-editor')).backgroundCo
 
 
 def test_a_light_brand_stays_out_of_dark_mode(page, tmp_path: Path) -> None:
-    # P1's theming contract: in dark mode exlibris's own text and syntax colours are for a dark
+    # P1's theming contract: in dark mode exlibris's own text and syntax colors are for a dark
     # background, so the branded example's parchment applies only in light mode.
     root = collection_example("branded", tmp_path / "branded")
     bind(root)

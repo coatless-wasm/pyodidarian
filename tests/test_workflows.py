@@ -112,3 +112,20 @@ def test_ci_builds_the_docs_site() -> None:
     assert "uv run pytest tests/test_docs.py" in docs
     assert "uv run quartodoc build" in docs
     assert "quarto render docs" in docs
+
+
+def test_pages_publishes_the_docs_from_main_only() -> None:
+    wf = load("pages.yml")
+    assert wf[True] == {"push": {"branches": ["main"]}, "workflow_dispatch": None}
+    assert wf["permissions"] == {"contents": "read"}
+    build, deploy = wf["jobs"]["build"], wf["jobs"]["deploy"]
+    assert "permissions" not in build
+    assert "uv sync --locked --group docs" in steps(build)
+    assert "uv run python tools/gen_docs_data.py --check" in steps(build)
+    assert "quarto render docs" in steps(build)
+    upload = next(s for s in build["steps"] if "upload-pages-artifact" in s.get("uses", ""))
+    assert upload["with"]["path"] == "docs/_site"
+    assert deploy["needs"] == "build"
+    assert deploy["permissions"] == {"pages": "write", "id-token": "write"}
+    assert deploy["environment"]["name"] == "github-pages"
+    assert uses("pages.yml", "actions/deploy-pages") == ["deploy:v5"]

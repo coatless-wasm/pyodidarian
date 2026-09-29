@@ -98,5 +98,5 @@ def test_collection_files_lists_selected_names(root: Path) -> None:
 
 
 @pytest.mark.skipif(os.sep == "/", reason="backslash input only matters on Windows")
-def test_windows_separators_are_normalised(root: Path) -> None:
+def test_windows_separators_are_normalized(root: Path) -> None:
     assert files.acquire_file("lib\\util.py", path=root).files.include == ("lib/util.py",)

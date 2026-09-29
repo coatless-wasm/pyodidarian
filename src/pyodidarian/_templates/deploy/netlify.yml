@@ -9,6 +9,8 @@ name: pyodidarian-netlify
 
 on:
   push:
+    # Pushes to this branch publish the site: the repository's default branch, as
+    # pyodidarian found it when it wrote this file.
     branches: [@BRANCH@]
   pull_request:
   workflow_dispatch:

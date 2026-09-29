@@ -44,12 +44,12 @@ def test_host_page_is_vendored_with_the_bundle() -> None:
     assert '<script type="module" src="./exlibris-py.js"></script>' in host
 
 
-def test_output_exception_ships_with_the_licence() -> None:
+def test_output_exception_ships_with_the_license() -> None:
     text = (ROOT / "EXCEPTION.md").read_text(encoding="utf-8")
     assert "section 7 (output exception)" in text
     assert "not covered by the GNU AGPL merely because pyodidarian produced them" in text
-    licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
-    assert "GNU AFFERO GENERAL PUBLIC LICENSE" in licence.splitlines()[0]
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "GNU AFFERO GENERAL PUBLIC LICENSE" in license_text.splitlines()[0]
 
 
 def test_the_typescript_tool_is_gone() -> None:

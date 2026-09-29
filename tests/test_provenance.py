@@ -64,7 +64,7 @@ def test_the_bundle_speaks_the_share_links_contract() -> None:
     schema = json.loads((VENDOR / "viewer-config.schema.json").read_text(encoding="utf-8"))
     assert schema["properties"]["share-links"] == {"enum": ["open", "fixed", "off"]}
     # Strict offline sites (parent spec, "Offline sites and share links"): both drivers
-    # honour this key, so bind() and collection_mirror() may write it.
+    # honor this key, so bind() and collection_mirror() may write it.
     assert schema["properties"]["offline"] == {"type": "boolean"}
     assert "__VIEWER_ALLOW_URL_OVERRIDE__" not in (VENDOR / "exlibris-py.js").read_text(
         encoding="utf-8"
@@ -83,3 +83,20 @@ def test_the_third_party_notices_cover_nested_code() -> None:
     nested = notices.split(heading, 1)[1]
     for name in ("pako", "setimmediate", "Bellard"):
         assert name in nested, name
+
+
+def test_the_vendored_exlibris_is_the_0_1_0_release() -> None:
+    # The release vendors the exlibris tag, not a branch commit (parent spec, P7).
+    assert PROVENANCE["exlibrisRef"] == "v0.1.0"
+    assert PROVENANCE["exlibrisVersion"] == "0.1.0"
+    assert re.fullmatch(r"[0-9a-f]{40}", PROVENANCE["exlibrisCommit"])
+    banner = (VENDOR / "exlibris-py.js").read_text(encoding="utf-8")[:200]
+    assert "exlibris 0.1.0" in banner
+    schema = json.loads((VENDOR / "viewer-config.schema.json").read_text(encoding="utf-8"))
+    assert schema["properties"]["persist-edits"]["type"] == "boolean"
+    assert schema["properties"]["offline"]["type"] == "boolean"
+    # exlibris's generator appends the notices of the code nested inside jszip.min.js and
+    # Bellard's xterm notice (parent spec, decisions of 2026-09-25), which the metafile misses.
+    notices = (VENDOR / "THIRD-PARTY-py.md").read_text(encoding="utf-8")
+    for name in ("lie", "immediate", "setimmediate", "pako", "Bellard"):
+        assert re.search(rf"\b{name}\b", notices), name

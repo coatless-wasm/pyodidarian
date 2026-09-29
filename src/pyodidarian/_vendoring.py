@@ -147,7 +147,7 @@ def site_lock(
     is missing, because ``loadPackage`` would fail on it at runtime.
 
     A distribution entry keeps its ``depends`` as the Pyodide lock spells them
-    (``pydantic_core``, ``Cartopy``): ``loadPackage`` canonicalises every name, as it does
+    (``pydantic_core``, ``Cartopy``): ``loadPackage`` canonicalizes every name, as it does
     for the CDN's lock, so the check compares canonical names. The dependencies an extra
     added (``jsonschema[format-nongpl]``, with ``packages.extras: install``) are appended, so
     loading the package loads them too.

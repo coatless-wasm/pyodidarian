@@ -44,6 +44,7 @@ pyodidarian = "pyodidarian.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/coatless-wasm/pyodidarian"
+Documentation = "https://coatless-wasm.github.io/pyodidarian/"
 Issues = "https://github.com/coatless-wasm/pyodidarian/issues"
 
 [dependency-groups]

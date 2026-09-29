@@ -142,3 +142,14 @@ def test_offline_global_names_the_plotly_file() -> None:
 def test_inline_global_rejects_other_names() -> None:
     with pytest.raises(ValueError, match="not a page global"):
         viewer.inline_global("alert(1)//", {})
+
+
+def test_persist_edits_is_always_on_the_wire() -> None:
+    kept = viewer.ViewerConfig(engine_version="314.0.7", project_name="kept").to_wire()
+    validate(kept)
+    assert kept["persist-edits"] is True
+    fresh = viewer.ViewerConfig(
+        engine_version="314.0.7", project_name="fresh", persist_edits=False
+    ).to_wire()
+    validate(fresh)
+    assert fresh["persist-edits"] is False

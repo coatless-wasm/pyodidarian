@@ -19,6 +19,7 @@ build keeps being served until the next change.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import io
 import os
@@ -26,6 +27,7 @@ import sys
 import threading
 import urllib.parse
 import webbrowser
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -79,7 +81,22 @@ RELOAD_SCRIPT = (
     " setTimeout(poll, 1000); }).catch(function () { setTimeout(poll, 1000); }); }"
     " poll(); })();</script>"
 )
-_EXCLUDED_DIRS = {".git", "__pycache__", "build", "dist", ".venv", "node_modules"}
+# Never a local package's source: version control, virtual environments, build backends'
+# output and tools' caches (a test run in the package must not rebuild the site).
+_EXCLUDED_DIRS = {
+    ".git",
+    "__pycache__",
+    "build",
+    "dist",
+    ".venv",
+    "node_modules",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".tox",
+    ".nox",
+    ".ipynb_checkpoints",
+}
 
 
 class _Server(ThreadingHTTPServer):
@@ -191,16 +208,62 @@ def _stat(path: Path) -> tuple[int, int] | None:
     return st.st_mtime_ns, st.st_size
 
 
-def _tree(directory: Path) -> dict[str, tuple[int, int] | None]:
-    out: dict[str, tuple[int, int] | None] = {}
-    for dirpath, dirnames, filenames in os.walk(directory):
+_Digests = dict[str, tuple[tuple[int, int], str]]
+
+
+def _digest(path: Path, digests: _Digests) -> str | None:
+    """The sha256 of ``path``, read again only when its size or mtime changed."""
+    stat = _stat(path)
+    if stat is None:
+        return None
+    key = path.as_posix()
+    known = digests.get(key)
+    if known is not None and known[0] == stat:
+        return known[1]
+    try:
+        with path.open("rb") as fh:
+            digest = hashlib.file_digest(fh, "sha256").hexdigest()
+    except OSError:
+        return None
+    digests[key] = (stat, digest)
+    return digest
+
+
+def _tree(
+    directory: Path, built: Callable[[Path], bool], digests: _Digests
+) -> dict[str, str | None]:
+    """The files under a local package, by content: a build backend that rewrites a file with
+    the same bytes has not edited it (setuptools-scm and hatch-vcs write the version file
+    into the source tree on every build). ``built`` leaves out what a build writes."""
+    out: dict[str, str | None] = {}
+    for dirpath, dirnames, filenames in os.walk(directory.resolve()):
+        here = Path(dirpath)
         dirnames[:] = [
-            d for d in dirnames if d not in _EXCLUDED_DIRS and not d.endswith(".egg-info")
+            d
+            for d in dirnames
+            if d not in _EXCLUDED_DIRS and not d.endswith(".egg-info") and not built(here / d)
         ]
         for name in filenames:
-            path = Path(dirpath) / name
-            out[path.as_posix()] = _stat(path)
+            path = here / name
+            if not built(path):
+                out[path.as_posix()] = _digest(path, digests)
     return out
+
+
+def _written_by_build(config: Config) -> Callable[[Path], bool]:
+    """True for what a build writes in the collection: the output directory, the staging
+    folders next to it and the lock (watched on its own). ``packages.local: [.]`` walks the
+    whole collection, and these must not count as edits there."""
+    output = _output.output_path(config)
+    staging = output.name + _output.TMP_INFIX
+    lock = config.root.resolve() / LOCK_NAME
+
+    def built(path: Path) -> bool:
+        return path in (output, lock) or (
+            path.parent == output.parent and path.name.startswith(staging)
+        )
+
+    return built
 
 
 @dataclass(frozen=True)
@@ -209,8 +272,10 @@ class _Snapshot:
     other: dict[str, Any]
 
 
-def _snapshot(root: Path) -> _Snapshot:
-    """The watched state: the included files, and everything whose change needs a full bind."""
+def _snapshot(root: Path, digests: _Digests | None = None) -> _Snapshot:
+    """The watched state: the included files, and everything whose change needs a full bind.
+
+    ``digests`` caches the local packages' file hashes from one snapshot to the next."""
     other: dict[str, Any] = {
         CONFIG_NAME: _stat(root / CONFIG_NAME),
         LOCK_NAME: _stat(root / LOCK_NAME),
@@ -234,8 +299,12 @@ def _snapshot(root: Path) -> _Snapshot:
         other[og_image] = _stat(root / og_image)
     for path in _brand_files(config):
         other[path.as_posix()] = _stat(path)
-    for spec in config.packages.local:
-        other[spec] = _tree(root / spec)
+    built = _written_by_build(config)
+    known: _Digests = {} if digests is None else digests
+    trees = {spec: _tree(root / spec, built, known) for spec in config.packages.local}
+    other.update(trees)
+    for gone in known.keys() - {path for tree in trees.values() for path in tree}:
+        del known[gone]
     return _Snapshot(files, other)
 
 
@@ -261,21 +330,36 @@ def _brand_files(config: Config) -> list[Path]:
 
 
 class _Watcher:
-    def __init__(self, config: Config, built: Built, server: _Server) -> None:
-        self.root = config.root
+    """Polls the collection and rebuilds what changed.
+
+    Each build is compared with the state it started from, not with the disk after it: a save
+    that lands while a build runs (an editor truncates, then writes) differs from that state,
+    so the next poll builds again instead of serving the half-saved file as the latest."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.digests: _Digests = {}
+        self.snapshot = _snapshot(root, self.digests)  # before the first build, likewise
+        self.failed: _Snapshot | None = None
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._run, name="pyodidarian-watch", daemon=True)
+
+    def start(self, built: Built, server: _Server) -> None:
         self.built = built
         self.server = server
-        self.stop = threading.Event()
-        self.snapshot = _snapshot(self.root)
-        self.failed: _Snapshot | None = None
-        self.thread = threading.Thread(target=self._run, name="pyodidarian-watch", daemon=True)
+        self.snapshot = self._after_build(self.snapshot)
+        self.thread.start()
+
+    def _after_build(self, before: _Snapshot) -> _Snapshot:
+        """``before`` with the lock re-read: a build writes it, and that is not an edit."""
+        return _Snapshot(before.files, {**before.other, LOCK_NAME: _stat(self.root / LOCK_NAME)})
 
     def _run(self) -> None:
         while not self.stop.wait(WATCH_INTERVAL):
             self.poll()
 
     def poll(self) -> None:
-        current = _snapshot(self.root)
+        current = _snapshot(self.root, self.digests)
         if current == self.snapshot or current == self.failed:
             return
         files_only = current.other == self.snapshot.other
@@ -289,9 +373,9 @@ class _Watcher:
         except (PyodidarianError, OSError) as err:
             _ui.failure(f"Rebuild failed: {err}")
             _ui.info("Still serving the last good build; fix it and save again")
-            self.failed = current
+            self.failed = self._after_build(current)
             return
-        self.snapshot = _snapshot(self.root)
+        self.snapshot = self._after_build(current)
         self.failed = None
         self.server.build_id += 1
         _ui.success("Rebuilt; the page reloads")
@@ -344,7 +428,7 @@ def _show_in_jupyter(url: str) -> None:
     display.display(display.IFrame(url, width="100%", height=650))
     _ui.info(
         "Ctrl+C interrupt is not available in this preview: the notebook page is not "
-        "cross-origin isolated. Reload the preview to stop a busy loop."
+        "cross-origin isolated. Press Restart Python above the console to stop a busy loop."
     )
 
 
@@ -375,6 +459,8 @@ def reading_room(
     site, config = _site_for(path)
     if watch and config is None:
         raise ConfigError(f"{site} is a built site; watch mode needs the collection that builds it")
+    # Before the build: a save that lands during it is seen by the first poll.
+    watcher = _Watcher(config.root) if watch and config is not None else None
     built: Built | None = None
     if config is not None and (watch or not _output.is_site(site)):
         # Not `index.html`: an output directory of the user's own must reach Task 2's guard.
@@ -393,7 +479,6 @@ def reading_room(
                 "(on the command line, leave out --port) to use a free one"
             ) from None
         raise
-    watcher = _Watcher(config, built, server) if watch and config and built else None
     room = ReadingRoom(
         url=f"http://{HOST}:{server.server_port}/",
         port=server.server_port,
@@ -403,8 +488,8 @@ def reading_room(
     )
     with _LOCK:
         _ROOMS[site] = room
-    if watcher is not None:
-        watcher.thread.start()
+    if watcher is not None and built is not None:
+        watcher.start(built, server)
     _ui.success(f"Serving {site} at {room.url}" + (" (watching for changes)" if watch else ""))
     jupyter = _in_jupyter()
     if jupyter:

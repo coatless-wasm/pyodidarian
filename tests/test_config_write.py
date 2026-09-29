@@ -59,7 +59,7 @@ def test_write_config_refuses_invalid_and_keeps_the_old_file(tmp_path: Path) -> 
         ("build/output_dir", ("build", "output-dir")),
         ("Build.Output_Dir", ("build", "output-dir")),
         ("repl.panels.plot", ("repl", "panels", "plot")),
-        ("brand/color/dark_grey", ("brand", "color", "dark_grey")),
+        ("brand/color/dark_gray", ("brand", "color", "dark_gray")),
     ],
 )
 def test_normalize_key(key: str, parts: tuple[str, ...]) -> None:
@@ -87,8 +87,8 @@ def test_apply_update_sets_merges_and_deletes() -> None:
 
 def test_apply_update_keeps_brand_spelling_at_every_depth() -> None:
     raw: dict = {}
-    cfg.apply_update(raw, ("brand",), {"color": {"dark_grey": "#333"}})
-    assert raw == {"brand": {"color": {"dark_grey": "#333"}}}
+    cfg.apply_update(raw, ("brand",), {"color": {"dark_gray": "#333"}})
+    assert raw == {"brand": {"color": {"dark_gray": "#333"}}}
 
 
 def test_apply_update_refuses_to_descend_into_a_scalar() -> None:

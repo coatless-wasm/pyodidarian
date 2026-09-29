@@ -112,7 +112,7 @@ def test_late_extras_on_a_selected_index_package_are_ignored_like_micropip(run, 
         "mdlib[linkify] in packages.requirements, or set packages.extras: install, to add "
         "them)",
     )
-    # The first request carrying the extra is honoured, as in micropip.
+    # The first request carrying the extra is honored, as in micropip.
     assert run(["tui"]).names() == ("linkify-lib", "mdlib", "tui")
     # The install policy adds what micropip would drop.
     installed = run(["mdlib", "tui"], extras_policy="install")

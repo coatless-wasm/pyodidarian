@@ -79,7 +79,7 @@ def _normal_requirement(text: str) -> str:
 
 
 def inputs_hash(config: Config, version: PyodideVersion) -> str:
-    """sha256 of everything that decides the closure: normalised requirements (list and
+    """sha256 of everything that decides the closure: normalized requirements (list and
     file), local and GitHub specs, index URLs, extras policy and Pyodide version."""
     payload = {
         "requirements": sorted(

@@ -92,7 +92,7 @@ writes a GitHub Actions workflow that builds the site and publishes it to GitHub
 | `vfs-files/` | Your files |
 | `wheels/` | Wheels built from your local and GitHub packages |
 | `pyodide/<version>/` | The Pyodide runtime and wheels, in an offline build |
-| `LICENSES/` | The licences of everything the site ships |
+| `LICENSES/` | The licenses of everything the site ships |
 | `_headers` | Cross-origin isolation and caching rules for Netlify and Cloudflare Pages |
 | `sw.js` | The service worker if you turn it on; otherwise a small script that removes one a returning visitor may still have |
 

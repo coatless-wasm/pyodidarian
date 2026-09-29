@@ -1,7 +1,7 @@
 """Status output shared by every command.
 
 Lines go to stderr so stdout stays clean for data (``settings-get`` prints a value there).
-Symbols: ``✓`` success, ``✗`` failure, ``!`` warning. Colour only when the stream is a TTY and
+Symbols: ``✓`` success, ``✗`` failure, ``!`` warning. Color only when the stream is a TTY and
 ``NO_COLOR`` is unset or empty (https://no-color.org). When the stream cannot encode the
 symbols (a legacy Windows code page), ASCII stand-ins are used instead of crashing.
 
@@ -25,7 +25,7 @@ _state: dict[str, Verbosity] = {"verbosity": "normal"}
 
 _SYMBOLS = {"success": "✓", "failure": "✗", "warning": "!", "info": "•"}
 _ASCII = {"success": "+", "failure": "x", "warning": "!", "info": "-"}
-_COLOURS = {"success": "32", "failure": "31", "warning": "33", "info": "36"}
+_COLORS = {"success": "32", "failure": "31", "warning": "33", "info": "36"}
 
 
 def set_verbosity(level: Verbosity) -> None:
@@ -44,7 +44,7 @@ def _stream() -> TextIO:
     return sys.stderr
 
 
-def _use_colour(stream: TextIO) -> bool:
+def _use_color(stream: TextIO) -> bool:
     if os.environ.get("NO_COLOR", ""):
         return False
     isatty = getattr(stream, "isatty", None)
@@ -82,8 +82,8 @@ def _safe(text: str, stream: TextIO) -> str:
 def _emit(kind: str, message: str) -> None:
     stream = _stream()
     symbol = _symbol(kind, stream)
-    if _use_colour(stream):
-        symbol = f"\033[{_COLOURS[kind]}m{symbol}\033[0m"
+    if _use_color(stream):
+        symbol = f"\033[{_COLORS[kind]}m{symbol}\033[0m"
     stream.write(f"{symbol} {_safe(message, stream)}\n")
     stream.flush()
 

@@ -55,16 +55,16 @@ def test_a_missing_brand_file_is_an_error(root: Path) -> None:
 @pytest.mark.parametrize(
     "value", ["#abc", "#B84130", "#b84130cc", "rgb(74, 144, 217)", "hsl(10 50% 40% / 0.5)", "navy"]
 )
-def test_css_colours_that_pass(value: str) -> None:
+def test_css_colors_that_pass(value: str) -> None:
     assert brand.css_color(value, "f") == value
 
 
 @pytest.mark.parametrize(
     "value", ["red;}</style><script>alert(1)</script>", "url(x)", "#12", "var(--x)", 12]
 )
-def test_css_colours_that_are_dropped(value, capsys) -> None:
+def test_css_colors_that_are_dropped(value, capsys) -> None:
     assert brand.css_color(value, "brand.color.primary") is None
-    assert "is not a CSS colour" in capsys.readouterr().err
+    assert "is not a CSS color" in capsys.readouterr().err
 
 
 def test_font_family_and_site_url_validation(capsys) -> None:
@@ -103,10 +103,10 @@ def test_css_variables_cover_the_core_contract() -> None:
     assert v["--font-mono"] == '"Fira Code", ui-monospace, monospace'
     rule = brand.root_rule(v)
     assert rule.startswith("<style>:root { --accent-color: #4A90D9; --bg-primary: #1a1a2e;")
-    assert "@media" not in rule  # a dark palette applies in both colour schemes
+    assert "@media" not in rule  # a dark palette applies in both color schemes
 
 
-def test_non_hex_colours_are_mixed_by_the_browser() -> None:
+def test_non_hex_colors_are_mixed_by_the_browser() -> None:
     b = brand.Brand({"color": {"primary": "teal", "background": "navy"}}, Path("."), "t")
     v = brand.css_variables(b)
     assert v["--bg-secondary"] == "color-mix(in srgb, var(--bg-primary) 92%, var(--text-primary))"
@@ -128,7 +128,7 @@ def rule_for(color: dict) -> str:
 
 def test_a_light_palette_is_scoped_to_light_mode() -> None:
     # P1's theming contract: in dark mode exlibris switches every default a producer leaves
-    # unset to its dark palette and keeps oneDark's syntax colours, so a light palette must
+    # unset to its dark palette and keeps oneDark's syntax colors, so a light palette must
     # not reach dark-mode visitors. The accent applies in both schemes.
     assert rule_for(PARCHMENT) == (
         "<style>:root { --accent-color: #B84130; --accent-hover: #9c3729; } "
@@ -162,7 +162,7 @@ def test_a_dark_palette_applies_in_both_schemes() -> None:
         "--border-color",
     ):
         assert f"{name}: " in rule, name
-    # A background that is not a hex colour counts as light.
+    # A background that is not a hex color counts as light.
     light = rule_for({"background": "navy", "foreground": "white"})
     assert "@media (prefers-color-scheme: light) { :root { --bg-primary: navy;" in light
     assert brand.relative_luminance((255, 255, 255)) == pytest.approx(1.0)

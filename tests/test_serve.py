@@ -10,6 +10,7 @@ import pytest
 
 from pyodidarian import _output, serve
 from pyodidarian.errors import ConfigError, FilesError, PyodidarianError
+from tests.buildkit import make_project
 from tests.sitekit import collection
 
 
@@ -267,10 +268,173 @@ def test_a_file_edit_refreshes_the_files_in_place(watched, monkeypatch) -> None:
     time.sleep(0.05)
     (root / "a.py").write_text("print('two')\n", encoding="utf-8")
     (root / "b.py").write_text("print('new')\n", encoding="utf-8")
-    assert wait_for(lambda: build_id(room) == "1")
-    assert request(room, "GET", "/vfs-files/a.py").read() == b"print('two')\n"
-    assert request(room, "GET", "/vfs-files/b.py").status == 200
+    # A poll can land between the writes (or inside one), so a second refresh may follow the
+    # first: wait for a rebuild, then for the content, not for one exact build id.
+    assert wait_for(lambda: build_id(room) != "0")
+    assert wait_for(lambda: request(room, "GET", "/vfs-files/a.py").read() == b"print('two')\n")
+    assert wait_for(lambda: request(room, "GET", "/vfs-files/b.py").status == 200)
     assert calls == []  # files only: no full bind
+
+
+def watch_by_hand(root: Path, monkeypatch) -> tuple[serve.ReadingRoom, serve._Watcher]:
+    """A watched room whose watcher never polls on its own: the test calls ``poll()``."""
+    monkeypatch.setattr(serve, "WATCH_INTERVAL", 3600)
+    room = serve.reading_room(root, watch=True, block=False, open_browser=False)
+    assert room._watcher is not None
+    return room, room._watcher
+
+
+def test_a_save_that_lands_during_a_refresh_is_not_lost(
+    tmp_path: Path, cached_lock, monkeypatch
+) -> None:
+    # An editor that truncates and then writes can finish its save while the refresh copies
+    # the empty file (Review Focus 5). The next poll must refresh again, not keep serving the
+    # empty file after saying it rebuilt.
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: c\nfiles:\n  include: ['*.py']\n",
+        {"a.py": "print('one')\n"},
+    )
+    room, watcher = watch_by_hand(root, monkeypatch)
+    real_refresh = serve.refresh_files
+
+    def refresh_while_the_save_finishes(config, built):
+        refreshed = real_refresh(config, built)
+        (root / "a.py").write_text("print('saved')\n", encoding="utf-8")
+        return refreshed
+
+    monkeypatch.setattr(serve, "refresh_files", refresh_while_the_save_finishes)
+    (root / "a.py").write_text("", encoding="utf-8")  # the editor's truncation
+    watcher.poll()
+    assert request(room, "GET", "/vfs-files/a.py").read() == b""
+    monkeypatch.setattr(serve, "refresh_files", real_refresh)
+    watcher.poll()
+    assert build_id(room) == "2"
+    assert request(room, "GET", "/vfs-files/a.py").read() == b"print('saved')\n"
+
+
+def test_a_save_that_lands_during_a_full_rebuild_is_not_lost(
+    tmp_path: Path, cached_lock, monkeypatch
+) -> None:
+    # A config edit rebuilds everything, which takes seconds offline: a file saved meanwhile
+    # reaches the preview on the next poll, by a files-only refresh.
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: c\nfiles:\n  include: ['*.py']\n",
+        {"a.py": "print('one')\n"},
+    )
+    room, watcher = watch_by_hand(root, monkeypatch)
+    real_build = serve.build_site
+
+    def build_while_a_file_is_saved(config, **kwargs):
+        built = real_build(config, **kwargs)
+        (root / "a.py").write_text("print('saved')\n", encoding="utf-8")
+        return built
+
+    def no_full_build(*args, **kwargs):
+        pytest.fail("a change to the included files ran a full build")
+
+    monkeypatch.setattr(serve, "build_site", build_while_a_file_is_saved)
+    (root / "_pyodidarian.yml").write_text(
+        "project:\n  name: renamed\nfiles:\n  include: ['*.py']\n", encoding="utf-8"
+    )
+    watcher.poll()
+    assert build_id(room) == "1"
+    monkeypatch.setattr(serve, "build_site", no_full_build)
+    watcher.poll()
+    assert build_id(room) == "2"
+    assert b"<title>renamed</title>" in request(room, "GET", "/").read()
+    assert request(room, "GET", "/vfs-files/a.py").read() == b"print('saved')\n"
+
+
+def test_a_save_that_lands_during_the_first_build_is_not_lost(
+    tmp_path: Path, cached_lock, monkeypatch
+) -> None:
+    # reading_room(watch=True) builds before it serves; a first offline build can take a
+    # minute of downloads, and a save made meanwhile must not be taken as already built.
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: c\nfiles:\n  include: ['*.py']\n",
+        {"a.py": "print('one')\n"},
+    )
+    real_build = serve.build_site
+
+    def build_while_a_file_is_saved(config, **kwargs):
+        built = real_build(config, **kwargs)
+        (root / "a.py").write_text("print('saved')\n", encoding="utf-8")
+        return built
+
+    monkeypatch.setattr(serve, "build_site", build_while_a_file_is_saved)
+    room, watcher = watch_by_hand(root, monkeypatch)
+    assert request(room, "GET", "/vfs-files/a.py").read() == b"print('one')\n"
+    watcher.poll()
+    assert build_id(room) == "1"
+    assert request(room, "GET", "/vfs-files/a.py").read() == b"print('saved')\n"
+
+
+def test_the_package_template_is_not_rebuilt_by_its_own_build(
+    tmp_path: Path, cached_lock, monkeypatch
+) -> None:
+    # packages.local: [.] watches the whole collection. A build writes _site/, the staging
+    # folders next to it, the lock and __pycache__/ there, and a test run writes its caches:
+    # none of that is an edit, or the preview would rebuild forever.
+    root = tmp_path / "c"
+    make_project(root, "showcase", "0.1.0", requires=())
+    collection(
+        root,
+        "project:\n  name: c\npackages:\n  local: [.]\nfiles:\n  include: ['examples/']\n",
+        {"examples/demo.py": "import showcase\n"},
+    )
+    room, watcher = watch_by_hand(root, monkeypatch)
+    make_project(root, "showcase", "0.1.0", requires=(), module="VALUE = 2\n")  # an edit
+    watcher.poll()
+    assert build_id(room) == "1"
+    (root / ".pytest_cache" / "v").mkdir(parents=True)
+    (root / ".pytest_cache" / "v" / "lastfailed").write_text("{}", encoding="utf-8")
+    for _ in range(3):
+        watcher.poll()
+    assert build_id(room) == "1"
+
+
+VERSION_FILE_HOOK = """
+
+_build_wheel = build_wheel
+
+
+def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
+    # As setuptools-scm and hatch-vcs do: every build rewrites the version file in the
+    # source tree, with the same bytes while the version stays the same.
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "_version.py"), "w") as fh:
+        fh.write("__version__ = '0.1.0'\\n")
+    return _build_wheel(wheel_directory, config_settings, metadata_directory)
+"""
+
+
+def versioned_project(directory: Path, module: str) -> None:
+    make_project(directory, "greeter", "0.1.0", requires=(), module=module)
+    with (directory / "backend.py").open("a", encoding="utf-8") as fh:
+        fh.write(VERSION_FILE_HOOK)
+
+
+def test_a_version_file_the_build_rewrites_is_not_an_edit(
+    tmp_path: Path, cached_lock, monkeypatch
+) -> None:
+    root = tmp_path / "c"
+    versioned_project(root / "greeter", "VALUE = 1\n")
+    collection(
+        root,
+        "project:\n  name: c\npackages:\n  local: [./greeter]\nfiles:\n  include: [a.py]\n",
+        {"a.py": ""},
+    )
+    room, watcher = watch_by_hand(root, monkeypatch)
+    assert (root / "greeter" / "_version.py").is_file()
+    versioned_project(root / "greeter", "VALUE = 2\n")  # an edit
+    watcher.poll()
+    assert build_id(room) == "1"
+    for _ in range(3):
+        watcher.poll()
+    assert build_id(room) == "1"
 
 
 def test_a_config_edit_rebuilds_everything(watched) -> None:
@@ -278,8 +442,8 @@ def test_a_config_edit_rebuilds_everything(watched) -> None:
     (root / "_pyodidarian.yml").write_text(
         "project:\n  name: renamed\nfiles:\n  include: ['*.py']\n", encoding="utf-8"
     )
-    assert wait_for(lambda: build_id(room) == "1")
-    assert b"<title>renamed</title>" in request(room, "GET", "/").read()
+    assert wait_for(lambda: build_id(room) != "0")
+    assert wait_for(lambda: b"<title>renamed</title>" in request(room, "GET", "/").read())
 
 
 def test_a_logo_edit_rebuilds_everything(tmp_path: Path, cached_lock, monkeypatch) -> None:
@@ -294,8 +458,10 @@ def test_a_logo_edit_rebuilds_everything(tmp_path: Path, cached_lock, monkeypatc
     room = serve.reading_room(root, watch=True, block=False, open_browser=False)
     assert request(room, "GET", "/assets/brand/logo.png").read() == b"\x89PNG old"
     (root / "logo.png").write_bytes(b"\x89PNG the new logo")
-    assert wait_for(lambda: build_id(room) == "1")
-    assert request(room, "GET", "/assets/brand/logo.png").read() == b"\x89PNG the new logo"
+    assert wait_for(lambda: build_id(room) != "0")
+    assert wait_for(
+        lambda: request(room, "GET", "/assets/brand/logo.png").read() == b"\x89PNG the new logo"
+    )
 
 
 def test_a_failed_file_refresh_keeps_the_last_good_files(
@@ -328,4 +494,23 @@ def test_a_failed_rebuild_keeps_serving_and_waits_for_the_next_change(watched, c
     assert build_id(room) == "0"
     assert request(room, "GET", "/").read() == before
     (root / "gone.py").write_text("print('back')\n", encoding="utf-8")
-    assert wait_for(lambda: build_id(room) == "1")
+    assert wait_for(lambda: build_id(room) != "0")
+
+
+def test_the_jupyter_note_says_how_to_stop_a_busy_loop(site: Path, monkeypatch, capsys) -> None:
+    display = types.ModuleType("IPython.display")
+    display.IFrame = lambda url, width, height: ("iframe", url, width, height)
+    display.display = lambda shown: None
+    ipython = types.ModuleType("IPython")
+    ipython.get_ipython = lambda: types.SimpleNamespace(kernel=object())
+    ipython.display = display
+    monkeypatch.setitem(sys.modules, "IPython", ipython)
+    monkeypatch.setitem(sys.modules, "IPython.display", display)
+    try:
+        serve.reading_room(site)
+        err = capsys.readouterr().err
+    finally:
+        serve.reading_room_close()
+    assert "notebook page is not cross-origin isolated" in err
+    assert "Restart Python" in err
+    assert "Reload the preview" not in err

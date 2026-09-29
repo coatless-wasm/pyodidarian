@@ -1,6 +1,6 @@
 ---
 title: How the pieces fit together
-description: pyodidarian, webrarian, exlibris and Pyodide, and the licences of what a site ships.
+description: pyodidarian, webrarian, exlibris and Pyodide, and the licenses of what a site ships.
 ---
 
 ## Three projects, one editor
@@ -27,10 +27,10 @@ pyodidarian supports the Pyodide versions it has been tested with
 ({{< var pyodide.tested >}}; the default is {{< var pyodide.default >}}). An online site
 loads the runtime from the jsDelivr CDN; an offline site carries it.
 
-## Licences
+## Licenses
 
 pyodidarian is licensed under the GNU AGPL v3, with an exception for the files it generates:
-your site is yours to license as you like. What a site ships keeps its own licence, and every
+your site is yours to license as you like. What a site ships keeps its own license, and every
 site says so in its `LICENSES/` folder:
 
 | File | About |
@@ -39,7 +39,7 @@ site says so in its `LICENSES/` folder:
 | `exlibris.md` | the editor: AGPL v3 with a runtime exception for generated sites (the `EXCEPTION.md` the editor's banner names, reproduced), and its source commit |
 | `THIRD-PARTY-py.md` | the code bundled into the editor, including the code nested inside it |
 | `pyodide.md` | Pyodide (MPL 2.0) and CPython (PSF), with source links |
-| `PACKAGES.md` | every Python package, its version, licence and source |
+| `PACKAGES.md` | every Python package, its version, license and source |
 | `pyodidarian.md` | pyodidarian's output exception |
 
 webrarian sites use the same names, with `THIRD-PARTY-r.md`, `webR.md` and `webrarian.md` in

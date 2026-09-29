@@ -200,7 +200,7 @@ def _parse_requires(texts: Sequence[str], owner: str) -> tuple[Requirement, ...]
 
 
 def parse_metadata(raw: bytes) -> tuple[tuple[Requirement, ...], frozenset[str]]:
-    """``(Requires-Dist, Provides-Extra)`` from a METADATA file; extras canonicalised.
+    """``(Requires-Dist, Provides-Extra)`` from a METADATA file; extras canonicalized.
 
     Raises :class:`ResolutionError` for a ``Requires-Dist`` entry that is not a valid
     requirement, as micropip does.

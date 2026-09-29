@@ -755,6 +755,7 @@ def build_site(
             ),
             share_links=config.repl.share_links,
             offline=offline,
+            persist_edits=config.repl.persist_edits,
         )
         bundle = copy_bundle(site)
         hashed += list(bundle)

@@ -1,4 +1,4 @@
-"""Branding from Posit's brand.yml: normalised once, then turned into the page's theme.
+"""Branding from Posit's brand.yml: normalized once, then turned into the page's theme.
 
 The running viewer is themed through exlibris's theming contract: CSS custom properties on
 ``:root`` (``--accent-color``, ``--bg-primary``, ``--bg-secondary``, ``--text-primary``,
@@ -9,7 +9,7 @@ system is in dark mode, so a light palette is scoped to ``prefers-color-scheme: 
 only a dark one applies in both schemes (:func:`root_rule`). The mapping and the derived
 shades match webrarian's, so a brand looks the same in both tools.
 
-Every value that reaches CSS or HTML is validated as a CSS token or escaped: a colour that
+Every value that reaches CSS or HTML is validated as a CSS token or escaped: a color that
 would close the ``<style>`` element is dropped with a warning, never written.
 """
 
@@ -64,7 +64,7 @@ _ASSET_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 
 @dataclass(frozen=True)
 class Brand:
-    """A normalised brand. Relative paths in it resolve against ``base``."""
+    """A normalized brand. Relative paths in it resolve against ``base``."""
 
     data: dict[str, Any]
     base: Path
@@ -85,7 +85,7 @@ def normalize_brand(raw: Mapping[str, Any]) -> dict[str, Any]:
 
     ``logo: x.png`` is one logo at every size; ``typography: {base: Inter}`` is
     ``{base: {family: Inter}}``; ``meta.name: {full, short}`` becomes its full name; a theme
-    colour that names a palette entry (``primary: brick``) becomes that entry's value.
+    color that names a palette entry (``primary: brick``) becomes that entry's value.
     """
     brand = copy.deepcopy(dict(raw))
     logo = brand.get("logo")
@@ -137,7 +137,7 @@ def load_brand(config: Config) -> Brand | None:
 
 # --------------------------------------------------------------------------- CSS tokens
 def css_color(value: Any, field: str) -> str | None:
-    """A hex colour, ``rgb()``/``hsl()`` of plain numbers, or a colour keyword; else None
+    """A hex color, ``rgb()``/``hsl()`` of plain numbers, or a color keyword; else None
     with a warning. None in, None out."""
     if value is None:
         return None
@@ -145,7 +145,7 @@ def css_color(value: Any, field: str) -> str | None:
         _HEX.match(value) or _COLOR_FUNCTION.match(value) or _COLOR_WORD.match(value)
     ):
         return value
-    _ui.warning(f"Ignoring `{field}`: {value!r} is not a CSS colour")
+    _ui.warning(f"Ignoring `{field}`: {value!r} is not a CSS color")
     return None
 
 
@@ -194,11 +194,11 @@ _SHADES = {
 
 
 def derived_colors(accent: str | None, bg: str | None, fg: str | None) -> dict[str, str]:
-    """The contract's secondary shades, derived from the brand's colours.
+    """The contract's secondary shades, derived from the brand's colors.
 
     exlibris's own shades are tuned to its palettes; once a brand sets the background or the
-    text colour they would put branded text on unbranded headers and gutters. Hex colours are
-    mixed here (the terminal's canvas needs a plain colour); other forms are mixed by the
+    text color they would put branded text on unbranded headers and gutters. Hex colors are
+    mixed here (the terminal's canvas needs a plain color); other forms are mixed by the
     browser from the variables, so no user text is spliced in.
     """
     out: dict[str, str] = {}
@@ -252,7 +252,7 @@ DARK_LUMINANCE = 0.5
 
 
 def relative_luminance(rgb: tuple[int, int, int]) -> float:
-    """WCAG 2 relative luminance of an sRGB colour: 0 for black, 1 for white."""
+    """WCAG 2 relative luminance of an sRGB color: 0 for black, 1 for white."""
 
     def channel(value: int) -> float:
         c = value / 255
@@ -263,9 +263,9 @@ def relative_luminance(rgb: tuple[int, int, int]) -> float:
 
 
 def is_dark_palette(variables: Mapping[str, str]) -> bool:
-    """True when the brand sets both the background and the text colour and the background
-    is a hex colour darker than ``DARK_LUMINANCE``. Only such a palette applies in both
-    colour schemes; any other (a non-hex background counts as light) is light-only."""
+    """True when the brand sets both the background and the text color and the background
+    is a hex color darker than ``DARK_LUMINANCE``. Only such a palette applies in both
+    color schemes; any other (a non-hex background counts as light) is light-only."""
     if "--bg-primary" not in variables or "--text-primary" not in variables:
         return False
     rgb = hex_rgb(variables["--bg-primary"])
@@ -284,11 +284,11 @@ def _declarations(variables: Mapping[str, str]) -> str:
 def root_rule(variables: Mapping[str, str]) -> str:
     """The ``<style>`` element that sets ``variables``, or ``""`` when there are none.
 
-    The accent and the fonts go on ``:root`` for both colour schemes. The surface and text
-    colours (``--bg-*``, ``--text-*``, ``--border-color``) go inside
+    The accent and the fonts go on ``:root`` for both color schemes. The surface and text
+    colors (``--bg-*``, ``--text-*``, ``--border-color``) go inside
     ``@media (prefers-color-scheme: light)`` unless the palette is dark: in dark mode exlibris
     switches every default a producer leaves unset to its dark palette and keeps oneDark's
-    syntax colours, so a light palette there would sit under light text (P1's theming
+    syntax colors, so a light palette there would sit under light text (P1's theming
     contract). A dark palette sets all six surface and text variables, in both schemes.
     """
     if not variables:

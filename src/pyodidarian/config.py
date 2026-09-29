@@ -714,7 +714,7 @@ def apply_update(
     raw: dict[str, Any], parts: tuple[str, ...], value: Any, *, _prefix: tuple[str, ...] = ()
 ) -> None:
     """Set ``raw[parts...] = value`` in place. ``None`` deletes the key (back to the default);
-    a mapping value is merged key by key (keys normalised) into the existing mapping.
+    a mapping value is merged key by key (keys normalized) into the existing mapping.
     ``repl.share-links: False`` (a bare YAML ``off``) is stored as ``'off'``."""
     node = raw
     for depth, part in enumerate(parts[:-1]):

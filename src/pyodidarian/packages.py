@@ -80,7 +80,7 @@ def _requirement_key(req: Requirement) -> str:
 
 
 def requirement_inputs(config: Config, *, warn: bool = True) -> list[str]:
-    """``packages.requirements`` followed by the ``requirements-file`` entries, normalised,
+    """``packages.requirements`` followed by the ``requirements-file`` entries, normalized,
     first spelling of each name (and marker) kept, so the list wins over the file.
 
     A file entry the list overrides with a different specifier or extras is reported with a
@@ -387,7 +387,7 @@ def _installer() -> Literal["uv", "pip"]:
 def _runner(
     cmd: Sequence[str], cwd: str | None = None, extra_environ: Mapping[str, str] | None = None
 ) -> None:
-    # A fixed timestamp makes backends that honour SOURCE_DATE_EPOCH produce identical wheels.
+    # A fixed timestamp makes backends that honor SOURCE_DATE_EPOCH produce identical wheels.
     env = {"SOURCE_DATE_EPOCH": SOURCE_DATE_EPOCH, **os.environ, **(extra_environ or {})}
     result = subprocess.run(
         list(cmd), cwd=cwd, env=env, capture_output=True, text=True, check=False
@@ -428,9 +428,9 @@ def _dist_info_member(name: str) -> str | None:
 
 
 def _metadata_fingerprint(raw: bytes) -> bytes:
-    """The METADATA fields the resolver reads, normalised: Name, Version, Requires-Python,
+    """The METADATA fields the resolver reads, normalized: Name, Version, Requires-Python,
     Requires-Dist and Provides-Extra. Metadata-Version, field order, quoting and the
-    licence fields a newer backend adds do not count."""
+    license fields a newer backend adds do not count."""
     msg = email.parser.BytesParser().parsebytes(raw, headersonly=True)
 
     def normal(text: str, parse: Callable[[str], object]) -> str:

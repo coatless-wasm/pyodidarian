@@ -114,3 +114,14 @@ def test_no_guide_names_the_exlibris_pin_by_hand() -> None:
         text = page.read_text(encoding="utf-8")
         assert not re.search(r"\b[0-9a-f]{40}\b", text), page.name
         assert "vendored-20" not in text, page.name
+
+
+def test_the_guides_describe_python_in_a_worker() -> None:
+    # exlibris 0.1.0 runs Pyodide in a Worker (P2): a busy loop no longer freezes the page,
+    # Restart Python stops it everywhere, and input() cannot ask the visitor.
+    for page in PAGES:
+        assert "main thread" not in page.read_text(encoding="utf-8"), page.name
+    troubleshooting = (DOCS / "troubleshooting.qmd").read_text(encoding="utf-8")
+    assert "Restart Python" in troubleshooting
+    assert "EOFError" in troubleshooting
+    assert "Restart Python" in (DOCS / "deployment.qmd").read_text(encoding="utf-8")

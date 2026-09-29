@@ -241,7 +241,7 @@ def test_registration_is_relative() -> None:
         "twoScopes",
     ],
 )
-def test_generated_worker_behaviour(tmp_path: Path, scenario: str) -> None:
+def test_generated_worker_behavior(tmp_path: Path, scenario: str) -> None:
     worker = tmp_path / "sw.js"
     worker.write_text(
         headers.render_service_worker(hashlib.sha256(b"x").hexdigest()[:16]), encoding="utf-8"

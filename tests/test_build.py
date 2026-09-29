@@ -317,7 +317,7 @@ def wheel_bytes(
 
 def test_content_digest_ignores_backend_metadata() -> None:
     # The same sources built by hatchling 1.26.3 and by 1.27.0 (which the isolated build
-    # installs once it is released): a new Generator line, Metadata-Version 2.4 with licence
+    # installs once it is released): a new Generator line, Metadata-Version 2.4 with license
     # fields, reordered and requoted Requires-Dist, a different RECORD.
     old = wheel_bytes()
     new = wheel_bytes(
@@ -347,7 +347,7 @@ def test_content_digest_ignores_backend_metadata() -> None:
 def test_content_digest_ignores_line_endings() -> None:
     # Git for Windows checks out with core.autocrlf=true, so a lock written there must stay
     # fresh for `bind --locked` on an ubuntu runner, which builds the same sources with LF.
-    def wheel(source: bytes, *, licence: bytes = b"MIT\n", icon: bytes = b"PNG\0\n") -> bytes:
+    def wheel(source: bytes, *, license_text: bytes = b"MIT\n", icon: bytes = b"PNG\0\n") -> bytes:
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as zf:
             zf.writestr("greeter/__init__.py", source)
@@ -356,11 +356,11 @@ def test_content_digest_ignores_line_endings() -> None:
                 "greeter-0.1.0.dist-info/METADATA",
                 "Metadata-Version: 2.4\nName: greeter\nVersion: 0.1.0\n",
             )
-            zf.writestr("greeter-0.1.0.dist-info/licenses/LICENSE", licence)
+            zf.writestr("greeter-0.1.0.dist-info/licenses/LICENSE", license_text)
         return buf.getvalue()
 
     lf = packages.wheel_content_digest(wheel(b"def greet():\n    return 'hi'\n"))
-    crlf = wheel(b"def greet():\r\n    return 'hi'\r\n", licence=b"MIT\r\n")
+    crlf = wheel(b"def greet():\r\n    return 'hi'\r\n", license_text=b"MIT\r\n")
     assert packages.wheel_content_digest(crlf) == lf
     assert packages.wheel_content_digest(wheel(b"def greet():\n    return 'bye'\n")) != lf
     # A member with a NUL byte is binary, so its bytes count exactly as they are.

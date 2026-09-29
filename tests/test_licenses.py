@@ -17,7 +17,7 @@ DATA = resources.files("pyodidarian") / "_data" / "licenses"
 VERSION = engine.select_version("314.0.7")
 
 
-def test_licence_texts_are_the_upstream_files() -> None:
+def test_license_texts_are_the_upstream_files() -> None:
     # Downloaded from the tagged upstream sources; see the task that added them.
     expected = {
         "MPL-2.0.txt": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",

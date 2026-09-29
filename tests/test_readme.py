@@ -20,7 +20,7 @@ def test_every_command_is_in_the_table() -> None:
         assert re.search(rf"(?:`pyodidarian |/ `){re.escape(name)}\b", README), name
 
 
-def test_it_points_at_the_docs_and_the_licence() -> None:
+def test_it_points_at_the_docs_and_the_license() -> None:
     assert "https://coatless-wasm.github.io/pyodidarian/" in README
     assert "EXCEPTION.md" in README and "AGPL-3.0-only" in README
 

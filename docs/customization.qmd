@@ -44,13 +44,13 @@ What reaches the page:
 | `logo` (`medium` or `large`) | the loading screen |
 
 The shorthands work: `logo: file.svg` is one logo at every size, `base: Inter` means
-`base: {family: Inter}`, and a colour may name a palette entry. A value that is not a valid
-CSS colour or font name is ignored with a warning. An offline build does not link hosted
+`base: {family: Inter}`, and a color may name a palette entry. A value that is not a valid
+CSS color or font name is ignored with a warning. An offline build does not link hosted
 fonts (that would be a request to another site): the page falls back to the next font.
 
 The editor follows the visitor's light or dark system setting, and its dark theme's text and
-syntax colours are made for a dark background. So a light palette (any `background` but a
-dark hex colour, or a `background` without a `foreground`) applies in light mode only, and
+syntax colors are made for a dark background. So a light palette (any `background` but a
+dark hex color, or a `background` without a `foreground`) applies in light mode only, and
 dark-mode visitors get the editor's own dark theme. A dark palette (a dark hex `background`
 with a `foreground`) applies in both. `primary` and the fonts apply in both either way.
 webrarian follows the same rule, so one `_brand.yml` looks the same in both.
@@ -119,3 +119,21 @@ is added as `<name>-shared.py` in every mode. When a link carries files, the sit
 checked before they are installed, and on an offline site a link can only add packages the
 site already carries (see [Packages](packages.qmd#offline-builds)). Write `off` in quotes or
 not: pyodidarian reads a bare `off` (which YAML would turn into `false`) as `off`.
+
+## Keeping visitors' edits
+
+The editor keeps each visitor's changes to the open files in their own browser and
+restores them on their next visit. **Reset files** in the viewer puts the site's own files
+back. If you publish a new version of a file a visitor had
+edited, their copy opens next to yours with `-restored` added to its name
+(`app-restored.py`), so neither is lost. Any code that runs on the site's address can read
+the stored edits, a share link's files included, and a shared computer keeps them for the
+next person who opens the site in the same browser. For an exam page, or a site used on
+shared machines, turn it off:
+
+```{.yaml filename="_pyodidarian.yml"}
+repl:
+  persist-edits: false
+```
+
+With `persist-edits: false`, every visit starts from the site's own files.
