@@ -10,6 +10,8 @@ ones such as numpy, pandas, scipy and matplotlib among them. Anything else comes
 and PyPI can only help when a package has a pure-Python wheel (`py3-none-any`) or one built
 for Pyodide.
 
+![Packages come from the Pyodide distribution or PyPI, or are built from a local directory or GitHub.](images/package-sources.svg){#fig-sources fig-alt="Packages drawn as books. A shelf for the Pyodide distribution, with numpy, pandas and matplotlib, and a shelf for PyPI, with pure-Python wheels such as tabulate, feed the site directly. Local and GitHub packages go through uv or pip, which builds a pure-Python wheel. All of them end up pinned in the lock and installed when the page opens"}
+
 ```{.yaml filename="_pyodidarian.yml"}
 packages:
   requirements: [numpy, seaborn, "tabulate==0.9.0", "rich>=13"]
@@ -26,6 +28,8 @@ Pyodide's installer, would in the browser:
    that satisfies every requirement and has a wheel Pyodide can install.
 3. Environment markers are evaluated for Pyodide (`sys_platform == "emscripten"`, Python
    {{< var pyodide.python >}}).
+
+![The Pyodide distribution is searched first, then PyPI, then any other index.](images/package-resolution.svg){#fig-resolution fig-alt="A request for tabulate misses the first shelf, the Pyodide distribution, is found on the second, pypi.org, which has a pure-Python wheel, and never reaches the third, an index from packages.index-urls"}
 
 A package that cannot be installed fails with the reason, for example that PyPI has
 releases but none with a pure-Python or Pyodide wheel. `pyodidarian check-inventory`
@@ -64,6 +68,8 @@ The first `bind` writes `pylock.pyodidarian.toml` (PEP 751): the exact version, 
 sha256 of every package, and the commit of every GitHub package. Later builds reuse it
 while your requirements stay the same, so the site does not change under you when a new
 release appears. Commit it.
+
+![What each bind does with the lock.](images/lock.svg){#fig-lock fig-alt="An excerpt of pylock.pyodidarian.toml pinning pandas 3.0.2 with its wheel and sha256, beside four rows. The first bind writes the lock, later binds reuse it, bind --upgrade resolves again and rewrites it, and bind --locked, as CI runs it, fails if the lock is missing or stale"}
 
 ```bash
 pyodidarian bind --upgrade   # resolve again, to the newest versions

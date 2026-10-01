@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="pyodidarian-mirror" viewBox="0 0 720 372" role="img" aria-labelledby="t d">
+  <title id="t">An offline mirror answers micropip from its own folder</title>
+  <desc id="d">Left, a visitor's terminal on the mirror runs import micropip and await micropip.install of tabulate. Right, the mirror folder as a file tree: index.html and the exlibris-py files, the console; pyodide/&lt;version&gt;/ with the runtime, pyodide-lock.json and every wheel, numpy and tabulate among them; simple/tabulate/index.html, the mirror's own package index; LICENSES/ and _headers. An arrow marked one runs from the install line to the index page, and an arrow marked two from the index page to the tabulate wheel. Nothing is fetched from outside the folder.</desc>
+  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C8503C"/></marker></defs>
+  <rect x="0.5" y="0.5" width="719" height="371" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+
+  <!-- a visitor's terminal, on the mirror -->
+  <text class="s" x="20" y="38" font-size="15" fill="#2A2620" font-weight="700">A visitor's terminal</text>
+  <text class="s" x="20" y="57" font-size="12.5" fill="#6E6656">on the mirror, with no internet</text>
+  <rect x="16" y="72" width="290" height="100" rx="8" fill="#FFFFFF" stroke="#DDDDDD" stroke-width="1"/>
+  <path d="M16,80 a8,8 0 0 1 8,-8 H298 a8,8 0 0 1 8,8 V94 H16 Z" fill="#F5F5F5"/>
+  <path d="M16,94 H306" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <text class="s" x="28" y="87.5" font-size="10.5" fill="#111111" font-weight="700">Terminal</text>
+  <text class="m" x="82" y="87.5" font-size="10.5" fill="#666666" textLength="56.7">~/pyodide</text>
+  <text class="m" x="30" y="116" font-size="11" fill="#111111" textLength="125.4">&gt;&gt;&gt; import micropip</text>
+  <text class="m" x="30" y="134" font-size="11" fill="#111111" textLength="250.8">&gt;&gt;&gt; await micropip.install("tabulate")</text>
+  <text class="m" x="30" y="152" font-size="11" fill="#111111" textLength="125.4">&gt;&gt;&gt; import tabulate</text>
+
+  <!-- the mirror folder -->
+  <rect x="340" y="16" width="364" height="340" rx="12" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="358" y="44" font-size="15" fill="#2A2620" font-weight="700">The mirror folder</text>
+  <text class="s" x="358" y="63" font-size="12" fill="#6E6656">the console, the runtime, the wheels and an index</text>
+  <path d="M360,95 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="377.4" y="94" font-size="11" fill="#2A2620" textLength="46.2">mirror/</text>
+  <path d="M375,116 v-10 h5 l3,3 v7 z M380,106 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="391.4" y="114.5" font-size="11" fill="#2A2620" textLength="66">index.html</text>
+  <path d="M375,136.5 v-10 h5 l3,3 v7 z M380,126.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="391.4" y="135" font-size="11" fill="#2A2620" textLength="138.6">exlibris-py.&lt;hash&gt;.js</text>
+  <path d="M374,156.5 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="391.4" y="155.5" font-size="11" fill="#2A2620" textLength="118.8">pyodide/&lt;version&gt;/</text>
+  <path d="M389,177.5 v-10 h5 l3,3 v7 z M394,167.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="405.4" y="176" font-size="11" fill="#2A2620" textLength="105.6">pyodide.asm.wasm</text>
+  <path d="M389,198 v-10 h5 l3,3 v7 z M394,188 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="405.4" y="196.5" font-size="11" fill="#2A2620" textLength="112.2">pyodide-lock.json</text>
+  <path d="M389,218.5 v-10 h5 l3,3 v7 z M394,208.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="405.4" y="217" font-size="11" fill="#2A2620" textLength="158.4">numpy-2.4.6-…-wasm32.whl</text>
+  <rect x="402.4" y="227.5" width="217.2" height="15.5" rx="3" fill="#F4D9D2"/>
+  <path d="M389,239 v-10 h5 l3,3 v7 z M394,229 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="405.4" y="237.5" font-size="11" fill="#2A2620" textLength="211.2">tabulate-0.10.0-py3-none-any.whl</text>
+  <path d="M374,259 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="391.4" y="258" font-size="11" fill="#2A2620" textLength="46.2">simple/</text>
+  <path d="M388,279.5 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="405.4" y="278.5" font-size="11" fill="#2A2620" textLength="59.4">tabulate/</text>
+  <rect x="416.4" y="289" width="72" height="15.5" rx="3" fill="#DCE6EF"/>
+  <path d="M403,300.5 v-10 h5 l3,3 v7 z M408,290.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="419.4" y="299" font-size="11" fill="#2A2620" textLength="66">index.html</text>
+  <path d="M374,320.5 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="391.4" y="319.5" font-size="11" fill="#2A2620" textLength="59.4">LICENSES/</text>
+  <path d="M375,341.5 v-10 h5 l3,3 v7 z M380,331.5 v3 h3" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="m" x="391.4" y="340" font-size="11" fill="#2A2620" textLength="52.8">_headers</text>
+  <path d="M364.3,97 V336.3 M364.3,110.8 H371 M364.3,131.3 H371 M364.3,151.8 H371 M364.3,254.3 H371 M364.3,315.8 H371 M364.3,336.3 H371" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
+  <path d="M378.3,158.5 V233.8 M378.3,172.3 H385 M378.3,192.8 H385 M378.3,213.3 H385 M378.3,233.8 H385" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
+  <path d="M378.3,261 V274.8 M378.3,274.8 H385" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
+  <path d="M392.3,281.5 V295.3 M392.3,295.3 H399" fill="none" stroke="#C9BB9D" stroke-width="1.1"/>
+
+  <!-- 1: the install line looks tabulate up in the mirror's own index -->
+  <path d="M286.8,130 L317,130 Q324,130 324,137 L324,288 Q324,295 331,295 L397.4,295" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="324" cy="192" r="9" fill="#B84130"/>
+  <text class="s" x="324" y="195.6" font-size="10" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+
+  <!-- 2: the index page points at the wheel beside the runtime -->
+  <path d="M493.4,295 L679,295 Q686,295 686,288 L686,240.5 Q686,233.5 679,233.5 L625.5,233.5" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="686" cy="264.2" r="9" fill="#B84130"/>
+  <text class="s" x="686" y="267.9" font-size="10" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+
+  <!-- what the numbers mean -->
+  <circle cx="29" cy="212" r="9" fill="#B84130"/>
+  <text class="s" x="29" y="215.6" font-size="10" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+  <text class="s" x="46" y="216" font-size="12" fill="#2A2620">micropip reads the mirror's own index</text>
+  <circle cx="29" cy="240" r="9" fill="#B84130"/>
+  <text class="s" x="29" y="243.6" font-size="10" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+  <text class="s" x="46" y="244" font-size="12" fill="#2A2620">and installs the wheel from the same folder</text>
+  <text class="s" x="20" y="286" font-size="12" fill="#6E6656">numpy and other Pyodide packages are</text>
+  <text class="s" x="20" y="303" font-size="12" fill="#6E6656">found through pyodide-lock.json.</text>
+  <text class="s" x="20" y="320" font-size="12" fill="#6E6656">Nothing is fetched from outside the folder.</text>
+</svg>

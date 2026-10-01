@@ -12,6 +12,8 @@ import micropip
 await micropip.install("tabulate")
 ```
 
+![A mirror answers micropip from its own folder.](images/mirror.svg){#fig-mirror fig-alt="A visitor's terminal runs await micropip.install of tabulate. In the mirror folder's file tree, the request goes first to simple/tabulate/index.html, the mirror's own package index, and then to the tabulate wheel in pyodide/<version>/, beside the runtime. Nothing is fetched from outside the folder"}
+
 ## Building one
 
 ```bash

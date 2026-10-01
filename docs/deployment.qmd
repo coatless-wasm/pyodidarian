@@ -5,6 +5,8 @@ description: Publish a site on GitHub Pages, Netlify or any static host.
 
 A built site is a folder of static files. Anything that serves files can host it.
 
+![One built site, any static host.](images/deployment.svg){#fig-hosts fig-alt="The _site folder goes to any static host, in three groups. Netlify and Cloudflare Pages are ready as built, because they read the _headers file that bind writes. On any other host you copy _site/ into place, and whether it sends the headers is up to the host. GitHub Pages works with limits, because it sends neither the isolation headers nor cache rules"}
+
 ## GitHub Pages
 
 ```bash

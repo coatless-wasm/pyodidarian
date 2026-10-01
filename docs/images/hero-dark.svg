@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="pyodidarian-hero-dark" viewBox="0 0 960 362" role="img" aria-labelledby="t d">
+  <title id="t">Bundle Python files and packages into a static site that runs in the browser</title>
+  <desc id="d">You write a folder with Python files, data and a list of packages. bind builds it into _site/, one small static folder with the page, the editor and your files, and the page loads Pyodide and its packages from the CDN. Readers open it from any static host and get a live Python workspace in their browser, with an editor, a terminal, your files and plots, and nothing to install.</desc>
+  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
+
+  <!-- 1. the folder you write -->
+  <rect x="16" y="16" width="200" height="330" rx="14" fill="#23211D"/>
+  <rect x="16.5" y="16.5" width="199" height="329" rx="14" fill="none" stroke="#3A362F" stroke-width="1"/>
+  <text class="s" x="34" y="48" font-size="18" fill="#E8E3D8" font-weight="700">You write</text>
+  <text class="s" x="34" y="68" font-size="12" fill="#9A9382">Python files, data, packages</text>
+  <path d="M34,99 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="51.4" y="98" font-size="11" fill="#E8E3D8" textLength="85.8">fuel-economy/</text>
+  <path d="M49,117.5 v-10 h5 l3,3 v7 z M54,107.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="65.3" y="116" font-size="11" fill="#E8E3D8" textLength="105.6">_pyodidarian.yml</text>
+  <path d="M49,135.5 v-10 h5 l3,3 v7 z M54,125.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="65.3" y="134" font-size="11" fill="#E8E3D8" textLength="72.6">analysis.py</text>
+  <path d="M48,153 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="65.3" y="152" font-size="11" fill="#E8E3D8" textLength="33">data/</text>
+  <path d="M63,171.5 v-10 h5 l3,3 v7 z M68,161.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="79.3" y="170" font-size="11" fill="#E8E3D8" textLength="52.8">cars.csv</text>
+  <path d="M38.3,101 V148.3 M38.3,112.3 H45 M38.3,130.3 H45 M38.3,148.3 H45" fill="none" stroke="#5A544A" stroke-width="1.1"/>
+  <path d="M52.3,155 V166.3 M52.3,166.3 H59" fill="none" stroke="#5A544A" stroke-width="1.1"/>
+  <rect x="32" y="184" width="168" height="150" rx="8" fill="#2E2B25"/>
+  <text class="m" y="203" font-size="11" xml:space="preserve"><tspan x="44" textLength="118.8" fill="#9A9382"># _pyodidarian.yml</tspan></text>
+  <text class="m" y="216.5" font-size="11" xml:space="preserve"><tspan x="44" textLength="59.4" fill="#E3A08F">packages:</tspan></text>
+  <text class="m" y="230" font-size="11" xml:space="preserve"><tspan x="44" textLength="99" fill="#E3A08F">  requirements:</tspan></text>
+  <text class="m" y="243.5" font-size="11" xml:space="preserve"><tspan x="44" textLength="39.6" fill="#9A9382">    - </tspan><tspan x="83.6" textLength="33" fill="#8FBFA3">numpy</tspan></text>
+  <text class="m" y="257" font-size="11" xml:space="preserve"><tspan x="44" textLength="39.6" fill="#9A9382">    - </tspan><tspan x="83.6" textLength="39.6" fill="#8FBFA3">pandas</tspan></text>
+  <text class="m" y="270.5" font-size="11" xml:space="preserve"><tspan x="44" textLength="39.6" fill="#9A9382">    - </tspan><tspan x="83.6" textLength="66" fill="#8FBFA3">matplotlib</tspan></text>
+  <text class="m" y="284" font-size="11" xml:space="preserve"><tspan x="44" textLength="39.6" fill="#E3A08F">files:</tspan></text>
+  <text class="m" y="297.5" font-size="11" xml:space="preserve"><tspan x="44" textLength="66" fill="#E3A08F">  include:</tspan></text>
+  <text class="m" y="311" font-size="11" xml:space="preserve"><tspan x="44" textLength="39.6" fill="#9A9382">    - </tspan><tspan x="83.6" textLength="39.6" fill="#8FBFA3">'*.py'</tspan></text>
+  <text class="m" y="324.5" font-size="11" xml:space="preserve"><tspan x="44" textLength="39.6" fill="#9A9382">    - </tspan><tspan x="83.6" textLength="33" fill="#8FBFA3">data/</tspan></text>
+
+  <!-- bind -->
+  <circle cx="248" cy="175" r="17" fill="#E0735D"/>
+  <path d="M241.0,175.0 h13 m-5,-5.5 l5.5,5.5 l-5.5,5.5" fill="none" stroke="#17150F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="m" x="248" y="212" font-size="12.5" fill="#E0735D" font-weight="600" text-anchor="middle" textLength="30">bind</text>
+
+  <!-- 2. the static folder bind writes -->
+  <rect x="280" y="16" width="204" height="330" rx="14" fill="#23211D"/>
+  <rect x="280.5" y="16.5" width="203" height="329" rx="14" fill="none" stroke="#3A362F" stroke-width="1"/>
+  <text class="s" x="298" y="48" font-size="18" fill="#E8E3D8" font-weight="700">bind builds</text>
+  <text class="s" x="298" y="68" font-size="12" fill="#9A9382">one small static folder</text>
+  <path d="M298,99 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="315.4" y="98" font-size="11" fill="#E8E3D8" textLength="39.6">_site/</text>
+  <path d="M313,117.5 v-10 h5 l3,3 v7 z M318,107.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="329.4" y="116" font-size="11" fill="#E8E3D8" textLength="66">index.html</text>
+  <path d="M313,135.5 v-10 h5 l3,3 v7 z M318,125.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="329.4" y="134" font-size="11" fill="#E8E3D8" textLength="138.6">exlibris-py.&lt;hash&gt;.js</text>
+  <path d="M313,153.5 v-10 h5 l3,3 v7 z M318,143.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="329.4" y="152" font-size="11" fill="#E8E3D8" textLength="145.2">exlibris-py.&lt;hash&gt;.css</text>
+  <path d="M312,171 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="329.4" y="170" font-size="11" fill="#E8E3D8" textLength="66">vfs-files/</text>
+  <path d="M327,189.5 v-10 h5 l3,3 v7 z M332,179.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="343.4" y="188" font-size="11" fill="#E8E3D8" textLength="72.6">analysis.py</text>
+  <path d="M326,207 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="343.4" y="206" font-size="11" fill="#E8E3D8" textLength="33">data/</text>
+  <path d="M341,225.5 v-10 h5 l3,3 v7 z M346,215.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="357.4" y="224" font-size="11" fill="#E8E3D8" textLength="52.8">cars.csv</text>
+  <path d="M312,243 v-9.5 h4.7 l1.7,1.9 h5.9 v7.6 z" fill="#D9A441"/>
+  <text class="m" x="329.4" y="242" font-size="11" fill="#E8E3D8" textLength="59.4">LICENSES/</text>
+  <path d="M313,261.5 v-10 h5 l3,3 v7 z M318,251.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="329.4" y="260" font-size="11" fill="#E8E3D8" textLength="52.8">_headers</text>
+  <path d="M313,279.5 v-10 h5 l3,3 v7 z M318,269.5 v3 h3" fill="none" stroke="#9A9382" stroke-width="1"/>
+  <text class="m" x="329.4" y="278" font-size="11" fill="#E8E3D8" textLength="33">sw.js</text>
+  <path d="M302.3,101 V274.3 M302.3,112.3 H309 M302.3,130.3 H309 M302.3,148.3 H309 M302.3,166.3 H309 M302.3,238.3 H309 M302.3,256.3 H309 M302.3,274.3 H309" fill="none" stroke="#5A544A" stroke-width="1.1"/>
+  <path d="M316.3,173 V202.3 M316.3,184.3 H323 M316.3,202.3 H323" fill="none" stroke="#5A544A" stroke-width="1.1"/>
+  <path d="M330.3,209 V220.3 M330.3,220.3 H337" fill="none" stroke="#5A544A" stroke-width="1.1"/>
+  <text class="s" x="298" y="310" font-size="11" fill="#7E7768">The page loads Pyodide and</text>
+  <text class="s" x="298" y="325" font-size="11" fill="#7E7768">its packages from the CDN.</text>
+
+  <!-- any static host -->
+  <circle cx="516" cy="175" r="17" fill="#E0735D"/>
+  <path d="M509.0,175.0 h13 m-5,-5.5 l5.5,5.5 l-5.5,5.5" fill="none" stroke="#17150F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="s" x="516" y="212" font-size="12.5" fill="#E0735D" font-weight="600" text-anchor="middle">any host</text>
+
+  <!-- 3. what readers get: the real workspace, in a browser -->
+  <rect x="548" y="16" width="396" height="330" rx="14" fill="#F3ECDC"/>
+  <text class="s" x="566" y="48" font-size="18" fill="#2A2620" font-weight="700">Readers get</text>
+  <text class="s" x="566" y="68" font-size="12" fill="#6E6656">live Python in their browser</text>
+  <g transform="translate(564,84) scale(1.0)">
+  <rect x="0" y="0" width="364" height="222" rx="8" fill="#FFFFFF"/>
+  <path d="M0,8 a8,8 0 0 1 8,-8 H356 a8,8 0 0 1 8,8 V26 H0 Z" fill="#E4DAC5"/>
+  <circle cx="13" cy="13" r="3.2" fill="#C8BA9C"/>
+  <circle cx="23" cy="13" r="3.2" fill="#C8BA9C"/>
+  <circle cx="33" cy="13" r="3.2" fill="#C8BA9C"/>
+  <rect x="48" y="5" width="304" height="16" rx="8" fill="#FFFFFF"/>
+  <rect x="48.5" y="5.5" width="303" height="15" rx="7.5" fill="none" stroke="#D8CEB8" stroke-width="1"/>
+  <path d="M58,17 v-4.5 h6 v4.5 z M59.2,12.5 v-1.6 a1.8,1.8 0 0 1 3.6,0 v1.6" fill="none" stroke="#666666" stroke-width="1"/>
+  <text class="s" x="70" y="16.5" font-size="8.5" fill="#666666">you.github.io/fuel-economy/</text>
+  <path d="M0,26 H364" fill="none" stroke="#D8CEB8" stroke-width="1"/>
+  <rect x="0" y="26" width="204" height="15" fill="#F5F5F5"/>
+  <rect x="0" y="26" width="53.1" height="15" fill="#FFFFFF"/>
+  <rect x="0" y="39" width="53.1" height="2" fill="#0066CC"/>
+  <text class="s" x="7" y="36.5" font-size="7.5" fill="#111111">analysis.py</text>
+  <text class="s" x="61.1" y="37" font-size="9" fill="#666666">+</text>
+  <rect x="164.9" y="28.9" width="33.7" height="9.2" rx="1.8" fill="none" stroke="#DDDDDD" stroke-width="0.8"/>
+  <path d="M172.5,31.3 L169.5,33.5 L172.5,35.7" fill="none" stroke="#111111" stroke-width="0.6"/>
+  <circle cx="172.5" cy="31.3" r="1" fill="#111111"/>
+  <circle cx="169.5" cy="33.5" r="1" fill="#111111"/>
+  <circle cx="172.5" cy="35.7" r="1" fill="#111111"/>
+  <text class="s" x="185" y="36" font-size="6.5" fill="#111111" text-anchor="middle">Share</text>
+  <rect x="123.4" y="28.9" width="37.7" height="9.2" rx="1.8" fill="none" stroke="#DDDDDD" stroke-width="0.8"/>
+  <path d="M127.6,30.9 h2.4 l1.4,1.4 v3.8 h-3.8 z" fill="#111111"/>
+  <text class="s" x="145.5" y="36" font-size="6.5" fill="#111111" text-anchor="middle">Run All</text>
+  <rect x="92.4" y="28.9" width="27.2" height="9.2" rx="1.8" fill="none" stroke="#DDDDDD" stroke-width="0.8"/>
+  <path d="M96.5,31.2 l3.8,2.3 l-3.8,2.3 z" fill="#111111"/>
+  <text class="s" x="109.2" y="36" font-size="6.5" fill="#111111" text-anchor="middle">Run</text>
+  <path d="M88,26 V41" fill="none" stroke="#DDDDDD" stroke-width="0.8"/>
+  <path d="M0,41 H204" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <rect x="0" y="41.5" width="15" height="72.5" fill="#F5F5F5"/>
+  <path d="M15,41 V114" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <text class="m" x="11" y="54" font-size="7" fill="#666666" text-anchor="end">1</text>
+  <text class="m" x="18" y="54" font-size="8" fill="#111111" textLength="148.8">import matplotlib.pyplot as plt</text>
+  <text class="m" x="11" y="64.5" font-size="7" fill="#666666" text-anchor="end">2</text>
+  <text class="m" x="18" y="64.5" font-size="8" fill="#111111" textLength="91.2">import pandas as pd</text>
+  <text class="m" x="11" y="75" font-size="7" fill="#666666" text-anchor="end">3</text>
+  <text class="m" x="11" y="85.5" font-size="7" fill="#666666" text-anchor="end">4</text>
+  <text class="m" x="18" y="85.5" font-size="8" fill="#111111" textLength="168">cars = pd.read_csv("data/cars.csv")</text>
+  <text class="m" x="11" y="96" font-size="7" fill="#666666" text-anchor="end">5</text>
+  <text class="m" x="18" y="96" font-size="8" fill="#111111" textLength="163.2">cars.plot.scatter("weight", "mpg")</text>
+  <text class="m" x="11" y="106.5" font-size="7" fill="#666666" text-anchor="end">6</text>
+  <text class="m" x="18" y="106.5" font-size="8" fill="#111111" textLength="48">plt.show()</text>
+  <path d="M0,114 H204" fill="none" stroke="#DDDDDD" stroke-width="1.2"/>
+  <rect x="0" y="114.6" width="204" height="15" fill="#F5F5F5"/>
+  <text class="s" x="7" y="125" font-size="7.5" fill="#111111" font-weight="700">Terminal</text>
+  <text class="m" x="47" y="125" font-size="7.5" fill="#666666" textLength="40.5">~/pyodide</text>
+  <rect x="145.4" y="117.4" width="53.2" height="9.2" rx="1.8" fill="none" stroke="#DDDDDD" stroke-width="0.8"/>
+  <text class="s" x="172" y="124.5" font-size="6.5" fill="#111111" text-anchor="middle">Restart Python</text>
+  <path d="M0,129.6 H204" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <text class="m" x="7" y="140" font-size="8" fill="#111111" textLength="168">&gt;&gt;&gt; import matplotlib.pyplot as plt</text>
+  <text class="m" x="7" y="149.5" font-size="8" fill="#111111" textLength="110.4">... import pandas as pd</text>
+  <text class="m" x="7" y="159" font-size="8" fill="#111111" textLength="187.2">... cars = pd.read_csv("data/cars.csv")</text>
+  <text class="m" x="7" y="168.5" font-size="8" fill="#111111" textLength="182.4">... cars.plot.scatter("weight", "mpg")</text>
+  <text class="m" x="7" y="178" font-size="8" fill="#111111" textLength="67.2">... plt.show()</text>
+  <text class="m" x="7" y="187.5" font-size="8" fill="#111111" textLength="14.4">&gt;&gt;&gt;</text>
+  <path d="M204,26 V210" fill="none" stroke="#DDDDDD" stroke-width="1.2"/>
+  <rect x="204.6" y="26" width="159.4" height="15" fill="#F5F5F5"/>
+  <text class="s" x="233.3" y="36.5" font-size="7" fill="#666666" text-anchor="middle">Environment</text>
+  <rect x="262.1" y="39" width="30" height="2" fill="#0066CC"/>
+  <text class="s" x="277.1" y="36.5" font-size="7" fill="#111111" text-anchor="middle">Files</text>
+  <path d="M204,41 H364" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <path d="M214,55 v-7 h3.3 l1.1,1.3 h4.5 v1.4 h-5.6 l-2.2,4.3 z M216.4,50.8 h6.7 l-2,4.2 h-7.1 z" fill="#E8A87C"/>
+  <text class="s" x="228.1" y="54" font-size="7.5" fill="#111111">pyodide</text>
+  <path d="M225,66.5 v-7 h3.3 l1.1,1.3 h4.5 v1.4 h-5.6 l-2.2,4.3 z M227.4,62.2 h6.7 l-2,4.2 h-7.1 z" fill="#E8A87C"/>
+  <text class="s" x="239.1" y="65.5" font-size="7.5" fill="#111111">data</text>
+  <path d="M237,78.3 v-7.4 h3.7 l2.2,2.2 v5.1 z M240.7,71 v2.2 h2.2" fill="none" stroke="#666666" stroke-width="0.9"/>
+  <text class="s" x="250.1" y="77" font-size="7.5" fill="#111111">cars.csv</text>
+  <path d="M226,89.8 v-7.4 h3.7 l2.2,2.2 v5.1 z M229.7,82.5 v2.2 h2.2" fill="none" stroke="#666666" stroke-width="0.9"/>
+  <text class="s" x="239.1" y="88.5" font-size="7.5" fill="#111111">analysis.py</text>
+  <path d="M204,98.4 H364" fill="none" stroke="#DDDDDD" stroke-width="1.2"/>
+  <rect x="204.6" y="99" width="159.4" height="15" fill="#F5F5F5"/>
+  <text class="s" x="223.6" y="109.5" font-size="7" fill="#666666" text-anchor="middle">Output</text>
+  <rect x="242.6" y="112" width="31.5" height="2" fill="#0066CC"/>
+  <text class="s" x="258.4" y="109.5" font-size="7" fill="#111111" text-anchor="middle">Plots</text>
+  <text class="s" x="289.1" y="109.5" font-size="7" fill="#666666" text-anchor="middle">Help</text>
+  <path d="M204,114 H364" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <rect x="232" y="123" width="116" height="65" fill="#FFFFFF" stroke="#222222" stroke-width="0.6"/>
+  <path d="M236.5,188 v2 M258.8,188 v2 M281.1,188 v2 M303.4,188 v2 M325.7,188 v2 M348,188 v2 M232,185 h-2 M232,170.3 h-2 M232,155.5 h-2 M232,140.7 h-2 M232,126 h-2" fill="none" stroke="#222222" stroke-width="0.5"/>
+  <text class="s" x="236.5" y="196" font-size="5.5" fill="#222222" text-anchor="middle">2.0</text>
+  <text class="s" x="258.8" y="196" font-size="5.5" fill="#222222" text-anchor="middle">2.5</text>
+  <text class="s" x="281.1" y="196" font-size="5.5" fill="#222222" text-anchor="middle">3.0</text>
+  <text class="s" x="303.4" y="196" font-size="5.5" fill="#222222" text-anchor="middle">3.5</text>
+  <text class="s" x="325.7" y="196" font-size="5.5" fill="#222222" text-anchor="middle">4.0</text>
+  <text class="s" x="348" y="196" font-size="5.5" fill="#222222" text-anchor="middle">4.5</text>
+  <text class="s" x="228.5" y="187" font-size="5.5" fill="#222222" text-anchor="end">15</text>
+  <text class="s" x="228.5" y="172.3" font-size="5.5" fill="#222222" text-anchor="end">20</text>
+  <text class="s" x="228.5" y="157.5" font-size="5.5" fill="#222222" text-anchor="end">25</text>
+  <text class="s" x="228.5" y="142.7" font-size="5.5" fill="#222222" text-anchor="end">30</text>
+  <text class="s" x="228.5" y="128" font-size="5.5" fill="#222222" text-anchor="end">35</text>
+  <circle cx="240.9" cy="130.4" r="1.9" fill="#1F77B4"/>
+  <circle cx="249.8" cy="138.4" r="1.9" fill="#1F77B4"/>
+  <circle cx="258.8" cy="137.2" r="1.9" fill="#1F77B4"/>
+  <circle cx="263.2" cy="146.9" r="1.9" fill="#1F77B4"/>
+  <circle cx="276.6" cy="152.2" r="1.9" fill="#1F77B4"/>
+  <circle cx="281.1" cy="157.3" r="1.9" fill="#1F77B4"/>
+  <circle cx="290" cy="155.5" r="1.9" fill="#1F77B4"/>
+  <circle cx="298.9" cy="165.5" r="1.9" fill="#1F77B4"/>
+  <circle cx="307.8" cy="167.6" r="1.9" fill="#1F77B4"/>
+  <circle cx="316.8" cy="174.1" r="1.9" fill="#1F77B4"/>
+  <circle cx="330.2" cy="176.8" r="1.9" fill="#1F77B4"/>
+  <circle cx="339.1" cy="182.4" r="1.9" fill="#1F77B4"/>
+  <text class="s" x="290" y="203.5" font-size="6" fill="#222222" text-anchor="middle">weight</text>
+  <text class="s" font-size="6" fill="#222222" text-anchor="middle" transform="translate(216,155.5) rotate(-90)">mpg</text>
+  <path d="M0,210 H364 V214 a8,8 0 0 1 -8,8 H8 a8,8 0 0 1 -8,-8 Z" fill="#F5F5F5"/>
+  <path d="M0,210 H364" fill="none" stroke="#DDDDDD" stroke-width="1"/>
+  <text class="s" x="356" y="218.5" font-size="6" fill="#666666" text-anchor="end">Your edits are kept in this browser.<tspan fill="#111111" dx="9" text-decoration="underline">Reset files</tspan><tspan fill="#111111" dx="9" text-decoration="underline">Licenses</tspan></text>
+  <rect x="0.5" y="0.5" width="363" height="221" rx="7.5" fill="none" stroke="#CFC4AE" stroke-width="1"/>
+  </g>
+  <text class="s" x="566" y="332" font-size="12.5" fill="#2A2620">No Python server, and nothing to install.</text>
+</svg>

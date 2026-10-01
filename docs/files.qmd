@@ -34,6 +34,8 @@ Every file is written to the browser's file system under `files.mount-point`
 `/home/pyodide/data/cars.csv`, which is also the working directory, so
 `open("data/cars.csv")` works. File names may contain spaces, `#`, `%` or accented letters.
 
+![bind copies each bundled file into vfs-files/, and the page writes it into the browser's file system.](images/vfs-files.svg){#fig-vfs fig-alt="Three places hold the same two files. analysis.py and data/cars.csv in the collection, drawn as a project folder, become vfs-files/analysis.py and vfs-files/data/cars.csv in the site, drawn as a server, and /home/pyodide/analysis.py and /home/pyodide/data/cars.csv in the browser, drawn as a window, which is also the working directory"}
+
 ## What opens and runs
 
 ```{.yaml filename="_pyodidarian.yml"}
@@ -48,6 +50,8 @@ repl:
 - `auto-open` opens files in the editor. Left unset, the first `.py` file opens (not the
   startup script).
 - `auto-run` runs files after start-up.
+
+![What the page does as it opens, in order.](images/startup.svg){#fig-startup fig-alt="Six close-ups of the workspace panes, in order, each with a small map of the pane it shows. Loading Python, the terminal installing packages, the Files tab with the bundled files, the startup script's variables in the Environment tab, a file open in the editor for repl.auto-open, and the plot from the repl.auto-run code"}
 
 Each entry must be a file the site includes, or `bind` stops and lists what is included.
 Write an entry as a path relative to the collection (`scripts/setup.py`); a bare file name
@@ -65,6 +69,8 @@ Spyder and Jupytext understand. `notebooks/intro.ipynb` becomes `notebooks/intro
 - IPython magics (`%matplotlib inline`), shell escapes (`!pip install x`) and help
   requests (`len?`) are commented out with a note, because plain Python cannot run them;
   a cell that is valid Python is copied unchanged.
+
+![A notebook's cells become blocks of one Python file.](images/notebooks.svg){#fig-notebooks fig-alt="Left, the notebook notebooks/intro.ipynb with a Markdown cell and two code cells, the second with an output. Right, notebooks/intro.py, which starts with a comment naming the notebook, and where the Markdown cell is a commented # %% [markdown] block, each code cell is a # %% block, the magic %matplotlib inline is commented out with a note, and the output is gone"}
 
 A notebook whose `.py` name is also an included file is an error: rename one of them.
 

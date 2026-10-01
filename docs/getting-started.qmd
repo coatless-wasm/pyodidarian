@@ -3,6 +3,10 @@ title: Getting started
 description: Install pyodidarian, build a first site and preview it.
 ---
 
+A site takes five steps, from an empty folder to a published page.
+
+![The five steps, as the commands you run.](images/workflow.svg){#fig-workflow fig-alt="Five numbered notes sit beside the lines of a short terminal session, each joined to its line by a short arrow. pyodidarian catalog with the data-analysis template starts a collection, acquire-package adds a package, bind builds _site/, reading-room --watch previews it and circulate-via-github sets up publishing"}
+
 ## Install
 
 pyodidarian needs Python 3.11 or newer. It is a pure-Python package with no Node or
@@ -33,6 +37,8 @@ The templates are `minimal` (the config only: a bare Python console), `data-anal
 `package` (to show off a package in the same directory; see
 [Packages](packages.qmd#local-and-github-packages)). Run in a directory that already holds
 code, `catalog` also lists the packages your files import and the files worth including.
+
+![catalog reads your imports and files, and writes them into the settings.](images/auto-detection.svg){#fig-autodetect fig-alt="A file tree of fuel-economy with analysis.py, helpers.py, model.py and data/cars.csv, and an import from each Python file, import pandas as pd, import yaml and from sklearn import svm. catalog turns it into a _pyodidarian.yml listing pandas, pyyaml and scikit-learn plus the file patterns *.py and data/, with matching highlights on both sides"}
 
 The template's settings:
 
@@ -71,6 +77,8 @@ pyodidarian reading-room --watch
 `reading-room` serves the site on this computer and opens a browser; with `--watch` it
 rebuilds and reloads the page whenever you save a file. Stop it with Ctrl+C.
 
+![The site in a browser, with the editor, the terminal, your files and the plot pane.](images/workspace.svg){#fig-workspace fig-alt="A browser window at fuel-economy.netlify.app showing the workspace. Numbered callouts mark the editor holding analysis.py, the terminal after installing packages and running the script, the Files tab with the file tree under pyodide, the Plots tab with a scatter plot, the footer with Reset files, and the address bar"}
+
 From Python, `pyodidarian.reading_room(watch=True, block=False)` serves in the background
 and returns at once; in Jupyter the preview appears in the notebook.
 
@@ -84,6 +92,8 @@ writes a GitHub Actions workflow that builds the site and publishes it to GitHub
 [Deployment](deployment.qmd) for Netlify and other hosts.
 
 ## What a site contains
+
+![What bind writes, drawn as a floor plan.](images/site-anatomy.svg){#fig-anatomy fig-alt="A blueprint of _site/. Along the front are the rooms every site has, 1.5 MB together: index.html, where visitors enter, the exlibris-py editor files, vfs-files/ with your files, and a small room for _headers, sw.js, LICENSES/ and .pyodidarian-build. Behind them, wheels/ holds wheels built from local and GitHub packages, and the largest room, with dashed walls, is pyodide/<version>/, which only an offline build has and which adds 31.2 MB for numpy, pandas and matplotlib"}
 
 | Path | What it is |
 |---|---|
@@ -100,3 +110,5 @@ An online site loads Pyodide and its packages from the jsDelivr CDN and PyPI whe
 opens, so it is small. `build.offline: true` (or `pyodidarian bind --offline`) puts
 everything into the site instead, so it works with no network at all and never asks another
 site for anything.
+
+![What the site holds and what the page fetches, one square per megabyte.](images/online-offline.svg){#fig-size fig-alt="A unit chart with one square per megabyte, filled when the site holds it and hollow when the page fetches it from the Pyodide CDN or PyPI. A bare console holds 1.5 MB online and 15.2 MB offline. A site with numpy, pandas and matplotlib holds 1.5 MB online, when the page fetches the 13.6 MB runtime and 17.6 MB of wheels, and 32.7 MB offline"}

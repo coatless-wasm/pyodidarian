@@ -15,6 +15,8 @@ description: pyodidarian, webrarian, exlibris and Pyodide, and the licenses of w
   The two share function names (`catalog`, `bind`, `reading_room`, `circulate_via_github`),
   settings (`files.include`, `repl.share-links`, `build.offline`) and the editor.
 
+![One shared editor, two language front ends.](images/ecosystem.svg){#fig-ecosystem fig-alt="A hand-drawn sketch. exlibris, the shared editor in the browser, builds one bundle for Python and one for R. pyodidarian vendors the Python bundle and webrarian the R one, both write the same window.__VIEWER_CONFIG__, and the bundle reads it at startup"}
+
 This release of pyodidarian ({{< var version >}}) carries exlibris {{< var exlibris.version >}},
 commit `{{< var exlibris.short >}}` ({{< var exlibris.ref >}}); `PROVENANCE.json` next to
 the bundle records the full commit and the sha256 of every vendored file, and the test suite

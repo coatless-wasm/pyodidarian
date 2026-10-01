@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="pyodidarian-deployment" viewBox="0 0 720 373" role="img" aria-labelledby="t d">
+  <title id="t">One built site, any static host</title>
+  <desc id="d">The _site folder, uploaded whole, works on any static host, and hosts fall into three groups. Ready as built: Netlify and Cloudflare Pages read the _headers file that bind writes, so they send the isolation headers and the cache rules, and circulate-via-netlify adds a Netlify workflow. Any other host: copy _site/ into place, where it also works under a sub-path, and the headers depend on the host. Works, with limits: GitHub Pages sends neither, so Ctrl+C cannot stop Python there, and circulate-via-github adds the Pages workflow.</desc>
+  <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
+  <rect x="0.5" y="0.5" width="719" height="372" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <rect x="16" y="16" width="150" height="341" rx="12" fill="#F8F1E0" stroke="#E6DCC6"/>
+
+  <!-- the folder -->
+  <path d="M38,138 v-56 h27.7 l10.1,11.2 h35.1 v44.8 z" fill="#D9A441"/>
+  <rect x="38" y="100" width="72.8" height="38" fill="#E9C46A"/>
+  <text class="m" x="36" y="178" font-size="16" fill="#2A2620" font-weight="700" textLength="57.6">_site/</text>
+  <text class="s" x="36" y="200" font-size="12.5" fill="#6E6656">One static folder.</text>
+  <text class="s" x="36" y="218" font-size="12.5" fill="#6E6656">Upload all of it.</text>
+
+  <!-- Ready as built -->
+  <rect x="216" y="16" width="488" height="107" rx="10" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
+  <path d="M226,16.5 H221 a4.5,4.5 0 0 0 -4.5,4.5 V118 a4.5,4.5 0 0 0 4.5,4.5 H226 Z" fill="#4A6B5A"/>
+  <rect x="222" y="16.5" width="4.5" height="106" fill="#FFFFFF"/>
+  <text class="s" x="238" y="42" font-size="14.5" fill="#2A2620" font-weight="700">Ready as built</text>
+  <rect x="238" y="53" width="52.7" height="22" rx="11" fill="#FBF7EE" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="264.3" y="68" font-size="11.5" fill="#2A2620" font-weight="600" text-anchor="middle">Netlify</text>
+  <rect x="296.7" y="53" width="117.3" height="22" rx="11" fill="#FBF7EE" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="355.3" y="68" font-size="11.5" fill="#2A2620" font-weight="600" text-anchor="middle">Cloudflare Pages</text>
+  <text class="s" x="238" y="94" font-size="12" fill="#6E6656">They read the _headers file that bind writes.</text>
+  <text class="m" x="238" y="111" font-size="11.5" fill="#62291F" textLength="144.9">circulate-via-netlify</text>
+  <text class="s" x="383.9" y="111" font-size="12" fill="#6E6656" xml:space="preserve"> adds a Netlify workflow.</text>
+  <circle cx="577" cy="34" r="8" fill="#E4EDE7"/>
+  <path d="M573.4,34.2 l2.6,2.8 l5,-5.6" fill="none" stroke="#4A6B5A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="s" x="593" y="38" font-size="12" fill="#2A2620">isolation headers</text>
+  <circle cx="577" cy="58" r="8" fill="#E4EDE7"/>
+  <path d="M573.4,58.2 l2.6,2.8 l5,-5.6" fill="none" stroke="#4A6B5A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="s" x="593" y="62" font-size="12" fill="#2A2620">cache rules</text>
+
+  <!-- Any other host -->
+  <rect x="216" y="133" width="488" height="107" rx="10" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
+  <path d="M226,133.5 H221 a4.5,4.5 0 0 0 -4.5,4.5 V235 a4.5,4.5 0 0 0 4.5,4.5 H226 Z" fill="#9A9382"/>
+  <rect x="222" y="133.5" width="4.5" height="106" fill="#FFFFFF"/>
+  <text class="s" x="238" y="159" font-size="14.5" fill="#2A2620" font-weight="700">Any other host</text>
+  <rect x="238" y="170" width="105.4" height="22" rx="11" fill="#FBF7EE" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="290.7" y="185" font-size="11.5" fill="#2A2620" font-weight="600" text-anchor="middle">any web server</text>
+  <text class="s" x="238" y="211" font-size="12" fill="#6E6656">Copy _site/ into place. A sub-path works too.</text>
+  <text class="s" x="238" y="228" font-size="12" fill="#6E6656">Whether it sends the headers is up to the host.</text>
+  <circle cx="577" cy="151" r="7.4" fill="none" stroke="#9A9382" stroke-width="1.3"/>
+  <path d="M574,151 h6" fill="none" stroke="#9A9382" stroke-width="1.9" stroke-linecap="round"/>
+  <text class="s" x="593" y="155" font-size="12" fill="#2A2620">isolation headers</text>
+  <circle cx="577" cy="175" r="7.4" fill="none" stroke="#9A9382" stroke-width="1.3"/>
+  <path d="M574,175 h6" fill="none" stroke="#9A9382" stroke-width="1.9" stroke-linecap="round"/>
+  <text class="s" x="593" y="179" font-size="12" fill="#2A2620">cache rules</text>
+
+  <!-- Works, with limits -->
+  <rect x="216" y="250" width="488" height="107" rx="10" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
+  <path d="M226,250.5 H221 a4.5,4.5 0 0 0 -4.5,4.5 V352 a4.5,4.5 0 0 0 4.5,4.5 H226 Z" fill="#B84130"/>
+  <rect x="222" y="250.5" width="4.5" height="106" fill="#FFFFFF"/>
+  <text class="s" x="238" y="276" font-size="14.5" fill="#2A2620" font-weight="700">Works, with limits</text>
+  <rect x="238" y="287" width="96.9" height="22" rx="11" fill="#FBF7EE" stroke="#E6DCC6" stroke-width="1"/>
+  <text class="s" x="286.5" y="302" font-size="11.5" fill="#2A2620" font-weight="600" text-anchor="middle">GitHub Pages</text>
+  <text class="s" x="238" y="328" font-size="12" fill="#6E6656">It cannot send them, so Ctrl+C cannot stop Python.</text>
+  <text class="m" x="238" y="345" font-size="11.5" fill="#62291F" textLength="138">circulate-via-github</text>
+  <text class="s" x="377" y="345" font-size="12" fill="#6E6656" xml:space="preserve"> adds the Pages workflow.</text>
+  <circle cx="577" cy="268" r="8" fill="#F3E3DE"/>
+  <path d="M574,265 l6,6 m0,-6 l-6,6" fill="none" stroke="#B84130" stroke-width="1.9" stroke-linecap="round"/>
+  <text class="s" x="593" y="272" font-size="12" fill="#2A2620">isolation headers</text>
+  <circle cx="577" cy="292" r="8" fill="#F3E3DE"/>
+  <path d="M574,289 l6,6 m0,-6 l-6,6" fill="none" stroke="#B84130" stroke-width="1.9" stroke-linecap="round"/>
+  <text class="s" x="593" y="296" font-size="12" fill="#2A2620">cache rules</text>
+  <circle cx="190" cy="186.5" r="15" fill="#B84130"/>
+  <path d="M183.5,186.5 h12 m-5,-5.5 l5.5,5.5 l-5.5,5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

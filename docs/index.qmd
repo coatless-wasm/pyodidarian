@@ -9,6 +9,10 @@ panel and a plot pane, with your code and data already loaded and your packages 
 installed. Nothing runs on a server: the site is plain files you can publish on GitHub
 Pages, Netlify or any web host, or open with the network off.
 
+![](images/hero-light.svg){.light-content fig-alt="Three panels. You write a folder with Python files, data and a list of packages. bind builds it into _site/, one small static folder, and the page loads Pyodide and its packages from the CDN. Readers open it from any static host and get a live Python workspace in their browser, with nothing to install."}
+
+![](images/hero-dark.svg){.dark-content fig-alt="Three panels. You write a folder with Python files, data and a list of packages. bind builds it into _site/, one small static folder, and the page loads Pyodide and its packages from the CDN. Readers open it from any static host and get a live Python workspace in their browser, with nothing to install."}
+
 ```bash
 pip install pyodidarian            # or: uv tool install pyodidarian
 pyodidarian catalog my-site --template data-analysis
