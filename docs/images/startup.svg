@@ -3,7 +3,7 @@
   <desc id="d">Six close-ups of the workspace, in order, each with a small map of the pane it shows. One, the page shows Loading Python while Pyodide starts. Two, the terminal lists the packages it installs. Three, the Files tab fills with the bundled files. Four, repl.startup-script runs once and its variables appear in the Environment tab. Five, the repl.auto-open files open in the editor. Six, the repl.auto-run files run and their plot appears in the Plots tab.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
   <defs><clipPath id="c0"><rect x="16" y="20" width="216" height="128" rx="7"/></clipPath><clipPath id="c1"><rect x="252" y="20" width="216" height="128" rx="7"/></clipPath><clipPath id="c2"><rect x="488" y="20" width="216" height="128" rx="7"/></clipPath><clipPath id="c3"><rect x="16" y="236" width="216" height="128" rx="7"/></clipPath><clipPath id="c4"><rect x="252" y="236" width="216" height="128" rx="7"/></clipPath><clipPath id="c5"><rect x="488" y="236" width="216" height="128" rx="7"/></clipPath></defs>
-  <rect x="0.5" y="0.5" width="719" height="445" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <rect x="0.5" y="0.5" width="719" height="445" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
 
   <!-- 1. Start Pyodide -->
   <g clip-path="url(#c0)">
@@ -12,17 +12,17 @@
   <circle cx="122.7" cy="66.7" r="9" fill="none" stroke="#DDDDDD" stroke-width="2.4"/>
   <path d="M122.7,57.7 A9,9 0 0 1 131.7,66.7" fill="none" stroke="#0066CC" stroke-width="2.4" stroke-linecap="round"/>
   <text class="s" x="122.7" y="90.7" font-size="8" fill="#666666" text-anchor="middle">Loading Python…</text>
-  <rect x="0.5" y="0.5" width="244.5" height="144.5" fill="none" stroke="#CFC4AE" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="244.5" height="144.5" fill="none" stroke="#B5C9D6" stroke-width="1"/>
   </g>
   </g>
-  <rect x="16" y="20" width="216" height="128" rx="7" fill="none" stroke="#CFC4AE" stroke-width="1.2"/>
-  <circle cx="26" cy="168" r="10" fill="#B84130"/>
+  <rect x="16" y="20" width="216" height="128" rx="7" fill="none" stroke="#B5C9D6" stroke-width="1.2"/>
+  <circle cx="26" cy="168" r="10" fill="#27679B"/>
   <text class="s" x="26" y="172" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
-  <text class="s" x="44" y="173" font-size="13" fill="#2A2620" font-weight="600">Start Pyodide</text>
-  <text class="s" x="44" y="191" font-size="12" fill="#6E6656">the runtime loads</text>
-  <rect x="202" y="159" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#8B8371" stroke-width="1"/>
-  <rect x="203.5" y="160.5" width="27" height="15" rx="2" fill="#B84130"/>
-  <path d="M217.0,159 V177 M202,168.0 H232" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="s" x="44" y="173" font-size="13" fill="#10263A" font-weight="600">Start Pyodide</text>
+  <text class="s" x="44" y="191" font-size="12" fill="#52677A">the runtime loads</text>
+  <rect x="202" y="159" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#73899B" stroke-width="1"/>
+  <rect x="203.5" y="160.5" width="27" height="15" rx="2" fill="#27679B"/>
+  <path d="M217.0,159 V177 M202,168.0 H232" fill="none" stroke="#73899B" stroke-width="1"/>
 
   <!-- 2. Install packages -->
   <g clip-path="url(#c1)">
@@ -70,17 +70,17 @@
   <text class="s" x="299.4" y="156.6" font-size="7" fill="#111111" text-anchor="middle">Plots</text>
   <text class="s" x="330.1" y="156.6" font-size="7" fill="#666666" text-anchor="middle">Help</text>
   <path d="M245,161.1 H490.9" fill="none" stroke="#DDDDDD" stroke-width="1"/>
-  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#CFC4AE" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#B5C9D6" stroke-width="1"/>
   </g>
   </g>
-  <rect x="252" y="20" width="216" height="128" rx="7" fill="none" stroke="#CFC4AE" stroke-width="1.2"/>
-  <circle cx="262" cy="168" r="10" fill="#B84130"/>
+  <rect x="252" y="20" width="216" height="128" rx="7" fill="none" stroke="#B5C9D6" stroke-width="1.2"/>
+  <circle cx="262" cy="168" r="10" fill="#27679B"/>
   <text class="s" x="262" y="172" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
-  <text class="s" x="280" y="173" font-size="13" fill="#2A2620" font-weight="600">Install packages</text>
-  <text class="s" x="280" y="191" font-size="12" fill="#6E6656">the site's, then a link's</text>
-  <rect x="438" y="159" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#8B8371" stroke-width="1"/>
-  <rect x="439.5" y="169" width="12.5" height="6.5" rx="1.5" fill="#B84130"/>
-  <path d="M453.0,159 V177 M438,168.0 H468" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="s" x="280" y="173" font-size="13" fill="#10263A" font-weight="600">Install packages</text>
+  <text class="s" x="280" y="191" font-size="12" fill="#52677A">the site's, then a link's</text>
+  <rect x="438" y="159" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#73899B" stroke-width="1"/>
+  <rect x="439.5" y="169" width="12.5" height="6.5" rx="1.5" fill="#27679B"/>
+  <path d="M453.0,159 V177 M438,168.0 H468" fill="none" stroke="#73899B" stroke-width="1"/>
 
   <!-- 3. Place files -->
   <g clip-path="url(#c2)">
@@ -138,17 +138,17 @@
   <text class="s" x="299.4" y="156.6" font-size="7" fill="#111111" text-anchor="middle">Plots</text>
   <text class="s" x="330.1" y="156.6" font-size="7" fill="#666666" text-anchor="middle">Help</text>
   <path d="M245,161.1 H490.9" fill="none" stroke="#DDDDDD" stroke-width="1"/>
-  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#CFC4AE" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#B5C9D6" stroke-width="1"/>
   </g>
   </g>
-  <rect x="488" y="20" width="216" height="128" rx="7" fill="none" stroke="#CFC4AE" stroke-width="1.2"/>
-  <circle cx="498" cy="168" r="10" fill="#B84130"/>
+  <rect x="488" y="20" width="216" height="128" rx="7" fill="none" stroke="#B5C9D6" stroke-width="1.2"/>
+  <circle cx="498" cy="168" r="10" fill="#27679B"/>
   <text class="s" x="498" y="172" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
-  <text class="s" x="516" y="173" font-size="13" fill="#2A2620" font-weight="600">Place files</text>
-  <text class="s" x="516" y="191" font-size="12" fill="#6E6656">bundled, then a link's</text>
-  <rect x="674" y="159" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#8B8371" stroke-width="1"/>
-  <rect x="690" y="160.5" width="12.5" height="6.5" rx="1.5" fill="#B84130"/>
-  <path d="M689.0,159 V177 M674,168.0 H704" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="s" x="516" y="173" font-size="13" fill="#10263A" font-weight="600">Place files</text>
+  <text class="s" x="516" y="191" font-size="12" fill="#52677A">bundled, then a link's</text>
+  <rect x="674" y="159" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#73899B" stroke-width="1"/>
+  <rect x="690" y="160.5" width="12.5" height="6.5" rx="1.5" fill="#27679B"/>
+  <path d="M689.0,159 V177 M674,168.0 H704" fill="none" stroke="#73899B" stroke-width="1"/>
 
   <!-- 4. Run the startup script -->
   <g clip-path="url(#c3)">
@@ -212,18 +212,18 @@
   <text class="s" x="299.4" y="156.6" font-size="7" fill="#111111" text-anchor="middle">Plots</text>
   <text class="s" x="330.1" y="156.6" font-size="7" fill="#666666" text-anchor="middle">Help</text>
   <path d="M245,161.1 H490.9" fill="none" stroke="#DDDDDD" stroke-width="1"/>
-  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#CFC4AE" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#B5C9D6" stroke-width="1"/>
   </g>
   </g>
-  <rect x="16" y="236" width="216" height="128" rx="7" fill="none" stroke="#CFC4AE" stroke-width="1.2"/>
-  <circle cx="26" cy="384" r="10" fill="#B84130"/>
+  <rect x="16" y="236" width="216" height="128" rx="7" fill="none" stroke="#B5C9D6" stroke-width="1.2"/>
+  <circle cx="26" cy="384" r="10" fill="#27679B"/>
   <text class="s" x="26" y="388" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
-  <text class="s" x="44" y="389" font-size="13" fill="#2A2620" font-weight="600">Run the startup script</text>
-  <text class="s" x="44" y="407" font-size="12" fill="#6E6656">once, before anything opens</text>
-  <text class="m" x="44" y="424" font-size="11.5" fill="#B84130" textLength="131.1">repl.startup-script</text>
-  <rect x="202" y="375" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#8B8371" stroke-width="1"/>
-  <rect x="218" y="376.5" width="12.5" height="6.5" rx="1.5" fill="#B84130"/>
-  <path d="M217.0,375 V393 M202,384.0 H232" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="s" x="44" y="389" font-size="13" fill="#10263A" font-weight="600">Run the startup script</text>
+  <text class="s" x="44" y="407" font-size="12" fill="#52677A">once, before anything opens</text>
+  <text class="m" x="44" y="424" font-size="11.5" fill="#27679B" textLength="131.1">repl.startup-script</text>
+  <rect x="202" y="375" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#73899B" stroke-width="1"/>
+  <rect x="218" y="376.5" width="12.5" height="6.5" rx="1.5" fill="#27679B"/>
+  <path d="M217.0,375 V393 M202,384.0 H232" fill="none" stroke="#73899B" stroke-width="1"/>
 
   <!-- 5. Open files -->
   <g clip-path="url(#c4)">
@@ -295,18 +295,18 @@
   <text class="s" x="299.4" y="156.6" font-size="7" fill="#111111" text-anchor="middle">Plots</text>
   <text class="s" x="330.1" y="156.6" font-size="7" fill="#666666" text-anchor="middle">Help</text>
   <path d="M245,161.1 H490.9" fill="none" stroke="#DDDDDD" stroke-width="1"/>
-  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#CFC4AE" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#B5C9D6" stroke-width="1"/>
   </g>
   </g>
-  <rect x="252" y="236" width="216" height="128" rx="7" fill="none" stroke="#CFC4AE" stroke-width="1.2"/>
-  <circle cx="262" cy="384" r="10" fill="#B84130"/>
+  <rect x="252" y="236" width="216" height="128" rx="7" fill="none" stroke="#B5C9D6" stroke-width="1.2"/>
+  <circle cx="262" cy="384" r="10" fill="#27679B"/>
   <text class="s" x="262" y="388" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
-  <text class="s" x="280" y="389" font-size="13" fill="#2A2620" font-weight="600">Open files</text>
-  <text class="s" x="280" y="407" font-size="12" fill="#6E6656">in the editor</text>
-  <text class="m" x="280" y="424" font-size="11.5" fill="#B84130" textLength="96.6">repl.auto-open</text>
-  <rect x="438" y="375" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#8B8371" stroke-width="1"/>
-  <rect x="439.5" y="376.5" width="12.5" height="6.5" rx="1.5" fill="#B84130"/>
-  <path d="M453.0,375 V393 M438,384.0 H468" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="s" x="280" y="389" font-size="13" fill="#10263A" font-weight="600">Open files</text>
+  <text class="s" x="280" y="407" font-size="12" fill="#52677A">in the editor</text>
+  <text class="m" x="280" y="424" font-size="11.5" fill="#27679B" textLength="96.6">repl.auto-open</text>
+  <rect x="438" y="375" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#73899B" stroke-width="1"/>
+  <rect x="439.5" y="376.5" width="12.5" height="6.5" rx="1.5" fill="#27679B"/>
+  <path d="M453.0,375 V393 M438,384.0 H468" fill="none" stroke="#73899B" stroke-width="1"/>
 
   <!-- 6. Run files -->
   <g clip-path="url(#c5)">
@@ -405,16 +405,16 @@
   <circle cx="459.4" cy="260.4" r="1.9" fill="#1F77B4"/>
   <text class="s" x="374" y="284.4" font-size="6" fill="#222222" text-anchor="middle">weight</text>
   <text class="s" font-size="6" fill="#222222" text-anchor="middle" transform="translate(257,219.5) rotate(-90)">mpg</text>
-  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#CFC4AE" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="489.9" height="289.9" fill="none" stroke="#B5C9D6" stroke-width="1"/>
   </g>
   </g>
-  <rect x="488" y="236" width="216" height="128" rx="7" fill="none" stroke="#CFC4AE" stroke-width="1.2"/>
-  <circle cx="498" cy="384" r="10" fill="#B84130"/>
+  <rect x="488" y="236" width="216" height="128" rx="7" fill="none" stroke="#B5C9D6" stroke-width="1.2"/>
+  <circle cx="498" cy="384" r="10" fill="#27679B"/>
   <text class="s" x="498" y="388" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
-  <text class="s" x="516" y="389" font-size="13" fill="#2A2620" font-weight="600">Run files</text>
-  <text class="s" x="516" y="407" font-size="12" fill="#6E6656">after start-up, with their plots</text>
-  <text class="m" x="516" y="424" font-size="11.5" fill="#B84130" textLength="89.7">repl.auto-run</text>
-  <rect x="674" y="375" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#8B8371" stroke-width="1"/>
-  <rect x="690" y="385" width="12.5" height="6.5" rx="1.5" fill="#B84130"/>
-  <path d="M689.0,375 V393 M674,384.0 H704" fill="none" stroke="#8B8371" stroke-width="1"/>
+  <text class="s" x="516" y="389" font-size="13" fill="#10263A" font-weight="600">Run files</text>
+  <text class="s" x="516" y="407" font-size="12" fill="#52677A">after start-up, with their plots</text>
+  <text class="m" x="516" y="424" font-size="11.5" fill="#27679B" textLength="89.7">repl.auto-run</text>
+  <rect x="674" y="375" width="30" height="18" rx="3" fill="#FFFFFF" stroke="#73899B" stroke-width="1"/>
+  <rect x="690" y="385" width="12.5" height="6.5" rx="1.5" fill="#27679B"/>
+  <path d="M689.0,375 V393 M674,384.0 H704" fill="none" stroke="#73899B" stroke-width="1"/>
 </svg>

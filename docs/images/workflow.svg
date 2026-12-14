@@ -2,46 +2,46 @@
   <title id="t">The five-step pyodidarian workflow</title>
   <desc id="d">Five numbered notes sit beside the lines of a short terminal session, each joined to its line by a short arrow. One, pyodidarian catalog with the data-analysis template starts a collection, with _pyodidarian.yml and starter files. Two, acquire-package adds a package, checked against Pyodide first. Three, bind builds the site into _site/. Four, reading-room --watch previews it and rebuilds as you edit. Five, circulate-via-github writes a GitHub Pages workflow.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
-  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C8503C"/></marker></defs>
-  <rect x="0.5" y="0.5" width="719" height="383" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5AA0D2"/></marker></defs>
+  <rect x="0.5" y="0.5" width="719" height="383" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
 
   <!-- the terminal session -->
-  <rect x="284" y="22" width="420" height="340" rx="10" fill="#2A2620"/>
-  <text class="m" y="56" font-size="12" xml:space="preserve"><tspan x="314" textLength="180" fill="#8B8477">$ pip install pyodidarian</tspan></text>
-  <text class="m" y="92" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#8B8477">$ </tspan><tspan x="328.4" textLength="86.4" fill="#F8F1E0">pyodidarian </tspan><tspan x="414.8" textLength="50.4" fill="#E9C46A">catalog</tspan><tspan x="465.2" textLength="108" fill="#A8D5BA"> fuel-economy \</tspan></text>
+  <rect x="284" y="22" width="420" height="340" rx="10" fill="#10263A"/>
+  <text class="m" y="56" font-size="12" xml:space="preserve"><tspan x="314" textLength="180" fill="#7E94A6">$ pip install pyodidarian</tspan></text>
+  <text class="m" y="92" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#7E94A6">$ </tspan><tspan x="328.4" textLength="86.4" fill="#EAF2F8">pyodidarian </tspan><tspan x="414.8" textLength="50.4" fill="#E9C46A">catalog</tspan><tspan x="465.2" textLength="108" fill="#A8D5BA"> fuel-economy \</tspan></text>
   <text class="m" y="110" font-size="12" xml:space="preserve"><tspan x="314" textLength="216" fill="#A8D5BA">      --template data-analysis</tspan></text>
-  <text class="m" y="129" font-size="12" xml:space="preserve"><tspan x="314" textLength="122.4" fill="#8B8477">$ cd fuel-economy</tspan></text>
-  <text class="m" y="152" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#8B8477">$ </tspan><tspan x="328.4" textLength="86.4" fill="#F8F1E0">pyodidarian </tspan><tspan x="414.8" textLength="108" fill="#E9C46A">acquire-package</tspan><tspan x="522.8" textLength="57.6" fill="#A8D5BA"> seaborn</tspan></text>
-  <text class="m" y="212" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#8B8477">$ </tspan><tspan x="328.4" textLength="86.4" fill="#F8F1E0">pyodidarian </tspan><tspan x="414.8" textLength="28.8" fill="#E9C46A">bind</tspan></text>
-  <text class="m" y="272" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#8B8477">$ </tspan><tspan x="328.4" textLength="86.4" fill="#F8F1E0">pyodidarian </tspan><tspan x="414.8" textLength="86.4" fill="#E9C46A">reading-room</tspan><tspan x="501.2" textLength="57.6" fill="#A8D5BA"> --watch</tspan></text>
-  <text class="m" y="332" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#8B8477">$ </tspan><tspan x="328.4" textLength="86.4" fill="#F8F1E0">pyodidarian </tspan><tspan x="414.8" textLength="144" fill="#E9C46A">circulate-via-github</tspan></text>
+  <text class="m" y="129" font-size="12" xml:space="preserve"><tspan x="314" textLength="122.4" fill="#7E94A6">$ cd fuel-economy</tspan></text>
+  <text class="m" y="152" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#7E94A6">$ </tspan><tspan x="328.4" textLength="86.4" fill="#EAF2F8">pyodidarian </tspan><tspan x="414.8" textLength="108" fill="#E9C46A">acquire-package</tspan><tspan x="522.8" textLength="57.6" fill="#A8D5BA"> seaborn</tspan></text>
+  <text class="m" y="212" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#7E94A6">$ </tspan><tspan x="328.4" textLength="86.4" fill="#EAF2F8">pyodidarian </tspan><tspan x="414.8" textLength="28.8" fill="#E9C46A">bind</tspan></text>
+  <text class="m" y="272" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#7E94A6">$ </tspan><tspan x="328.4" textLength="86.4" fill="#EAF2F8">pyodidarian </tspan><tspan x="414.8" textLength="86.4" fill="#E9C46A">reading-room</tspan><tspan x="501.2" textLength="57.6" fill="#A8D5BA"> --watch</tspan></text>
+  <text class="m" y="332" font-size="12" xml:space="preserve"><tspan x="314" textLength="14.4" fill="#7E94A6">$ </tspan><tspan x="328.4" textLength="86.4" fill="#EAF2F8">pyodidarian </tspan><tspan x="414.8" textLength="144" fill="#E9C46A">circulate-via-github</tspan></text>
 
   <!-- notes, set right against the session so each sits next to its line -->
-  <text class="s" x="228" y="74.5" font-size="14" fill="#2A2620" font-weight="600" text-anchor="end">Start a collection</text>
-  <text class="s" x="228" y="92.5" font-size="12.5" fill="#6E6656" text-anchor="end">_pyodidarian.yml, starter files</text>
-  <text class="s" x="228" y="134.5" font-size="14" fill="#2A2620" font-weight="600" text-anchor="end">Add a package</text>
-  <text class="s" x="228" y="152.5" font-size="12.5" fill="#6E6656" text-anchor="end">checked against Pyodide first</text>
-  <text class="s" x="228" y="194.5" font-size="14" fill="#2A2620" font-weight="600" text-anchor="end">Build the site</text>
-  <text class="s" x="228" y="212.5" font-size="12.5" fill="#6E6656" text-anchor="end">everything lands in _site/</text>
-  <text class="s" x="228" y="254.5" font-size="14" fill="#2A2620" font-weight="600" text-anchor="end">Preview it</text>
-  <text class="s" x="228" y="272.5" font-size="12.5" fill="#6E6656" text-anchor="end">rebuilds as you edit</text>
-  <text class="s" x="228" y="314.5" font-size="14" fill="#2A2620" font-weight="600" text-anchor="end">Publish it</text>
-  <text class="s" x="228" y="332.5" font-size="12.5" fill="#6E6656" text-anchor="end">a GitHub Pages workflow</text>
+  <text class="s" x="228" y="74.5" font-size="14" fill="#10263A" font-weight="600" text-anchor="end">Start a collection</text>
+  <text class="s" x="228" y="92.5" font-size="12.5" fill="#52677A" text-anchor="end">_pyodidarian.yml, starter files</text>
+  <text class="s" x="228" y="134.5" font-size="14" fill="#10263A" font-weight="600" text-anchor="end">Add a package</text>
+  <text class="s" x="228" y="152.5" font-size="12.5" fill="#52677A" text-anchor="end">checked against Pyodide first</text>
+  <text class="s" x="228" y="194.5" font-size="14" fill="#10263A" font-weight="600" text-anchor="end">Build the site</text>
+  <text class="s" x="228" y="212.5" font-size="12.5" fill="#52677A" text-anchor="end">everything lands in _site/</text>
+  <text class="s" x="228" y="254.5" font-size="14" fill="#10263A" font-weight="600" text-anchor="end">Preview it</text>
+  <text class="s" x="228" y="272.5" font-size="12.5" fill="#52677A" text-anchor="end">rebuilds as you edit</text>
+  <text class="s" x="228" y="314.5" font-size="14" fill="#10263A" font-weight="600" text-anchor="end">Publish it</text>
+  <text class="s" x="228" y="332.5" font-size="12.5" fill="#52677A" text-anchor="end">a GitHub Pages workflow</text>
 
   <!-- leaders: one bend column, one drop, ending at the command -->
-  <path d="M246,69.5 L260,69.5 Q266,69.5 266,75.5 L266,81.5 Q266,87.5 272,87.5 L307,87.5" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
-  <circle cx="246" cy="69.5" r="10" fill="#B84130"/>
+  <path d="M246,69.5 L260,69.5 Q266,69.5 266,75.5 L266,81.5 Q266,87.5 272,87.5 L307,87.5" fill="none" stroke="#5AA0D2" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="246" cy="69.5" r="10" fill="#27679B"/>
   <text class="s" x="246" y="73.5" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
-  <path d="M246,129.5 L260,129.5 Q266,129.5 266,135.5 L266,141.5 Q266,147.5 272,147.5 L307,147.5" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
-  <circle cx="246" cy="129.5" r="10" fill="#B84130"/>
+  <path d="M246,129.5 L260,129.5 Q266,129.5 266,135.5 L266,141.5 Q266,147.5 272,147.5 L307,147.5" fill="none" stroke="#5AA0D2" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="246" cy="129.5" r="10" fill="#27679B"/>
   <text class="s" x="246" y="133.5" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
-  <path d="M246,189.5 L260,189.5 Q266,189.5 266,195.5 L266,201.5 Q266,207.5 272,207.5 L307,207.5" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
-  <circle cx="246" cy="189.5" r="10" fill="#B84130"/>
+  <path d="M246,189.5 L260,189.5 Q266,189.5 266,195.5 L266,201.5 Q266,207.5 272,207.5 L307,207.5" fill="none" stroke="#5AA0D2" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="246" cy="189.5" r="10" fill="#27679B"/>
   <text class="s" x="246" y="193.5" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
-  <path d="M246,249.5 L260,249.5 Q266,249.5 266,255.5 L266,261.5 Q266,267.5 272,267.5 L307,267.5" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
-  <circle cx="246" cy="249.5" r="10" fill="#B84130"/>
+  <path d="M246,249.5 L260,249.5 Q266,249.5 266,255.5 L266,261.5 Q266,267.5 272,267.5 L307,267.5" fill="none" stroke="#5AA0D2" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="246" cy="249.5" r="10" fill="#27679B"/>
   <text class="s" x="246" y="253.5" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
-  <path d="M246,309.5 L260,309.5 Q266,309.5 266,315.5 L266,321.5 Q266,327.5 272,327.5 L307,327.5" fill="none" stroke="#C8503C" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
-  <circle cx="246" cy="309.5" r="10" fill="#B84130"/>
+  <path d="M246,309.5 L260,309.5 Q266,309.5 266,315.5 L266,321.5 Q266,327.5 272,327.5 L307,327.5" fill="none" stroke="#5AA0D2" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="246" cy="309.5" r="10" fill="#27679B"/>
   <text class="s" x="246" y="313.5" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
 </svg>

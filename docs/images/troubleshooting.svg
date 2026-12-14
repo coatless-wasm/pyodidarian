@@ -2,62 +2,62 @@
   <title id="t">Where problems show up, and what to do</title>
   <desc id="d">A ledger of four common problems, each row pairing where it happens and the message you see with what to do. Adding a package: acquire-package cannot satisfy psycopg2 because PyPI has no pure-Python or Pyodide wheel for it, so the package has no build for the browser. Building: bind says repl.auto-run names app.py, which is not one of the included files, so add it to files.include; and bind --locked says pylock.pyodidarian.toml is out of date, so run bind without --locked and commit the lock. After deploying, in the browser: the terminal says Ctrl+C cannot stop a busy loop, because the host sends no isolation headers, and Restart Python stops a loop.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
-  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B84130"/></marker></defs>
-  <rect x="0.5" y="0.5" width="719" height="489" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#27679B"/></marker></defs>
+  <rect x="0.5" y="0.5" width="719" height="489" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
 
   <!-- column heads -->
-  <text class="s" x="24" y="36" font-size="12.5" fill="#6E6656" font-weight="600">Where</text>
-  <text class="s" x="158" y="36" font-size="12.5" fill="#6E6656" font-weight="600">You see</text>
-  <text class="s" x="502" y="36" font-size="12.5" fill="#6E6656" font-weight="600">Do this</text>
-  <path d="M24,46 H696" fill="none" stroke="#DED8CA" stroke-width="1"/>
+  <text class="s" x="24" y="36" font-size="12.5" fill="#52677A" font-weight="600">Where</text>
+  <text class="s" x="158" y="36" font-size="12.5" fill="#52677A" font-weight="600">You see</text>
+  <text class="s" x="502" y="36" font-size="12.5" fill="#52677A" font-weight="600">Do this</text>
+  <path d="M24,46 H696" fill="none" stroke="#CFDCE5" stroke-width="1"/>
 
   <!-- No build for the browser -->
-  <text class="s" x="24" y="86" font-size="13" fill="#2A2620" font-weight="700">Adding a package</text>
-  <text class="s" x="24" y="104" font-size="12" fill="#6E6656">in your terminal</text>
-  <rect x="158" y="58" width="310" height="92" rx="8" fill="#2A2620"/>
-  <text class="m" x="172" y="85" font-size="10" fill="#8B8477" textLength="228">$ pyodidarian acquire-package psycopg2</text>
+  <text class="s" x="24" y="86" font-size="13" fill="#10263A" font-weight="700">Adding a package</text>
+  <text class="s" x="24" y="104" font-size="12" fill="#52677A">in your terminal</text>
+  <rect x="158" y="58" width="310" height="92" rx="8" fill="#10263A"/>
+  <text class="m" x="172" y="85" font-size="10" fill="#7E94A6" textLength="228">$ pyodidarian acquire-package psycopg2</text>
   <text class="m" x="172" y="100" font-size="10" fill="#F2A08F" textLength="282">✗ cannot satisfy psycopg2 (requested): PyPI has</text>
   <text class="m" x="172" y="115" font-size="10" fill="#F2A08F" textLength="228" xml:space="preserve">  59 matching releases but none with a</text>
   <text class="m" x="172" y="130" font-size="10" fill="#F2A08F" textLength="264" xml:space="preserve">  pure-Python or cp314-pyemscripten… wheel …</text>
-  <path d="M476,104.0 H492" fill="none" stroke="#B84130" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
-  <text class="s" x="502" y="92" font-size="13" fill="#2A2620" font-weight="600">No build for the browser</text>
-  <text class="s" x="502" y="109" font-size="12" fill="#6E6656">Compiled code needs a Pyodide</text>
-  <text class="s" x="502" y="125" font-size="12" fill="#6E6656">build. Try check-inventory.</text>
+  <path d="M476,104.0 H492" fill="none" stroke="#27679B" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
+  <text class="s" x="502" y="92" font-size="13" fill="#10263A" font-weight="600">No build for the browser</text>
+  <text class="s" x="502" y="109" font-size="12" fill="#52677A">Compiled code needs a Pyodide</text>
+  <text class="s" x="502" y="125" font-size="12" fill="#52677A">build. Try check-inventory.</text>
 
   <!-- The file is not bundled -->
-  <text class="s" x="24" y="196" font-size="13" fill="#2A2620" font-weight="700">Building</text>
-  <text class="s" x="24" y="214" font-size="12" fill="#6E6656">in your terminal</text>
-  <rect x="158" y="168" width="310" height="92" rx="8" fill="#2A2620"/>
-  <text class="m" x="172" y="187.5" font-size="10" fill="#8B8477" textLength="108">$ pyodidarian bind</text>
+  <text class="s" x="24" y="196" font-size="13" fill="#10263A" font-weight="700">Building</text>
+  <text class="s" x="24" y="214" font-size="12" fill="#52677A">in your terminal</text>
+  <rect x="158" y="168" width="310" height="92" rx="8" fill="#10263A"/>
+  <text class="m" x="172" y="187.5" font-size="10" fill="#7E94A6" textLength="108">$ pyodidarian bind</text>
   <text class="m" x="172" y="202.5" font-size="10" fill="#F2A08F" textLength="204">✗ _pyodidarian.yml has 2 problems:</text>
   <text class="m" x="172" y="217.5" font-size="10" fill="#F2A08F" textLength="276" xml:space="preserve">  - `repl.auto-run` names app.py, which is not</text>
   <text class="m" x="172" y="232.5" font-size="10" fill="#F2A08F" textLength="174" xml:space="preserve">    one of the included files</text>
   <text class="m" x="172" y="247.5" font-size="10" fill="#F2A08F" textLength="174" xml:space="preserve">  - the included files are: …</text>
-  <path d="M476,214.0 H492" fill="none" stroke="#B84130" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
-  <text class="s" x="502" y="210" font-size="13" fill="#2A2620" font-weight="600">The file is not bundled</text>
-  <text class="s" x="502" y="227" font-size="12" fill="#6E6656">Add it to files.include</text>
+  <path d="M476,214.0 H492" fill="none" stroke="#27679B" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
+  <text class="s" x="502" y="210" font-size="13" fill="#10263A" font-weight="600">The file is not bundled</text>
+  <text class="s" x="502" y="227" font-size="12" fill="#52677A">Add it to files.include</text>
 
   <!-- The lock is stale -->
-  <rect x="158" y="270" width="310" height="92" rx="8" fill="#2A2620"/>
-  <text class="m" x="172" y="304.5" font-size="10" fill="#8B8477" textLength="162">$ pyodidarian bind --locked</text>
-  <text class="m" x="172" y="319.5" font-size="10" fill="#BFB6A5" textLength="258">• Building fuel-economy (Pyodide …, online)</text>
+  <rect x="158" y="270" width="310" height="92" rx="8" fill="#10263A"/>
+  <text class="m" x="172" y="304.5" font-size="10" fill="#7E94A6" textLength="162">$ pyodidarian bind --locked</text>
+  <text class="m" x="172" y="319.5" font-size="10" fill="#AFC0CD" textLength="258">• Building fuel-economy (Pyodide …, online)</text>
   <text class="m" x="172" y="334.5" font-size="10" fill="#F2A08F" textLength="258">✗ pylock.pyodidarian.toml is out of date: …</text>
-  <path d="M476,316.0 H492" fill="none" stroke="#B84130" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
-  <text class="s" x="502" y="304" font-size="13" fill="#2A2620" font-weight="600">The lock is stale</text>
-  <text class="s" x="502" y="321" font-size="12" fill="#6E6656">Run bind without --locked,</text>
-  <text class="s" x="502" y="337" font-size="12" fill="#6E6656">then commit the lock</text>
+  <path d="M476,316.0 H492" fill="none" stroke="#27679B" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
+  <text class="s" x="502" y="304" font-size="13" fill="#10263A" font-weight="600">The lock is stale</text>
+  <text class="s" x="502" y="321" font-size="12" fill="#52677A">Run bind without --locked,</text>
+  <text class="s" x="502" y="337" font-size="12" fill="#52677A">then commit the lock</text>
 
   <!-- No isolation headers -->
-  <text class="s" x="24" y="408" font-size="13" fill="#2A2620" font-weight="700">After deploying</text>
-  <text class="s" x="24" y="426" font-size="12" fill="#6E6656">in the browser</text>
+  <text class="s" x="24" y="408" font-size="13" fill="#10263A" font-weight="700">After deploying</text>
+  <text class="s" x="24" y="426" font-size="12" fill="#52677A">in the browser</text>
   <rect x="158" y="380" width="310" height="92" rx="8" fill="#FFFFFF" stroke="#DDDDDD" stroke-width="1"/>
   <text class="m" x="172" y="422" font-size="10" fill="#111111" textLength="264">Ctrl+C cannot stop a busy loop on this page;</text>
   <text class="m" x="172" y="437" font-size="10" fill="#111111" textLength="264">press Restart above the console to stop one.</text>
-  <path d="M476,426.0 H492" fill="none" stroke="#B84130" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
-  <text class="s" x="502" y="414" font-size="13" fill="#2A2620" font-weight="600">No isolation headers</text>
-  <text class="s" x="502" y="431" font-size="12" fill="#6E6656">GitHub Pages cannot send them.</text>
-  <text class="s" x="502" y="447" font-size="12" fill="#6E6656">Restart Python stops a loop.</text>
+  <path d="M476,426.0 H492" fill="none" stroke="#27679B" stroke-width="1.6" stroke-linecap="round" marker-end="url(#a)"/>
+  <text class="s" x="502" y="414" font-size="13" fill="#10263A" font-weight="600">No isolation headers</text>
+  <text class="s" x="502" y="431" font-size="12" fill="#52677A">GitHub Pages cannot send them.</text>
+  <text class="s" x="502" y="447" font-size="12" fill="#52677A">Restart Python stops a loop.</text>
 
   <!-- the two building rows share one heading -->
-  <path d="M148,172 V358" fill="none" stroke="#DED8CA" stroke-width="2" stroke-linecap="round"/>
+  <path d="M148,172 V358" fill="none" stroke="#CFDCE5" stroke-width="2" stroke-linecap="round"/>
 </svg>

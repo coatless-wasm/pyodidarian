@@ -2,57 +2,57 @@
   <title id="t">Where a site's packages come from</title>
   <desc id="d">Three sources feed one site. The Pyodide distribution is a shelf of packages built for the browser, compiled ones such as numpy, pandas and matplotlib among them. PyPI is a second shelf, for packages with a pure-Python wheel such as tabulate. A local package or one from GitHub is first built into a pure-Python wheel by uv or pip. Every package ends up pinned in pylock.pyodidarian.toml and is installed when the page opens.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
-  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B84130"/></marker></defs>
-  <rect x="0.5" y="0.5" width="719" height="445" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#27679B"/></marker></defs>
+  <rect x="0.5" y="0.5" width="719" height="445" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
 
   <!-- the Pyodide distribution: packages built for the browser -->
-  <polygon points="227.4,68 357.3,143 357.3,153 227.4,78" fill="#DFD2B6"/>
-  <polygon points="357.3,143 391.9,123 391.9,133 357.3,153" fill="#CDBE9E"/>
-  <polygon points="262,48 391.9,123 357.3,143 227.4,68" fill="#F1E8D4"/>
-  <polygon points="236,39 243.8,43.5 243.8,73.5 236,69" fill="#B84130"/>
-  <polygon points="243.8,43.5 271.5,27.5 271.5,57.5 243.8,73.5" fill="#8F3222"/>
-  <polygon points="263.7,23 271.5,27.5 243.8,43.5 236,39" fill="#E3A08F"/>
-  <polygon points="244.7,48 252.5,52.5 252.5,78.5 244.7,74" fill="#62291F"/>
-  <polygon points="252.5,52.5 280.2,36.5 280.2,62.5 252.5,78.5" fill="#4A1F17"/>
-  <polygon points="272.4,32 280.2,36.5 252.5,52.5 244.7,48" fill="#A86A5C"/>
+  <polygon points="227.4,68 357.3,143 357.3,153 227.4,78" fill="#C6D7E2"/>
+  <polygon points="357.3,143 391.9,123 391.9,133 357.3,153" fill="#A9C0D0"/>
+  <polygon points="262,48 391.9,123 357.3,143 227.4,68" fill="#E6EFF5"/>
+  <polygon points="236,39 243.8,43.5 243.8,73.5 236,69" fill="#27679B"/>
+  <polygon points="243.8,43.5 271.5,27.5 271.5,57.5 243.8,73.5" fill="#1C4E75"/>
+  <polygon points="263.7,23 271.5,27.5 243.8,43.5 236,39" fill="#8DB9D8"/>
+  <polygon points="244.7,48 252.5,52.5 252.5,78.5 244.7,74" fill="#173A56"/>
+  <polygon points="252.5,52.5 280.2,36.5 280.2,62.5 252.5,78.5" fill="#0F2739"/>
+  <polygon points="272.4,32 280.2,36.5 252.5,52.5 244.7,48" fill="#5E86A3"/>
   <polygon points="253.3,45 261.1,49.5 261.1,83.5 253.3,79" fill="#D9A441"/>
   <polygon points="261.1,49.5 288.8,33.5 288.8,67.5 261.1,83.5" fill="#B8862F"/>
   <polygon points="281.1,29 288.8,33.5 261.1,49.5 253.3,45" fill="#F3DC9E"/>
-  <polygon points="262,56 269.8,60.5 269.8,88.5 262,84" fill="#B84130"/>
-  <polygon points="269.8,60.5 297.5,44.5 297.5,72.5 269.8,88.5" fill="#8F3222"/>
-  <polygon points="289.7,40 297.5,44.5 269.8,60.5 262,56" fill="#E3A08F"/>
-  <polygon points="270.7,65 278.5,69.5 278.5,93.5 270.7,89" fill="#62291F"/>
-  <polygon points="278.5,69.5 306.2,53.5 306.2,77.5 278.5,93.5" fill="#4A1F17"/>
-  <polygon points="298.4,49 306.2,53.5 278.5,69.5 270.7,65" fill="#A86A5C"/>
+  <polygon points="262,56 269.8,60.5 269.8,88.5 262,84" fill="#27679B"/>
+  <polygon points="269.8,60.5 297.5,44.5 297.5,72.5 269.8,88.5" fill="#1C4E75"/>
+  <polygon points="289.7,40 297.5,44.5 269.8,60.5 262,56" fill="#8DB9D8"/>
+  <polygon points="270.7,65 278.5,69.5 278.5,93.5 270.7,89" fill="#173A56"/>
+  <polygon points="278.5,69.5 306.2,53.5 306.2,77.5 278.5,93.5" fill="#0F2739"/>
+  <polygon points="298.4,49 306.2,53.5 278.5,69.5 270.7,65" fill="#5E86A3"/>
   <polygon points="279.3,62 287.1,66.5 287.1,98.5 279.3,94" fill="#D9A441"/>
   <polygon points="287.1,66.5 314.8,50.5 314.8,82.5 287.1,98.5" fill="#B8862F"/>
   <polygon points="307,46 314.8,50.5 287.1,66.5 279.3,62" fill="#F3DC9E"/>
-  <polygon points="288,72 295.8,76.5 295.8,103.5 288,99" fill="#B84130"/>
-  <polygon points="295.8,76.5 323.5,60.5 323.5,87.5 295.8,103.5" fill="#8F3222"/>
-  <polygon points="315.7,56 323.5,60.5 295.8,76.5 288,72" fill="#E3A08F"/>
-  <polygon points="296.6,74 304.4,78.5 304.4,108.5 296.6,104" fill="#62291F"/>
-  <polygon points="304.4,78.5 332.1,62.5 332.1,92.5 304.4,108.5" fill="#4A1F17"/>
-  <polygon points="324.4,58 332.1,62.5 304.4,78.5 296.6,74" fill="#A86A5C"/>
+  <polygon points="288,72 295.8,76.5 295.8,103.5 288,99" fill="#27679B"/>
+  <polygon points="295.8,76.5 323.5,60.5 323.5,87.5 295.8,103.5" fill="#1C4E75"/>
+  <polygon points="315.7,56 323.5,60.5 295.8,76.5 288,72" fill="#8DB9D8"/>
+  <polygon points="296.6,74 304.4,78.5 304.4,108.5 296.6,104" fill="#173A56"/>
+  <polygon points="304.4,78.5 332.1,62.5 332.1,92.5 304.4,108.5" fill="#0F2739"/>
+  <polygon points="324.4,58 332.1,62.5 304.4,78.5 296.6,74" fill="#5E86A3"/>
   <polygon points="305.3,84 313.1,88.5 313.1,113.5 305.3,109" fill="#D9A441"/>
   <polygon points="313.1,88.5 340.8,72.5 340.8,97.5 313.1,113.5" fill="#B8862F"/>
   <polygon points="333,68 340.8,72.5 313.1,88.5 305.3,84" fill="#F3DC9E"/>
-  <polygon points="314,81 321.8,85.5 321.8,118.5 314,114" fill="#B84130"/>
-  <polygon points="321.8,85.5 349.5,69.5 349.5,102.5 321.8,118.5" fill="#8F3222"/>
-  <polygon points="341.7,65 349.5,69.5 321.8,85.5 314,81" fill="#E3A08F"/>
-  <polygon points="322.6,90 330.4,94.5 330.4,123.5 322.6,119" fill="#62291F"/>
-  <polygon points="330.4,94.5 358.1,78.5 358.1,107.5 330.4,123.5" fill="#4A1F17"/>
-  <polygon points="350.3,74 358.1,78.5 330.4,94.5 322.6,90" fill="#A86A5C"/>
+  <polygon points="314,81 321.8,85.5 321.8,118.5 314,114" fill="#27679B"/>
+  <polygon points="321.8,85.5 349.5,69.5 349.5,102.5 321.8,118.5" fill="#1C4E75"/>
+  <polygon points="341.7,65 349.5,69.5 321.8,85.5 314,81" fill="#8DB9D8"/>
+  <polygon points="322.6,90 330.4,94.5 330.4,123.5 322.6,119" fill="#173A56"/>
+  <polygon points="330.4,94.5 358.1,78.5 358.1,107.5 330.4,123.5" fill="#0F2739"/>
+  <polygon points="350.3,74 358.1,78.5 330.4,94.5 322.6,90" fill="#5E86A3"/>
   <polygon points="331.3,98 339.1,102.5 339.1,128.5 331.3,124" fill="#D9A441"/>
   <polygon points="339.1,102.5 366.8,86.5 366.8,112.5 339.1,128.5" fill="#B8862F"/>
   <polygon points="359,82 366.8,86.5 339.1,102.5 331.3,98" fill="#F3DC9E"/>
-  <polygon points="339.9,98 347.7,102.5 347.7,133.5 339.9,129" fill="#B84130"/>
-  <polygon points="347.7,102.5 375.4,86.5 375.4,117.5 347.7,133.5" fill="#8F3222"/>
-  <polygon points="367.7,82 375.4,86.5 347.7,102.5 339.9,98" fill="#E3A08F"/>
+  <polygon points="339.9,98 347.7,102.5 347.7,133.5 339.9,129" fill="#27679B"/>
+  <polygon points="347.7,102.5 375.4,86.5 375.4,117.5 347.7,133.5" fill="#1C4E75"/>
+  <polygon points="367.7,82 375.4,86.5 347.7,102.5 339.9,98" fill="#8DB9D8"/>
 
   <!-- PyPI: pure-Python wheels -->
-  <polygon points="227.4,174 331.3,234 331.3,244 227.4,184" fill="#DFD2B6"/>
-  <polygon points="331.3,234 365.9,214 365.9,224 331.3,244" fill="#CDBE9E"/>
-  <polygon points="262,154 365.9,214 331.3,234 227.4,174" fill="#F1E8D4"/>
+  <polygon points="227.4,174 331.3,234 331.3,244 227.4,184" fill="#C6D7E2"/>
+  <polygon points="331.3,234 365.9,214 365.9,224 331.3,244" fill="#A9C0D0"/>
+  <polygon points="262,154 365.9,214 331.3,234 227.4,174" fill="#E6EFF5"/>
   <polygon points="236,149 243.8,153.5 243.8,179.5 236,175" fill="#4A6B5A"/>
   <polygon points="243.8,153.5 271.5,137.5 271.5,163.5 243.8,179.5" fill="#3A5647"/>
   <polygon points="263.7,133 271.5,137.5 243.8,153.5 236,149" fill="#A9C2B2"/>
@@ -89,9 +89,9 @@
   <polygon points="259.5,306 294.1,286 294.1,314 259.5,334" fill="#B8862F"/>
   <polygon points="256,264 294.1,286 259.5,306 221.4,284" fill="#F0D58C"/>
   <polygon points="252.5,270 266.4,278 266.4,273 252.5,265" fill="#D9A441"/>
-  <polygon points="223.1,353 256,372 256,404 223.1,385" fill="#6E6656"/>
-  <polygon points="256,372 288.9,353 288.9,385 256,404" fill="#575042"/>
-  <polygon points="256,334 288.9,353 256,372 223.1,353" fill="#A39A89"/>
+  <polygon points="223.1,353 256,372 256,404 223.1,385" fill="#52677A"/>
+  <polygon points="256,372 288.9,353 288.9,385 256,404" fill="#3E5568"/>
+  <polygon points="256,334 288.9,353 256,372 223.1,353" fill="#96A8B7"/>
 
   <!-- uv or pip builds them into a wheel -->
   <polygon points="385.9,308 446.5,343 446.5,383 385.9,348" fill="#3E5C76"/>
@@ -107,12 +107,12 @@
   <polygon points="553.5,214 648.8,269 648.8,279 553.5,224" fill="#B9CDBF"/>
   <polygon points="648.8,269 697.3,241 697.3,251 648.8,279" fill="#9DB5A5"/>
   <polygon points="602,186 697.3,241 648.8,269 553.5,214" fill="#E4EDE7"/>
-  <polygon points="562.2,185 570,189.5 570,219.5 562.2,215" fill="#B84130"/>
-  <polygon points="570,189.5 611.5,165.5 611.5,195.5 570,219.5" fill="#8F3222"/>
-  <polygon points="603.7,161 611.5,165.5 570,189.5 562.2,185" fill="#E3A08F"/>
-  <polygon points="570.8,194 578.6,198.5 578.6,224.5 570.8,220" fill="#62291F"/>
-  <polygon points="578.6,198.5 620.2,174.5 620.2,200.5 578.6,224.5" fill="#4A1F17"/>
-  <polygon points="612.4,170 620.2,174.5 578.6,198.5 570.8,194" fill="#A86A5C"/>
+  <polygon points="562.2,185 570,189.5 570,219.5 562.2,215" fill="#27679B"/>
+  <polygon points="570,189.5 611.5,165.5 611.5,195.5 570,219.5" fill="#1C4E75"/>
+  <polygon points="603.7,161 611.5,165.5 570,189.5 562.2,185" fill="#8DB9D8"/>
+  <polygon points="570.8,194 578.6,198.5 578.6,224.5 570.8,220" fill="#173A56"/>
+  <polygon points="578.6,198.5 620.2,174.5 620.2,200.5 578.6,224.5" fill="#0F2739"/>
+  <polygon points="612.4,170 620.2,174.5 578.6,198.5 570.8,194" fill="#5E86A3"/>
   <polygon points="579.5,191 587.3,195.5 587.3,229.5 579.5,225" fill="#D9A441"/>
   <polygon points="587.3,195.5 628.8,171.5 628.8,205.5 587.3,229.5" fill="#B8862F"/>
   <polygon points="621.1,167 628.8,171.5 587.3,195.5 579.5,191" fill="#F3DC9E"/>
@@ -122,12 +122,12 @@
   <polygon points="596.8,203 604.6,207.5 604.6,239.5 596.8,235" fill="#3E5C76"/>
   <polygon points="604.6,207.5 646.2,183.5 646.2,215.5 604.6,239.5" fill="#2E4659"/>
   <polygon points="638.4,179 646.2,183.5 604.6,207.5 596.8,203" fill="#A9BFD4"/>
-  <polygon points="605.5,213 613.3,217.5 613.3,244.5 605.5,240" fill="#B84130"/>
-  <polygon points="613.3,217.5 654.8,193.5 654.8,220.5 613.3,244.5" fill="#8F3222"/>
-  <polygon points="647,189 654.8,193.5 613.3,217.5 605.5,213" fill="#E3A08F"/>
-  <polygon points="614.1,212 621.9,216.5 621.9,249.5 614.1,245" fill="#62291F"/>
-  <polygon points="621.9,216.5 663.5,192.5 663.5,225.5 621.9,249.5" fill="#4A1F17"/>
-  <polygon points="655.7,188 663.5,192.5 621.9,216.5 614.1,212" fill="#A86A5C"/>
+  <polygon points="605.5,213 613.3,217.5 613.3,244.5 605.5,240" fill="#27679B"/>
+  <polygon points="613.3,217.5 654.8,193.5 654.8,220.5 613.3,244.5" fill="#1C4E75"/>
+  <polygon points="647,189 654.8,193.5 613.3,217.5 605.5,213" fill="#8DB9D8"/>
+  <polygon points="614.1,212 621.9,216.5 621.9,249.5 614.1,245" fill="#173A56"/>
+  <polygon points="621.9,216.5 663.5,192.5 663.5,225.5 621.9,249.5" fill="#0F2739"/>
+  <polygon points="655.7,188 663.5,192.5 621.9,216.5 614.1,212" fill="#5E86A3"/>
   <polygon points="622.8,221 630.6,225.5 630.6,254.5 622.8,250" fill="#D9A441"/>
   <polygon points="630.6,225.5 672.1,201.5 672.1,230.5 630.6,254.5" fill="#B8862F"/>
   <polygon points="664.4,197 672.1,201.5 630.6,225.5 622.8,221" fill="#F3DC9E"/>
@@ -136,31 +136,31 @@
   <polygon points="673,205 680.8,209.5 639.2,233.5 631.4,229" fill="#A9C2B2"/>
 
   <!-- arrows: three sources join on one line into the site -->
-  <path d="M391.9,128 L510,128 Q520,128 520,138 L520,209 Q520,219 530,219 L552.5,219" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
-  <path d="M365.9,219.0 H541.5" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M484.6,343 L510,343 Q520,343 520,333 L520,229 Q520,219 530,219 L541.5,219" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M294.1,300 L332,300 Q340,300 340,308 L340,312 Q340,320 348,320 L384.9,320" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
-  <path d="M288.9,369 L332,369 Q340,369 340,361 L340,344.8 Q340,336.8 348,336.8 L384.9,336.8" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
-  <circle cx="391.9" cy="128" r="2.6" fill="#B84130"/>
-  <circle cx="365.9" cy="219" r="2.6" fill="#B84130"/>
-  <circle cx="484.6" cy="343" r="2.6" fill="#B84130"/>
-  <circle cx="294.1" cy="300" r="2.6" fill="#B84130"/>
-  <circle cx="288.9" cy="369" r="2.6" fill="#B84130"/>
+  <path d="M391.9,128 L510,128 Q520,128 520,138 L520,209 Q520,219 530,219 L552.5,219" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+  <path d="M365.9,219.0 H541.5" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M484.6,343 L510,343 Q520,343 520,333 L520,229 Q520,219 530,219 L541.5,219" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M294.1,300 L332,300 Q340,300 340,308 L340,312 Q340,320 348,320 L384.9,320" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+  <path d="M288.9,369 L332,369 Q340,369 340,361 L340,344.8 Q340,336.8 348,336.8 L384.9,336.8" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+  <circle cx="391.9" cy="128" r="2.6" fill="#27679B"/>
+  <circle cx="365.9" cy="219" r="2.6" fill="#27679B"/>
+  <circle cx="484.6" cy="343" r="2.6" fill="#27679B"/>
+  <circle cx="294.1" cy="300" r="2.6" fill="#27679B"/>
+  <circle cx="288.9" cy="369" r="2.6" fill="#27679B"/>
 
   <!-- labels, left-aligned -->
-  <text class="s" x="24" y="58" font-size="15" fill="#2A2620" font-weight="700">Pyodide distribution</text>
-  <text class="s" x="24" y="78" font-size="12.5" fill="#6E6656">built for the browser</text>
-  <text class="m" x="24" y="96" font-size="12.5" fill="#6E6656" textLength="187.5">numpy, pandas, matplotlib</text>
-  <text class="s" x="24" y="164" font-size="15" fill="#2A2620" font-weight="700">PyPI</text>
-  <text class="s" x="24" y="184" font-size="12.5" fill="#6E6656">pure-Python wheels</text>
-  <text class="m" x="24" y="202" font-size="12.5" fill="#6E6656" textLength="60">tabulate</text>
-  <text class="s" x="24" y="312" font-size="15" fill="#2A2620" font-weight="700">Local and GitHub</text>
-  <text class="m" x="24" y="332" font-size="12.5" fill="#6E6656" textLength="52.5">./mypkg</text>
-  <text class="m" x="24" y="350" font-size="12.5" fill="#6E6656" textLength="105">user/repo@v1.2</text>
-  <text class="s" x="379.9" y="407" font-size="15" fill="#2A2620" font-weight="700">uv or pip</text>
-  <text class="s" x="379.9" y="427" font-size="12.5" fill="#6E6656">builds a pure-Python wheel</text>
-  <text class="s" x="538" y="305" font-size="15" fill="#2A2620" font-weight="700">Your site's packages</text>
-  <text class="s" x="538" y="325" font-size="12.5" fill="#6E6656">pinned in the lock,</text>
-  <text class="s" x="538" y="343" font-size="12.5" fill="#6E6656">installed when the</text>
-  <text class="s" x="538" y="361" font-size="12.5" fill="#6E6656">page opens</text>
+  <text class="s" x="24" y="58" font-size="15" fill="#10263A" font-weight="700">Pyodide distribution</text>
+  <text class="s" x="24" y="78" font-size="12.5" fill="#52677A">built for the browser</text>
+  <text class="m" x="24" y="96" font-size="12.5" fill="#52677A" textLength="187.5">numpy, pandas, matplotlib</text>
+  <text class="s" x="24" y="164" font-size="15" fill="#10263A" font-weight="700">PyPI</text>
+  <text class="s" x="24" y="184" font-size="12.5" fill="#52677A">pure-Python wheels</text>
+  <text class="m" x="24" y="202" font-size="12.5" fill="#52677A" textLength="60">tabulate</text>
+  <text class="s" x="24" y="312" font-size="15" fill="#10263A" font-weight="700">Local and GitHub</text>
+  <text class="m" x="24" y="332" font-size="12.5" fill="#52677A" textLength="52.5">./mypkg</text>
+  <text class="m" x="24" y="350" font-size="12.5" fill="#52677A" textLength="105">user/repo@v1.2</text>
+  <text class="s" x="379.9" y="407" font-size="15" fill="#10263A" font-weight="700">uv or pip</text>
+  <text class="s" x="379.9" y="427" font-size="12.5" fill="#52677A">builds a pure-Python wheel</text>
+  <text class="s" x="538" y="305" font-size="15" fill="#10263A" font-weight="700">Your site's packages</text>
+  <text class="s" x="538" y="325" font-size="12.5" fill="#52677A">pinned in the lock,</text>
+  <text class="s" x="538" y="343" font-size="12.5" fill="#52677A">installed when the</text>
+  <text class="s" x="538" y="361" font-size="12.5" fill="#52677A">page opens</text>
 </svg>

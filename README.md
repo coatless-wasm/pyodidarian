@@ -1,4 +1,4 @@
-# pyodidarian
+# pyodidarian <a href="https://coatless-wasm.github.io/pyodidarian/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/coatless-wasm/pyodidarian/main/docs/images/pyodidarian-logo-dark-animated.svg"><img src="https://raw.githubusercontent.com/coatless-wasm/pyodidarian/main/docs/images/pyodidarian-logo-light-animated.svg" align="right" height="139" alt="pyodidarian website"></picture></a>
 
 pyodidarian turns Python files, data and a list of packages into a static website where
 Python runs in the visitor's browser, on [Pyodide](https://pyodide.org). Visitors get an
@@ -6,6 +6,8 @@ editor, a terminal, your files and your plots, with nothing to install. Nothing 
 server, so any static host will do.
 
 Try the [live demo](https://coatless-wasm.github.io/pyodidarian/demo/).
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/coatless-wasm/pyodidarian/main/docs/images/hero-dark.svg"><img src="https://raw.githubusercontent.com/coatless-wasm/pyodidarian/main/docs/images/hero-light.svg" alt="An open pop-up book. On the left page stand paper cut-outs of your files: analysis.py, sales.csv and _pyodidarian.yml. On the right page stands a browser window with a live Python session: an editor, a terminal, your files and a bar chart of revenue by region. A gold ribbon across the fold, pointing from the files to the page, reads pyodidarian bind. Readers need nothing installed, and any static host will do." width="100%"></picture>
 
 ## Install
 

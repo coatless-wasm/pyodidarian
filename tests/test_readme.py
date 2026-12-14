@@ -3,7 +3,9 @@
 import re
 from pathlib import Path
 
-README = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[1]
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+RAW = "https://raw.githubusercontent.com/coatless-wasm/pyodidarian/main/"
 
 
 def test_install_and_requirements() -> None:
@@ -27,6 +29,19 @@ def test_its_links_work_on_pypi() -> None:
     targets = re.findall(r"\]\(([^)]+)\)|(?:src|srcset|href)=\"([^\"]+)\"", README)
     assert targets
     assert all((a or b).startswith("https://") for a, b in targets)
+
+
+def test_its_pictures_exist_in_both_schemes() -> None:
+    shown = re.findall(r'(?:src|srcset)="([^"]+)"', README)
+    assert [url.removeprefix(RAW) for url in shown] == [
+        "docs/images/pyodidarian-logo-dark-animated.svg",
+        "docs/images/pyodidarian-logo-light-animated.svg",
+        "docs/images/hero-dark.svg",
+        "docs/images/hero-light.svg",
+    ]
+    assert all((ROOT / url.removeprefix(RAW)).is_file() for url in shown)
+    # PyPI keeps the <img> and drops the dark <source>, so every <img> needs its own alt text.
+    assert all('alt="' in tag for tag in re.findall(r"<img[^>]+>", README))
 
 
 def test_it_points_at_the_docs_and_the_license() -> None:

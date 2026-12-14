@@ -1,7 +1,17 @@
 /*-- scss:defaults --*/
-// The dark variant of the same palette: a lighter brick on a dark umber.
-$primary: #D9674F;
-$secondary: #F8F1E0;
-$link-color: #E98A74;
-$navbar-bg: #62291F;
-$navbar-fg: #F8F1E0;
+// The same colors at night: lighter blue links on navy.
+$primary: #5AA0D2;
+$secondary: #9CC3DC;
+$link-color: #7DB9E0;
+$body-bg: #0B1620;
+$body-color: #DCE6ED;
+$navbar-bg: #10263A;
+$navbar-fg: #F4F1E6;
+$navbar-hl: #F2B632;
+
+/*-- scss:rules --*/
+.hex-logo {
+  float: right;
+  width: 150px;
+  margin: 0 0 1rem 1.5rem;
+}

@@ -3,6 +3,7 @@ title: pyodidarian
 subtitle: Python in the browser, as a static site
 ---
 
+![pyodidarian logo](images/pyodidarian-logo-light-animated.svg){.light-content .hex-logo}![pyodidarian logo](images/pyodidarian-logo-dark-animated.svg){.dark-content .hex-logo}
 pyodidarian bundles your Python files and packages into a static site that runs in the
 browser on [Pyodide](https://pyodide.org). Visitors get an editor, a terminal, a files
 panel and a plot pane, with your code and data already loaded and your packages already
@@ -11,9 +12,9 @@ Pages, Netlify or any web host, or open with the network off.
 
 Try the [live demo](https://coatless-wasm.github.io/pyodidarian/demo/).
 
-![](images/hero-light.svg){.light-content fig-alt="Three panels. You write a folder with Python files, data and a list of packages. bind builds it into _site/, one small static folder, and the page loads Pyodide and its packages from the CDN. Readers open it from any static host and get a live Python workspace in their browser, with nothing to install."}
+![](images/hero-light.svg){.light-content fig-alt="An open pop-up book. On the left page stand paper cut-outs of your files: analysis.py, sales.csv and _pyodidarian.yml. On the right page stands a browser window with a live Python session: an editor, a terminal, your files and a bar chart of revenue by region. A gold ribbon across the fold, pointing from the files to the page, reads pyodidarian bind. Readers need nothing installed, and any static host will do."}
 
-![](images/hero-dark.svg){.dark-content fig-alt="Three panels. You write a folder with Python files, data and a list of packages. bind builds it into _site/, one small static folder, and the page loads Pyodide and its packages from the CDN. Readers open it from any static host and get a live Python workspace in their browser, with nothing to install."}
+![](images/hero-dark.svg){.dark-content fig-alt="An open pop-up book. On the left page stand paper cut-outs of your files: analysis.py, sales.csv and _pyodidarian.yml. On the right page stands a browser window with a live Python session: an editor, a terminal, your files and a bar chart of revenue by region. A gold ribbon across the fold, pointing from the files to the page, reads pyodidarian bind. Readers need nothing installed, and any static host will do."}
 
 ```bash
 pip install pyodidarian            # or: uv tool install pyodidarian

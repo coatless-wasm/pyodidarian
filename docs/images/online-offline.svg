@@ -2,136 +2,136 @@
   <title id="t">What a site holds and what the page fetches, online and offline, one square per megabyte</title>
   <desc id="d">A unit chart where each square is one megabyte. Filled squares are in the site, and hollow squares stay on the Pyodide CDN and PyPI, where the page fetches them. A bare console built online, the default, holds 1.5 MB, the editor, and the page fetches the 13.6 MB Pyodide runtime. Built offline it holds 15.2 MB. A site with numpy, pandas and matplotlib holds 1.5 MB online, and the page fetches the runtime and 17.6 MB of wheels. Built offline it holds 32.7 MB and fetches nothing.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
-  <rect x="0.5" y="0.5" width="719" height="409" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
-  <text class="s" x="24" y="40" font-size="15" fill="#2A2620" font-weight="700">A bare console</text>
-  <text class="s" x="40" y="94" font-size="13" fill="#2A2620">online</text>
-  <text class="s" x="40" y="111" font-size="12" fill="#6E6656">the default</text>
-  <rect x="196.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="196.6" y="84.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="196.6" y="69.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="196.6" y="54.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="84.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="69.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="54.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="84.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="69.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="54.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="241.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="241.6" y="84.6" width="5.3" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
+  <rect x="0.5" y="0.5" width="719" height="409" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
+  <text class="s" x="24" y="40" font-size="15" fill="#10263A" font-weight="700">A bare console</text>
+  <text class="s" x="40" y="94" font-size="13" fill="#10263A">online</text>
+  <text class="s" x="40" y="111" font-size="12" fill="#52677A">the default</text>
+  <rect x="196.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="196.6" y="84.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="196.6" y="69.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="196.6" y="54.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="84.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="69.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="54.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="84.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="69.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="54.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="241.6" y="99.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="241.6" y="84.6" width="5.3" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
   <rect x="264" y="99" width="13" height="13" rx="1.8" fill="#D9A441"/>
   <rect x="264" y="84" width="6.5" height="13" rx="1.8" fill="#D9A441"/>
-  <text class="m" x="293" y="96" font-size="13" fill="#2A2620" font-weight="600" textLength="46.8">1.5 MB</text>
-  <text class="s" x="293" y="111" font-size="11.5" fill="#6E6656">in the site</text>
-  <text class="s" x="40" y="187" font-size="13" fill="#2A2620">offline</text>
-  <rect x="196" y="175" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="196" y="160" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="196" y="145" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="196" y="130" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="175" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="160" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="145" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="130" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="175" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="160" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="145" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="130" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="241" y="175" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="241" y="160" width="6.5" height="13" rx="1.8" fill="#62291F"/>
+  <text class="m" x="293" y="96" font-size="13" fill="#10263A" font-weight="600" textLength="46.8">1.5 MB</text>
+  <text class="s" x="293" y="111" font-size="11.5" fill="#52677A">in the site</text>
+  <text class="s" x="40" y="187" font-size="13" fill="#10263A">offline</text>
+  <rect x="196" y="175" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="196" y="160" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="196" y="145" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="196" y="130" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="175" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="160" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="145" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="130" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="175" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="160" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="145" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="130" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="241" y="175" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="241" y="160" width="6.5" height="13" rx="1.8" fill="#173A56"/>
   <rect x="264" y="175" width="13" height="13" rx="1.8" fill="#D9A441"/>
   <rect x="264" y="160" width="6.5" height="13" rx="1.8" fill="#D9A441"/>
-  <text class="m" x="293" y="187" font-size="13" fill="#2A2620" font-weight="600" textLength="54.6">15.2 MB</text>
-  <text class="s" x="24" y="226" font-size="15" fill="#2A2620" font-weight="700">numpy, pandas and matplotlib</text>
-  <text class="s" x="40" y="296" font-size="13" fill="#2A2620">online</text>
-  <text class="s" x="40" y="313" font-size="12" fill="#6E6656">the default</text>
-  <rect x="196.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="196.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="196.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="196.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="211.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="226.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="241.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <rect x="241.6" y="286.6" width="5.3" height="11.8" rx="1.8" fill="none" stroke="#62291F" stroke-width="1.1"/>
-  <text class="s" x="196" y="249" font-size="10.5" fill="#6E6656">Pyodide</text>
-  <rect x="264.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="264.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="264.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="264.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="279.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="279.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="279.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="279.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="294.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="294.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="294.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="294.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="309.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="309.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="309.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="309.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="324.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <rect x="324.6" y="286.6" width="5.3" height="11.8" rx="1.8" fill="none" stroke="#B84130" stroke-width="1.1"/>
-  <text class="s" x="264" y="249" font-size="10.5" fill="#6E6656">wheels</text>
+  <text class="m" x="293" y="187" font-size="13" fill="#10263A" font-weight="600" textLength="54.6">15.2 MB</text>
+  <text class="s" x="24" y="226" font-size="15" fill="#10263A" font-weight="700">numpy, pandas and matplotlib</text>
+  <text class="s" x="40" y="296" font-size="13" fill="#10263A">online</text>
+  <text class="s" x="40" y="313" font-size="12" fill="#52677A">the default</text>
+  <rect x="196.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="196.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="196.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="196.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="211.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="226.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="241.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <rect x="241.6" y="286.6" width="5.3" height="11.8" rx="1.8" fill="none" stroke="#173A56" stroke-width="1.1"/>
+  <text class="s" x="196" y="249" font-size="10.5" fill="#52677A">Pyodide</text>
+  <rect x="264.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="264.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="264.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="264.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="279.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="279.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="279.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="279.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="294.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="294.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="294.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="294.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="309.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="309.6" y="286.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="309.6" y="271.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="309.6" y="256.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="324.6" y="301.6" width="11.8" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <rect x="324.6" y="286.6" width="5.3" height="11.8" rx="1.8" fill="none" stroke="#4A90C2" stroke-width="1.1"/>
+  <text class="s" x="264" y="249" font-size="10.5" fill="#52677A">wheels</text>
   <rect x="347" y="301" width="13" height="13" rx="1.8" fill="#D9A441"/>
   <rect x="347" y="286" width="6.5" height="13" rx="1.8" fill="#D9A441"/>
-  <text class="s" x="347" y="249" font-size="10.5" fill="#6E6656">editor</text>
-  <text class="m" x="376" y="298" font-size="13" fill="#2A2620" font-weight="600" textLength="46.8">1.5 MB</text>
-  <text class="s" x="376" y="313" font-size="11.5" fill="#6E6656">in the site</text>
-  <text class="s" x="40" y="389" font-size="13" fill="#2A2620">offline</text>
-  <rect x="196" y="377" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="196" y="362" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="196" y="347" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="196" y="332" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="377" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="362" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="347" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="211" y="332" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="377" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="362" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="347" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="226" y="332" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="241" y="377" width="13" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="241" y="362" width="6.5" height="13" rx="1.8" fill="#62291F"/>
-  <rect x="264" y="377" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="264" y="362" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="264" y="347" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="264" y="332" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="279" y="377" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="279" y="362" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="279" y="347" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="279" y="332" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="294" y="377" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="294" y="362" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="294" y="347" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="294" y="332" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="309" y="377" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="309" y="362" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="309" y="347" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="309" y="332" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="324" y="377" width="13" height="13" rx="1.8" fill="#B84130"/>
-  <rect x="324" y="362" width="6.5" height="13" rx="1.8" fill="#B84130"/>
+  <text class="s" x="347" y="249" font-size="10.5" fill="#52677A">editor</text>
+  <text class="m" x="376" y="298" font-size="13" fill="#10263A" font-weight="600" textLength="46.8">1.5 MB</text>
+  <text class="s" x="376" y="313" font-size="11.5" fill="#52677A">in the site</text>
+  <text class="s" x="40" y="389" font-size="13" fill="#10263A">offline</text>
+  <rect x="196" y="377" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="196" y="362" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="196" y="347" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="196" y="332" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="377" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="362" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="347" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="211" y="332" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="377" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="362" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="347" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="226" y="332" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="241" y="377" width="13" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="241" y="362" width="6.5" height="13" rx="1.8" fill="#173A56"/>
+  <rect x="264" y="377" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="264" y="362" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="264" y="347" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="264" y="332" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="279" y="377" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="279" y="362" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="279" y="347" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="279" y="332" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="294" y="377" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="294" y="362" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="294" y="347" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="294" y="332" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="309" y="377" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="309" y="362" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="309" y="347" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="309" y="332" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="324" y="377" width="13" height="13" rx="1.8" fill="#4A90C2"/>
+  <rect x="324" y="362" width="6.5" height="13" rx="1.8" fill="#4A90C2"/>
   <rect x="347" y="377" width="13" height="13" rx="1.8" fill="#D9A441"/>
   <rect x="347" y="362" width="6.5" height="13" rx="1.8" fill="#D9A441"/>
-  <text class="m" x="376" y="389" font-size="13" fill="#2A2620" font-weight="600" textLength="54.6">32.7 MB</text>
+  <text class="m" x="376" y="389" font-size="13" fill="#10263A" font-weight="600" textLength="54.6">32.7 MB</text>
 
   <!-- key -->
-  <rect x="440" y="52" width="11" height="11" rx="1.5" fill="#62291F"/>
-  <text class="s" x="458" y="62" font-size="12" fill="#6E6656">Pyodide runtime</text>
-  <rect x="440" y="72" width="11" height="11" rx="1.5" fill="#B84130"/>
-  <text class="s" x="458" y="82" font-size="12" fill="#6E6656">wheels</text>
+  <rect x="440" y="52" width="11" height="11" rx="1.5" fill="#173A56"/>
+  <text class="s" x="458" y="62" font-size="12" fill="#52677A">Pyodide runtime</text>
+  <rect x="440" y="72" width="11" height="11" rx="1.5" fill="#4A90C2"/>
+  <text class="s" x="458" y="82" font-size="12" fill="#52677A">wheels</text>
   <rect x="440" y="92" width="11" height="11" rx="1.5" fill="#D9A441"/>
-  <text class="s" x="458" y="102" font-size="12" fill="#6E6656">editor and notices</text>
-  <rect x="440" y="118" width="11" height="11" rx="1.5" fill="#6E6656"/>
-  <text class="s" x="458" y="128" font-size="12" fill="#6E6656">in the site</text>
-  <rect x="440.6" y="138.6" width="9.8" height="9.8" rx="1.5" fill="none" stroke="#6E6656" stroke-width="1.1"/>
-  <text class="s" x="458" y="148" font-size="12" fill="#6E6656">left on the Pyodide CDN and PyPI,</text>
-  <text class="s" x="458" y="164" font-size="12" fill="#6E6656">where the page fetches it</text>
-  <text class="s" x="440" y="190" font-size="12" fill="#6E6656">One square is 1 MB.</text>
+  <text class="s" x="458" y="102" font-size="12" fill="#52677A">editor and notices</text>
+  <rect x="440" y="118" width="11" height="11" rx="1.5" fill="#52677A"/>
+  <text class="s" x="458" y="128" font-size="12" fill="#52677A">in the site</text>
+  <rect x="440.6" y="138.6" width="9.8" height="9.8" rx="1.5" fill="none" stroke="#52677A" stroke-width="1.1"/>
+  <text class="s" x="458" y="148" font-size="12" fill="#52677A">left on the Pyodide CDN and PyPI,</text>
+  <text class="s" x="458" y="164" font-size="12" fill="#52677A">where the page fetches it</text>
+  <text class="s" x="440" y="190" font-size="12" fill="#52677A">One square is 1 MB.</text>
 </svg>

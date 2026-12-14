@@ -1,9 +1,18 @@
 /*-- scss:defaults --*/
-// webrarian's palette, sampled from its hex logo: brick spines, umber shelving,
-// parchment pages. pyodidarian's site uses the same one.
-$primary: #B84130;
-$secondary: #62291F;
-$link-color: #A03425;
-$body-bg: #F8F1E0;
-$navbar-bg: #62291F;
-$navbar-fg: #F8F1E0;
+// pyodidarian's own colors, from its logo: navy shelves, blue spines, gold railings.
+// webrarian's site is brick and parchment; the two should not look alike.
+$primary: #23577F;
+$secondary: #173A56;
+$link-color: #1F6396;
+$body-color: #10263A;
+$code-color: #1C4E75;
+$navbar-bg: #10263A;
+$navbar-fg: #F4F1E6;
+$navbar-hl: #F2B632;
+
+/*-- scss:rules --*/
+.hex-logo {
+  float: right;
+  width: 150px;
+  margin: 0 0 1rem 1.5rem;
+}

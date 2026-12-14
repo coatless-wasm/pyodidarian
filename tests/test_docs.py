@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import re
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 import yaml
@@ -151,3 +152,40 @@ def test_the_commands_page_covers_the_command_line() -> None:
     assert listed <= set(cli.cli.commands), "the page names a command that does not exist"
     navbar = (DOCS / "_quarto.yml").read_text(encoding="utf-8")
     assert "commands.qmd" in navbar
+
+
+IMAGES = DOCS / "images"
+LOGOS = [f"pyodidarian-logo-{s}-{k}.svg" for s in ("light", "dark") for k in ("static", "animated")]
+
+
+def test_the_site_shows_the_logo() -> None:
+    website = yaml.safe_load((DOCS / "_quarto.yml").read_text(encoding="utf-8"))["website"]
+    assert (DOCS / website["favicon"]).is_file()
+    assert (DOCS / website["navbar"]["logo"]).is_file()
+    home = (DOCS / "index.qmd").read_text(encoding="utf-8")
+    for name in ("pyodidarian-logo-light-animated.svg", "pyodidarian-logo-dark-animated.svg"):
+        assert f"images/{name}" in home
+
+
+@pytest.mark.parametrize("name", [*LOGOS, "hero-light.svg", "hero-dark.svg"])
+def test_logo_and_hero_stand_alone(name: str) -> None:
+    # GitHub and PyPI show them as images, where an SVG can load nothing and run no script.
+    svg = (IMAGES / name).read_text(encoding="utf-8")
+    root = ElementTree.fromstring(svg)
+    tags = {element.tag.rpartition("}")[2] for element in root.iter()}
+    assert {"title", "desc"} <= tags
+    assert not tags & {"script", "image", "foreignObject"}
+    assert re.findall(r"https?://[^\"' )]+", svg) == ["http://www.w3.org/2000/svg"]
+    assert ("@keyframes" in svg) == name.endswith("-animated.svg")
+    if "@keyframes" in svg:
+        assert "prefers-reduced-motion:reduce" in svg
+
+
+def test_no_docs_figure_wears_webrarians_brick() -> None:
+    # The two packages share figures, not colors. ecosystem.svg draws webrarian, in brick.
+    brick = {
+        path.name for path in IMAGES.glob("*.svg") if "#B84130" in path.read_text(encoding="utf-8")
+    }
+    assert brick == {"ecosystem.svg"}
+    for theme in ("theme.scss", "theme-dark.scss"):
+        assert "#B84130" not in (DOCS / theme).read_text(encoding="utf-8")

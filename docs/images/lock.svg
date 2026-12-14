@@ -2,50 +2,50 @@
   <title id="t">What each bind does with the lock</title>
   <desc id="d">Left, an excerpt of pylock.pyodidarian.toml, which records each package's exact version, wheel and sha256, here pandas 3.0.2. Right, four ways to run bind and what each does with the lock. The first bind writes it. Later binds reuse it, so the site does not change when a new release appears. bind --upgrade resolves again to the newest versions and rewrites it. bind --locked checks it and fails if it is missing or out of date, which is what CI runs.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
-  <rect x="0.5" y="0.5" width="719" height="343" rx="14" fill="#FBF7EE" stroke="#E6DCC6"/>
+  <rect x="0.5" y="0.5" width="719" height="343" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
 
   <!-- the lock file -->
-  <rect x="16" y="16" width="280" height="312" rx="12" fill="#2A2620"/>
-  <text class="m" x="34" y="46" font-size="13" fill="#F8F1E0" font-weight="600" textLength="179.4">pylock.pyodidarian.toml</text>
-  <text class="s" x="34" y="65" font-size="12" fill="#BFB6A5">every package, pinned</text>
+  <rect x="16" y="16" width="280" height="312" rx="12" fill="#10263A"/>
+  <text class="m" x="34" y="46" font-size="13" fill="#EAF2F8" font-weight="600" textLength="179.4">pylock.pyodidarian.toml</text>
+  <text class="s" x="34" y="65" font-size="12" fill="#AFC0CD">every package, pinned</text>
   <text class="m" y="100" font-size="11" xml:space="preserve"><tspan x="34" textLength="79.2" fill="#E9C46A">[[packages]]</tspan></text>
-  <text class="m" y="119" font-size="11" xml:space="preserve"><tspan x="34" textLength="46.2" fill="#F8F1E0">name = </tspan><tspan x="80.2" textLength="52.8" fill="#A8D5BA">"pandas"</tspan></text>
-  <text class="m" y="138" font-size="11" xml:space="preserve"><tspan x="34" textLength="66" fill="#F8F1E0">version = </tspan><tspan x="100" textLength="46.2" fill="#A8D5BA">"3.0.2"</tspan></text>
-  <text class="m" y="157" font-size="11" xml:space="preserve"><tspan x="34" fill="#8B8477">…</tspan></text>
+  <text class="m" y="119" font-size="11" xml:space="preserve"><tspan x="34" textLength="46.2" fill="#EAF2F8">name = </tspan><tspan x="80.2" textLength="52.8" fill="#A8D5BA">"pandas"</tspan></text>
+  <text class="m" y="138" font-size="11" xml:space="preserve"><tspan x="34" textLength="66" fill="#EAF2F8">version = </tspan><tspan x="100" textLength="46.2" fill="#A8D5BA">"3.0.2"</tspan></text>
+  <text class="m" y="157" font-size="11" xml:space="preserve"><tspan x="34" fill="#7E94A6">…</tspan></text>
   <text class="m" y="176" font-size="11" xml:space="preserve"><tspan x="34" textLength="125.4" fill="#E9C46A">[[packages.wheels]]</tspan></text>
-  <text class="m" y="195" font-size="11" xml:space="preserve"><tspan x="34" textLength="46.2" fill="#F8F1E0">name = </tspan><tspan x="80.2" textLength="145.2" fill="#A8D5BA">"pandas-3.0.2-cp314-…"</tspan></text>
-  <text class="m" y="214" font-size="11" xml:space="preserve"><tspan x="34" fill="#8B8477">…</tspan></text>
+  <text class="m" y="195" font-size="11" xml:space="preserve"><tspan x="34" textLength="46.2" fill="#EAF2F8">name = </tspan><tspan x="80.2" textLength="145.2" fill="#A8D5BA">"pandas-3.0.2-cp314-…"</tspan></text>
+  <text class="m" y="214" font-size="11" xml:space="preserve"><tspan x="34" fill="#7E94A6">…</tspan></text>
   <text class="m" y="233" font-size="11" xml:space="preserve"><tspan x="34" textLength="158.4" fill="#E9C46A">[packages.wheels.hashes]</tspan></text>
-  <text class="m" y="252" font-size="11" xml:space="preserve"><tspan x="34" textLength="59.4" fill="#F8F1E0">sha256 = </tspan><tspan x="93.4" textLength="112.2" fill="#A8D5BA">"45ff5777…5a02ae"</tspan></text>
-  <text class="s" x="34" y="308" font-size="12.5" fill="#F8F1E0" font-weight="600">Commit it.</text>
+  <text class="m" y="252" font-size="11" xml:space="preserve"><tspan x="34" textLength="59.4" fill="#EAF2F8">sha256 = </tspan><tspan x="93.4" textLength="112.2" fill="#A8D5BA">"45ff5777…5a02ae"</tspan></text>
+  <text class="s" x="34" y="308" font-size="12.5" fill="#EAF2F8" font-weight="600">Commit it.</text>
 
   <!-- what each bind does with it -->
-  <rect x="318" y="16" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
-  <text class="m" x="334" y="48.2" font-size="12.5" fill="#62291F" font-weight="600" textLength="30">bind</text>
-  <text class="s" x="334" y="65.2" font-size="11.5" fill="#6E6656">the first time</text>
-  <circle cx="466" cy="51.2" r="14" fill="#F8E9E4"/>
-  <path d="M459,51.25 h11 m-4.5,-4.5 l4.5,4.5 l-4.5,4.5 M474,44.25 v14" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text class="s" x="492" y="48.2" font-size="13.5" fill="#2A2620" font-weight="600">Writes the lock</text>
-  <text class="s" x="492" y="65.2" font-size="12" fill="#6E6656">every package and its sha256</text>
-  <rect x="318" y="96.5" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
-  <text class="m" x="334" y="128.8" font-size="12.5" fill="#62291F" font-weight="600" textLength="30">bind</text>
-  <text class="s" x="334" y="145.8" font-size="11.5" fill="#6E6656">after that</text>
-  <circle cx="466" cy="131.8" r="14" fill="#F8E9E4"/>
-  <path d="M458,124.75 v14 M462,131.75 h11 m-4.5,-4.5 l4.5,4.5 l-4.5,4.5" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text class="s" x="492" y="128.8" font-size="13.5" fill="#2A2620" font-weight="600">Reuses it</text>
-  <text class="s" x="492" y="145.8" font-size="12" fill="#6E6656">a new release changes nothing</text>
-  <rect x="318" y="177" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
-  <text class="m" x="334" y="209.2" font-size="12.5" fill="#62291F" font-weight="600" textLength="105">bind --upgrade</text>
-  <circle cx="466" cy="212.2" r="14" fill="#F8E9E4"/>
-  <path d="M472.5,208.75 A7.5,7.5 0 1 0 473.5,213.25" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M473.5,203.75 v5.2 h-5.2" fill="none" stroke="#B84130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text class="s" x="492" y="209.2" font-size="13.5" fill="#2A2620" font-weight="600">Resolves again</text>
-  <text class="s" x="492" y="226.2" font-size="12" fill="#6E6656">newest versions, lock rewritten</text>
-  <rect x="318" y="257.5" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#E6DCC6" stroke-width="1"/>
-  <text class="m" x="334" y="289.8" font-size="12.5" fill="#62291F" font-weight="600" textLength="97.5">bind --locked</text>
-  <text class="s" x="334" y="306.8" font-size="11.5" fill="#6E6656">in CI</text>
-  <circle cx="466" cy="292.8" r="14" fill="#F8E9E4"/>
-  <path d="M460,293.25 l4,4.5 l8,-9" fill="none" stroke="#B84130" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text class="s" x="492" y="289.8" font-size="13.5" fill="#2A2620" font-weight="600">Checks it</text>
-  <text class="s" x="492" y="306.8" font-size="12" fill="#6E6656">fails if it is missing or stale</text>
+  <rect x="318" y="16" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#D0DFE9" stroke-width="1"/>
+  <text class="m" x="334" y="48.2" font-size="12.5" fill="#173A56" font-weight="600" textLength="30">bind</text>
+  <text class="s" x="334" y="65.2" font-size="11.5" fill="#52677A">the first time</text>
+  <circle cx="466" cy="51.2" r="14" fill="#E3EEF6"/>
+  <path d="M459,51.25 h11 m-4.5,-4.5 l4.5,4.5 l-4.5,4.5 M474,44.25 v14" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="s" x="492" y="48.2" font-size="13.5" fill="#10263A" font-weight="600">Writes the lock</text>
+  <text class="s" x="492" y="65.2" font-size="12" fill="#52677A">every package and its sha256</text>
+  <rect x="318" y="96.5" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#D0DFE9" stroke-width="1"/>
+  <text class="m" x="334" y="128.8" font-size="12.5" fill="#173A56" font-weight="600" textLength="30">bind</text>
+  <text class="s" x="334" y="145.8" font-size="11.5" fill="#52677A">after that</text>
+  <circle cx="466" cy="131.8" r="14" fill="#E3EEF6"/>
+  <path d="M458,124.75 v14 M462,131.75 h11 m-4.5,-4.5 l4.5,4.5 l-4.5,4.5" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="s" x="492" y="128.8" font-size="13.5" fill="#10263A" font-weight="600">Reuses it</text>
+  <text class="s" x="492" y="145.8" font-size="12" fill="#52677A">a new release changes nothing</text>
+  <rect x="318" y="177" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#D0DFE9" stroke-width="1"/>
+  <text class="m" x="334" y="209.2" font-size="12.5" fill="#173A56" font-weight="600" textLength="105">bind --upgrade</text>
+  <circle cx="466" cy="212.2" r="14" fill="#E3EEF6"/>
+  <path d="M472.5,208.75 A7.5,7.5 0 1 0 473.5,213.25" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M473.5,203.75 v5.2 h-5.2" fill="none" stroke="#27679B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="s" x="492" y="209.2" font-size="13.5" fill="#10263A" font-weight="600">Resolves again</text>
+  <text class="s" x="492" y="226.2" font-size="12" fill="#52677A">newest versions, lock rewritten</text>
+  <rect x="318" y="257.5" width="386" height="70.5" rx="10" fill="#FFFFFF" stroke="#D0DFE9" stroke-width="1"/>
+  <text class="m" x="334" y="289.8" font-size="12.5" fill="#173A56" font-weight="600" textLength="97.5">bind --locked</text>
+  <text class="s" x="334" y="306.8" font-size="11.5" fill="#52677A">in CI</text>
+  <circle cx="466" cy="292.8" r="14" fill="#E3EEF6"/>
+  <path d="M460,293.25 l4,4.5 l8,-9" fill="none" stroke="#27679B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="s" x="492" y="289.8" font-size="13.5" fill="#10263A" font-weight="600">Checks it</text>
+  <text class="s" x="492" y="306.8" font-size="12" fill="#52677A">fails if it is missing or stale</text>
 </svg>
