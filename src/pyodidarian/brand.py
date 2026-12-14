@@ -448,7 +448,12 @@ def _font_tags(brand: Brand, site: Path, *, offline: bool) -> tuple[list[str], l
         head.append(f'<link rel="preconnect" href="{host}">')
         if source == "google":
             head.append('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>')
-        head.append(f'<link rel="stylesheet" href="{html.escape(url)}" crossorigin>')
+        # A stylesheet for this medium holds the page's scripts back until it arrives, and a
+        # font host behind a firewall may never answer. One for print does not.
+        head.append(
+            f'<link rel="stylesheet" href="{html.escape(url)}" crossorigin media="print" '
+            "onload=\"this.media='all'\">"
+        )
     after = [f"<style>{' '.join(faces)}</style>"] if faces else []
     return head, after
 

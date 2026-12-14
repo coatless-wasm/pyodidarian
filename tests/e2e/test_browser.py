@@ -609,6 +609,35 @@ def test_a_light_brand_stays_out_of_dark_mode(page, tmp_path: Path) -> None:
         host.close()
 
 
+def test_a_font_host_that_never_answers_does_not_hold_the_page_back(page, tmp_path: Path) -> None:
+    # A firewall that drops the request leaves it open for minutes. Python must start anyway,
+    # in the fallback font, and the brand's font applies once its stylesheet arrives.
+    host = StaticHost(bind(collection_example("branded", tmp_path / "branded")).output)
+    arrived = {
+        "headers": {"content-type": "text/css", "access-control-allow-origin": "*"},
+        "body": ":root { --font-arrived: yes }",
+    }
+    held: list = []
+
+    def hold_the_first(route) -> None:
+        # WebKit asks again when the stylesheet is switched on; a real host's is in its cache.
+        if held:
+            route.fulfill(**arrived)
+        else:
+            held.append(route)
+
+    page.route("https://fonts.googleapis.com/**", hold_the_first)
+    try:
+        page.goto(host.url, wait_until="domcontentloaded", timeout=30_000)
+        wait_for_text(page, "19 mpg")
+        held[0].fulfill(**arrived)
+        page.wait_for_function(
+            "getComputedStyle(document.documentElement).getPropertyValue('--font-arrived') !== ''"
+        )
+    finally:
+        host.close()
+
+
 GEAR = 'button[aria-label="Settings"]'
 THEME_KEY = '"exlibris-theme:" + location.origin + "/"'
 

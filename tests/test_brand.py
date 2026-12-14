@@ -212,8 +212,8 @@ def test_apply_brand_copies_assets_and_links_them(tmp_path: Path) -> None:
     assert (site / "assets/fonts/Mono-Regular.woff2").read_bytes() == b"font"
     assert (
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700'
-        '&amp;display=swap" crossorigin>'
-    ) in out.head
+        '&amp;display=swap" crossorigin media="print" onload="this.media=\'all\'">'
+    ) in out.head  # media="print" until it loads: a slow font host must not hold the page back
     assert out.after_css[0] == (
         "<style>:root { --accent-color: #B84130; --accent-hover: #9c3729; "
         '--font-body: "Inter", system-ui, sans-serif; }</style>'
