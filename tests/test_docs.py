@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 import pyodidarian
-from pyodidarian import brand
+from pyodidarian import brand, cli
 from pyodidarian.config import load_yaml, parse_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,7 +69,7 @@ def test_every_navbar_page_exists() -> None:
     left = site["website"]["navbar"]["left"]
     pages = [i["href"] for i in left if "href" in i] + [p for i in left for p in i.get("menu", [])]
     for page in pages:
-        if not page.startswith("reference/"):
+        if not page.startswith(("reference/", "https://")):
             assert (DOCS / page).is_file(), page
     guides = {
         "getting-started.qmd",
@@ -125,3 +125,29 @@ def test_the_guides_describe_python_in_a_worker() -> None:
     assert "Restart Python" in troubleshooting
     assert "EOFError" in troubleshooting
     assert "Restart Python" in (DOCS / "deployment.qmd").read_text(encoding="utf-8")
+
+
+def test_the_demo_is_linked_from_the_navbar_the_home_page_and_the_readme() -> None:
+    demo = "https://coatless-wasm.github.io/pyodidarian/demo/"
+    navbar = yaml.safe_load((DOCS / "_quarto.yml").read_text(encoding="utf-8"))["website"]["navbar"]
+    # Absolute: quarto leaves a link to a folder it does not render as written, so a relative
+    # one would break on the pages under reference/.
+    assert {"text": "Demo", "href": demo} in navbar["left"]
+    assert demo in (DOCS / "index.qmd").read_text(encoding="utf-8")
+    assert demo in (DOCS.parent / "README.md").read_text(encoding="utf-8")
+
+
+def test_the_commands_page_covers_the_command_line() -> None:
+    # Every command and every option of `pyodidarian --help`, and the Python name beside it.
+    page = (DOCS / "commands.qmd").read_text(encoding="utf-8")
+    for name, command in cli.cli.commands.items():
+        assert re.search(rf"`pyodidarian {re.escape(name)}\b", page), name
+        assert f"`{name.replace('-', '_')}()`" in page, name
+        for param in command.params:
+            for opt in (*param.opts, *param.secondary_opts):
+                if opt.startswith("--") and opt != "--help":
+                    assert f"`{opt}" in page or f" {opt}" in page, f"{name} {opt}"
+    listed = set(re.findall(r"`pyodidarian ([a-z][a-z-]+)", page))
+    assert listed <= set(cli.cli.commands), "the page names a command that does not exist"
+    navbar = (DOCS / "_quarto.yml").read_text(encoding="utf-8")
+    assert "commands.qmd" in navbar

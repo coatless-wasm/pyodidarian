@@ -1,9 +1,7 @@
-"""The README is the user guide's front page: install, quick start, every command."""
+"""The README is the project's front page: what it is, install, quick start, where to read on."""
 
 import re
 from pathlib import Path
-
-from pyodidarian import cli
 
 README = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
 
@@ -15,9 +13,20 @@ def test_install_and_requirements() -> None:
     assert "## Quick start" in README
 
 
-def test_every_command_is_in_the_table() -> None:
-    for name in cli.cli.commands:
-        assert re.search(rf"(?:`pyodidarian |/ `){re.escape(name)}\b", README), name
+def test_it_is_a_front_page_and_not_the_manual() -> None:
+    # The commands are in docs/commands.qmd (tests/test_docs.py checks them against the CLI),
+    # and the development setup is in .github/CONTRIBUTING.md.
+    assert "https://coatless-wasm.github.io/pyodidarian/commands.html" in README
+    assert ".github/CONTRIBUTING.md" in README
+    assert "## Development" not in README
+    assert len(README.splitlines()) <= 90
+
+
+def test_its_links_work_on_pypi() -> None:
+    # PyPI renders this file with no repository around it, so a relative link leads nowhere.
+    targets = re.findall(r"\]\(([^)]+)\)|(?:src|srcset|href)=\"([^\"]+)\"", README)
+    assert targets
+    assert all((a or b).startswith("https://") for a, b in targets)
 
 
 def test_it_points_at_the_docs_and_the_license() -> None:

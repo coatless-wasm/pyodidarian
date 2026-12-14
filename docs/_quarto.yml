@@ -20,10 +20,14 @@ website:
           - mirror.qmd
           - troubleshooting.qmd
           - ecosystem.qmd
+      - text: Commands
+        href: commands.qmd
       - text: Configuration
         href: configuration.qmd
       - text: Reference
         href: reference/index.qmd
+      - text: Demo
+        href: https://coatless-wasm.github.io/pyodidarian/demo/
     right:
       - icon: github
         href: https://github.com/coatless-wasm/pyodidarian

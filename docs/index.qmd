@@ -9,6 +9,8 @@ panel and a plot pane, with your code and data already loaded and your packages 
 installed. Nothing runs on a server: the site is plain files you can publish on GitHub
 Pages, Netlify or any web host, or open with the network off.
 
+Try the [live demo](https://coatless-wasm.github.io/pyodidarian/demo/).
+
 ![](images/hero-light.svg){.light-content fig-alt="Three panels. You write a folder with Python files, data and a list of packages. bind builds it into _site/, one small static folder, and the page loads Pyodide and its packages from the CDN. Readers open it from any static host and get a live Python workspace in their browser, with nothing to install."}
 
 ![](images/hero-dark.svg){.dark-content fig-alt="Three panels. You write a folder with Python files, data and a list of packages. bind builds it into _site/, one small static folder, and the page loads Pyodide and its packages from the CDN. Readers open it from any static host and get a live Python workspace in their browser, with nothing to install."}
@@ -35,7 +37,8 @@ pyodidarian.reading_room("my-site")
 `reading_room()` previews it at `http://127.0.0.1:<port>/`. [Get started](getting-started.qmd)
 walks through a first site; the guides cover [files and notebooks](files.qmd),
 [packages](packages.qmd), [branding](customization.qmd), [deployment](deployment.qmd),
-[offline mirrors](mirror.qmd) and [troubleshooting](troubleshooting.qmd).
+[offline mirrors](mirror.qmd) and [troubleshooting](troubleshooting.qmd), and
+[Commands](commands.qmd) lists the whole command line.
 
 pyodidarian is the Python sibling of the R package
 [webrarian](https://coatless-wasm.github.io/webrarian/); both use the same editor,

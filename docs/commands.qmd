@@ -1,0 +1,95 @@
+---
+title: Commands
+description: Every pyodidarian command, its options and the Python function that does the same.
+---
+
+Each command has a Python function of the same name, with underscores for hyphens:
+`pyodidarian reading-room` is `pyodidarian.reading_room()`. The functions are described in the
+[reference](reference/index.qmd).
+
+A command works on the collection in the current directory, or in any directory above it.
+Name another with `PATH`, or with `-C` (`--path`) where a command takes other arguments.
+
+## Start a collection
+
+| Command | What it does | Python |
+|---|---|---|
+| `pyodidarian catalog [PATH]` | Writes `_pyodidarian.yml`, with the packages and files it finds. | [`catalog()`](reference/catalog.qmd) |
+| `pyodidarian collection-example NAME [DEST]` | Copies an example to `DEST`: `basic`, `branded`, `data-analysis`, `local-package`, `mirror` or `offline`. | [`collection_example()`](reference/collection_example.qmd) |
+
+`catalog` takes `--template minimal`, `data-analysis` or `package`, `-p` (`--package`) to add a
+requirement, and `--no-detect` to skip the search for packages and files.
+
+## Add files and packages
+
+| Command | What it does | Python |
+|---|---|---|
+| `pyodidarian acquire-file PATHS...` | Includes files, directories or patterns. | [`acquire_file()`](reference/acquire_file.qmd) |
+| `pyodidarian withdraw-file PATHS...` | Stops including them. | [`withdraw_file()`](reference/withdraw_file.qmd) |
+| `pyodidarian collection-files` | Lists the files the site includes. | [`collection_files()`](reference/collection_files.qmd) |
+| `pyodidarian acquire-package PACKAGES...` | Adds packages, after checking that Pyodide can install them. | [`acquire_package()`](reference/acquire_package.qmd) |
+| `pyodidarian withdraw-package PACKAGES...` | Removes packages. | [`withdraw_package()`](reference/withdraw_package.qmd) |
+| `pyodidarian collection-packages` | Lists the packages. | [`collection_packages()`](reference/collection_packages.qmd) |
+
+`acquire-package` takes `--source local` for a directory and `--source github` for an
+`owner/repo`. The default, `prebuilt`, reads the Pyodide distribution and PyPI
+([Packages](packages.qmd)).
+
+## Change the settings
+
+| Command | What it does | Python |
+|---|---|---|
+| `pyodidarian collection-settings` | Prints every setting in effect. | [`collection_settings()`](reference/collection_settings.qmd) |
+| `pyodidarian settings-get KEY` | Prints one setting. | [`settings_get()`](reference/settings_get.qmd) |
+| `pyodidarian settings-set KEY=VALUE...` | Changes settings. A blank value restores the default. | [`settings_set()`](reference/settings_set.qmd) |
+
+The keys are in the [configuration reference](configuration.qmd).
+
+## Build and preview
+
+| Command | What it does | Python |
+|---|---|---|
+| `pyodidarian bind [PATH]` | Builds the site into `_site/`. | [`bind()`](reference/bind.bind.qmd) |
+| `pyodidarian reading-room [PATH]` | Previews the site on this computer until Ctrl+C. | [`reading_room()`](reference/reading_room.qmd) |
+| `pyodidarian clean-shelves [PATH]` | Removes the built site and what interrupted builds left. | [`clean_shelves()`](reference/clean_shelves.qmd) |
+
+| Option of `bind` | Effect |
+|---|---|
+| `--offline`, `--online` | Put the runtime and every wheel into the site, or load them from the CDN. Default: `build.offline`. |
+| `--upgrade` | Resolve the packages again, to the newest versions. |
+| `--locked` | Stop if the lock file is missing or out of date. Use it in CI. |
+| `--clean`, `--no-clean` | Empty the output directory first, or keep files the build does not write. Default: `build.clean`. |
+
+`reading-room` takes `--watch` to rebuild as you edit, `--port` to pick the port and `--no-open`
+to leave the browser closed.
+
+## Publish
+
+| Command | What it does | Python |
+|---|---|---|
+| `pyodidarian circulate-via-github [PATH]` | Writes a workflow that publishes the site to GitHub Pages. | [`circulate_via_github()`](reference/circulate_via_github.qmd) |
+| `pyodidarian circulate-via-netlify [PATH]` | Writes `netlify.toml` and a workflow that deploys to Netlify. | [`circulate_via_netlify()`](reference/circulate_via_netlify.qmd) |
+| `pyodidarian collection-mirror DEST` | Writes a Python console with its own package index. | [`collection_mirror()`](reference/collection_mirror.qmd) |
+
+Both `circulate` commands take `--overwrite` to replace files that exist. `collection-mirror`
+takes `-p` (`--package`) for each package to include, `--mode full` for the whole Pyodide
+distribution, `--share-links` and `--pyodide-version` ([Mirrors](mirror.qmd)).
+
+## Check a collection and the cache
+
+| Command | What it does | Python |
+|---|---|---|
+| `pyodidarian check-inventory [PACKAGES...]` | Says where Pyodide would get each package. | [`check_inventory()`](reference/check_inventory.qmd) |
+| `pyodidarian diagnose-collection [PATH]` | Reports every problem it finds. | [`diagnose_collection()`](reference/diagnose_collection.qmd) |
+| `pyodidarian pyodide-cache-info` | Shows what the download cache holds. | [`pyodide_cache_info()`](reference/pyodide_cache_info.qmd) |
+| `pyodidarian pyodide-cache-clear [VERSIONS...]` | Deletes the named runtimes, or everything. | [`pyodide_cache_clear()`](reference/pyodide_cache_clear.qmd) |
+
+`pyodide-cache-clear` asks before it deletes everything; `--yes` skips the question.
+
+## Options for every command
+
+Put `--quiet` (only warnings and errors) or `--verbose` (more detail) before the command:
+`pyodidarian --quiet bind`. `pyodidarian COMMAND --help` describes one command, and
+`pyodidarian --version` prints the version.
+
+A command exits with 0 when it succeeds, 1 when it fails and 2 when it is called wrongly.
