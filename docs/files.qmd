@@ -70,7 +70,7 @@ Spyder and Jupytext understand. `notebooks/intro.ipynb` becomes `notebooks/intro
   requests (`len?`) are commented out with a note, because plain Python cannot run them;
   a cell that is valid Python is copied unchanged.
 
-![A notebook's cells become blocks of one Python file.](images/notebooks.svg){#fig-notebooks fig-alt="Left, the notebook notebooks/intro.ipynb with a Markdown cell and two code cells, the second with an output. Right, notebooks/intro.py, which starts with a comment naming the notebook, and where the Markdown cell is a commented # %% [markdown] block, each code cell is a # %% block, the magic %matplotlib inline is commented out with a note, and the output is gone"}
+![A notebook's cells become blocks of one Python file.](images/notebooks.svg){#fig-notebooks fig-alt="Left, the notebook notebooks/intro.ipynb with a text cell, two code cells and a scatter plot below the second one. Right, notebooks/intro.py, fifteen lines that start with a comment naming the notebook. Bands join the text cell to a commented # %% [markdown] block and each code cell to its own # %% block. The plot has a dashed outline and the words Outputs stay behind"}
 
 A notebook whose `.py` name is also an included file is an error: rename one of them.
 

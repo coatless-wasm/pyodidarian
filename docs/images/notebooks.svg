@@ -1,56 +1,116 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="pyodidarian-notebooks" viewBox="0 0 720 392" role="img" aria-labelledby="t d">
-  <title id="t">A notebook is bundled as a Python file in the percent format</title>
-  <desc id="d">Left, the notebook notebooks/intro.ipynb with three cells: a Markdown cell with a heading and a sentence, a code cell with the magic %matplotlib inline and import pandas as pd, and a code cell that reads data/cars.csv and shows its head, with an output table below it. Right, the file notebooks/intro.py that the site carries, which starts with a comment naming the notebook. The Markdown cell is a # %% [markdown] block with each line commented, each code cell is a # %% block, the magic is commented out with a note, and the output is dropped.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" id="pyodidarian-notebooks" viewBox="0 0 854 478" role="img" aria-labelledby="t d">
+  <title id="t">Each notebook cell becomes a block of one Python file</title>
+  <desc id="d">Left, your notebook, notebooks/intro.ipynb, with three cells: a text cell with the heading Fuel economy and a sentence, a code cell that imports matplotlib and pandas and reads data/cars.csv, and a code cell that draws a scatter plot, with the plot below it. Right, the Python file in your site, notebooks/intro.py, fifteen lines that start with a comment naming the notebook. A gold band joins the text cell to a # %% [markdown] block of comments, and a blue band joins each code cell to its own # %% block. The plot has a dashed outline and the words Outputs stay behind, and no band leaves it.</desc>
   <style>.s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}</style>
-  <rect x="0.5" y="0.5" width="719" height="391" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
+  <defs><clipPath id="nb-l"><rect x="16" y="54" width="312" height="406" rx="10"/></clipPath><clipPath id="nb-r"><rect x="398" y="54" width="440" height="406" rx="10"/></clipPath></defs>
+  <rect x="0.5" y="0.5" width="853" height="477" rx="14" fill="#F4F8FB" stroke="#D0DFE9"/>
 
-  <!-- before: the notebook's cells -->
-  <rect x="16" y="16" width="250" height="360" rx="12" fill="#FFFFFF" stroke="#D0DFE9" stroke-width="1"/>
-  <text class="s" x="34" y="44" font-size="15" fill="#10263A" font-weight="700">A notebook</text>
-  <text class="m" x="34" y="63" font-size="11.5" fill="#52677A" textLength="144.9">notebooks/intro.ipynb</text>
-  <rect x="32" y="108" width="218" height="58" rx="6" fill="#F4F8FB" stroke="#D0DFE9" stroke-width="1"/>
-  <text class="s" x="46" y="134" font-size="15" fill="#10263A" font-weight="700">Fuel economy</text>
-  <text class="s" x="46" y="153" font-size="11.5" fill="#33495B">A first look at the data.</text>
-  <rect x="32" y="190" width="218" height="40" rx="6" fill="#F5F5F5" stroke="#DDDDDD" stroke-width="1"/>
-  <text class="m" x="37" y="206" font-size="7.5" fill="#3E5C76" textLength="13.5">[1]</text>
-  <text class="m" x="54" y="206" font-size="9" fill="#111111" textLength="97.2">%matplotlib inline</text>
-  <text class="m" x="54" y="220" font-size="9" fill="#111111" textLength="102.6">import pandas as pd</text>
-  <rect x="32" y="272" width="218" height="40" rx="6" fill="#F5F5F5" stroke="#DDDDDD" stroke-width="1"/>
-  <text class="m" x="37" y="288" font-size="7.5" fill="#3E5C76" textLength="13.5">[2]</text>
-  <text class="m" x="54" y="288" font-size="9" fill="#111111" textLength="189">cars = pd.read_csv("data/cars.csv")</text>
-  <text class="m" x="54" y="302" font-size="9" fill="#111111" textLength="59.4">cars.head()</text>
-
-  <!-- the cell's output, which is dropped -->
-  <g opacity="0.55">
-  <path d="M54,324 h14 m8,0 h26 m8,0 h34" fill="none" stroke="#73899B" stroke-width="3" stroke-linecap="round"/>
-  <path d="M54,333 h14 m8,0 h26 m8,0 h34" fill="none" stroke="#73899B" stroke-width="2" stroke-linecap="round"/>
-  <path d="M54,342 h14 m8,0 h26 m8,0 h34" fill="none" stroke="#73899B" stroke-width="2" stroke-linecap="round"/>
+  <!-- the two windows -->
+  <text class="s" x="18" y="37" font-size="16" fill="#10263A" font-weight="700">Your notebook</text>
+  <g clip-path="url(#nb-l)">
+  <rect x="16" y="54" width="312" height="406" fill="#FFFFFF"/>
+  <rect x="16" y="54" width="312" height="32" fill="#E6EFF5"/>
+  <path d="M28,86 v-19 q0,-6 6,-6 h167.2 q6,0 6,6 v19 z" fill="#FFFFFF"/>
+  <text class="m" x="42" y="78" font-size="12" fill="#173A56" textLength="151.2">notebooks/intro.ipynb</text>
   </g>
-  <path d="M50,345 L146,321" fill="none" stroke="#27679B" stroke-width="1.4" stroke-linecap="round"/>
+  <text class="s" x="400" y="37" font-size="16" fill="#10263A" font-weight="700">The Python file in your site</text>
+  <g clip-path="url(#nb-r)">
+  <rect x="398" y="54" width="440" height="406" fill="#FFFFFF"/>
+  <rect x="398" y="54" width="440" height="32" fill="#E6EFF5"/>
+  <path d="M410,86 v-19 q0,-6 6,-6 h145.6 q6,0 6,6 v19 z" fill="#FFFFFF"/>
+  <text class="m" x="424" y="78" font-size="12" fill="#173A56" textLength="129.6">notebooks/intro.py</text>
+  </g>
+  <rect x="16" y="54" width="312" height="406" rx="10" fill="none" stroke="#C6D7E2" stroke-width="1.2"/>
 
-  <!-- bind -->
-  <circle cx="286" cy="190" r="16" fill="#27679B"/>
-  <path d="M279.5,190.0 h12 m-5,-5.5 l5.5,5.5 l-5.5,5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- a band from each cell to its lines -->
+  <path d="M314,104 C356.0,104 356.0,146 398,146 V212 C356.0,212 356.0,156 314,156 z" fill="#FFF1CC"/>
+  <path d="M314,104 C356.0,104 356.0,146 398,146" fill="none" stroke="#EBC565" stroke-width="1"/>
+  <path d="M314,156 C356.0,156 356.0,212 398,212" fill="none" stroke="#EBC565" stroke-width="1"/>
+  <g clip-path="url(#nb-r)">
+  <rect x="398" y="146" width="440" height="66" fill="#FFF1CC"/>
+  <path d="M398,146 h440 M398,212 h440" fill="none" stroke="#EBC565" stroke-width="1"/>
+  </g>
+  <path d="M314,176 C356.0,176 356.0,234 398,234 V344 C356.0,344 356.0,260 314,260 z" fill="#E1EEF7"/>
+  <path d="M314,176 C356.0,176 356.0,234 398,234" fill="none" stroke="#9CC3DC" stroke-width="1"/>
+  <path d="M314,260 C356.0,260 356.0,344 398,344" fill="none" stroke="#9CC3DC" stroke-width="1"/>
+  <g clip-path="url(#nb-r)">
+  <rect x="398" y="234" width="440" height="110" fill="#E1EEF7"/>
+  <path d="M398,234 h440 M398,344 h440" fill="none" stroke="#9CC3DC" stroke-width="1"/>
+  </g>
+  <path d="M314,280 C356.0,280 356.0,366 398,366 V432 C356.0,432 356.0,324 314,324 z" fill="#E1EEF7"/>
+  <path d="M314,280 C356.0,280 356.0,366 398,366" fill="none" stroke="#9CC3DC" stroke-width="1"/>
+  <path d="M314,324 C356.0,324 356.0,432 398,432" fill="none" stroke="#9CC3DC" stroke-width="1"/>
+  <g clip-path="url(#nb-r)">
+  <rect x="398" y="366" width="440" height="66" fill="#E1EEF7"/>
+  <path d="M398,366 h440 M398,432 h440" fill="none" stroke="#9CC3DC" stroke-width="1"/>
+  </g>
 
-  <!-- after: the Python file the site carries -->
-  <rect x="306" y="16" width="398" height="360" rx="12" fill="#FFFFFF" stroke="#D0DFE9" stroke-width="1"/>
-  <text class="s" x="324" y="44" font-size="15" fill="#10263A" font-weight="700">A Python file</text>
-  <text class="m" x="324" y="63" font-size="11.5" fill="#52677A" textLength="124.2">notebooks/intro.py</text>
-  <text class="m" x="325" y="92" font-size="9" fill="#6B8E5A" textLength="286.2"># Converted by pyodidarian from notebooks/intro.ipynb</text>
-  <rect x="316" y="108" width="378" height="58" rx="6" fill="#F4F8FB" stroke="#D0DFE9" stroke-width="1"/>
-  <text class="m" x="325" y="126" font-size="9" fill="#27679B" textLength="81"># %% [markdown]</text>
-  <text class="m" x="325" y="141" font-size="9" fill="#6B8E5A" textLength="86.4"># # Fuel economy</text>
-  <text class="m" x="325" y="156" font-size="9" fill="#6B8E5A" textLength="145.8"># A first look at the data.</text>
-  <rect x="316" y="190" width="378" height="58" rx="6" fill="#F4F8FB" stroke="#D0DFE9" stroke-width="1"/>
-  <text class="m" x="325" y="208" font-size="9" fill="#27679B" textLength="21.6"># %%</text>
-  <text class="m" x="325" y="223" font-size="9" fill="#6B8E5A" textLength="361.8" xml:space="preserve"># %matplotlib inline  # IPython magic, commented out by pyodidarian</text>
-  <text class="m" x="325" y="238" font-size="9" fill="#111111" textLength="102.6">import pandas as pd</text>
-  <rect x="316" y="272" width="378" height="58" rx="6" fill="#F4F8FB" stroke="#D0DFE9" stroke-width="1"/>
-  <text class="m" x="325" y="290" font-size="9" fill="#27679B" textLength="21.6"># %%</text>
-  <text class="m" x="325" y="305" font-size="9" fill="#111111" textLength="189">cars = pd.read_csv("data/cars.csv")</text>
-  <text class="m" x="325" y="320" font-size="9" fill="#111111" textLength="59.4">cars.head()</text>
+  <!-- the notebook's cells -->
+  <rect x="30" y="100" width="284" height="60" rx="6" fill="#FFF1CC" stroke="#EBC565" stroke-width="1"/>
+  <text class="s" x="44" y="127" font-size="17" fill="#10263A" font-weight="700">Fuel economy</text>
+  <text class="s" x="44" y="147" font-size="13" fill="#33495B">A first look at the data.</text>
+  <rect x="30" y="172" width="284" height="92" rx="6" fill="#E1EEF7" stroke="#9CC3DC" stroke-width="1"/>
+  <text class="m" y="193" font-size="12" xml:space="preserve"><tspan x="44" textLength="43.2" fill="#B5304A">import</tspan><tspan x="87.2" fill="#10263A"> </tspan><tspan x="94.4" textLength="72" fill="#10263A">matplotlib</tspan><tspan x="166.4" fill="#10263A">.</tspan><tspan x="173.6" textLength="43.2" fill="#10263A">pyplot</tspan><tspan x="216.8" fill="#10263A"> </tspan><tspan x="224" textLength="14.4" fill="#B5304A">as</tspan><tspan x="238.4" fill="#10263A"> </tspan><tspan x="245.6" textLength="21.6" fill="#10263A">plt</tspan></text>
+  <text class="m" y="213" font-size="12" xml:space="preserve"><tspan x="44" textLength="43.2" fill="#B5304A">import</tspan><tspan x="87.2" fill="#10263A"> </tspan><tspan x="94.4" textLength="43.2" fill="#10263A">pandas</tspan><tspan x="137.6" fill="#10263A"> </tspan><tspan x="144.8" textLength="14.4" fill="#B5304A">as</tspan><tspan x="159.2" fill="#10263A"> </tspan><tspan x="166.4" textLength="14.4" fill="#10263A">pd</tspan></text>
+  <text class="m" y="253" font-size="12" xml:space="preserve"><tspan x="44" textLength="28.8" fill="#10263A">cars</tspan><tspan x="72.8" textLength="21.6" fill="#10263A"> = </tspan><tspan x="94.4" textLength="14.4" fill="#10263A">pd</tspan><tspan x="108.8" fill="#10263A">.</tspan><tspan x="116" textLength="57.6" fill="#10263A">read_csv</tspan><tspan x="173.6" fill="#10263A">(</tspan><tspan x="180.8" textLength="108" fill="#0B6E4F">"data/cars.csv"</tspan><tspan x="288.8" fill="#10263A">)</tspan></text>
+  <rect x="30" y="276" width="284" height="52" rx="6" fill="#E1EEF7" stroke="#9CC3DC" stroke-width="1"/>
+  <text class="m" y="297" font-size="12" xml:space="preserve"><tspan x="44" textLength="28.8" fill="#10263A">cars</tspan><tspan x="72.8" fill="#10263A">.</tspan><tspan x="80" textLength="28.8" fill="#10263A">plot</tspan><tspan x="108.8" fill="#10263A">.</tspan><tspan x="116" textLength="50.4" fill="#10263A">scatter</tspan><tspan x="166.4" fill="#10263A">(</tspan><tspan x="173.6" textLength="57.6" fill="#0B6E4F">"weight"</tspan><tspan x="231.2" textLength="14.4" fill="#10263A">, </tspan><tspan x="245.6" textLength="36" fill="#0B6E4F">"mpg"</tspan><tspan x="281.6" fill="#10263A">)</tspan></text>
+  <text class="m" y="317" font-size="12" xml:space="preserve"><tspan x="44" textLength="21.6" fill="#10263A">plt</tspan><tspan x="65.6" fill="#10263A">.</tspan><tspan x="72.8" textLength="28.8" fill="#10263A">show</tspan><tspan x="101.6" textLength="14.4" fill="#10263A">()</tspan></text>
 
-  <!-- what changes -->
-  <text class="s" x="34" y="362" font-size="11.5" fill="#52677A">Outputs are dropped.</text>
-  <text class="s" x="324" y="362" font-size="11" fill="#52677A">Markdown becomes comments, and magics are commented out.</text>
+  <!-- the plot the notebook saved, which is left behind -->
+  <rect x="30" y="338" width="284" height="108" rx="6" fill="#FAFCFD" stroke="#9DB3C3" stroke-width="1" stroke-dasharray="5 4"/>
+  <path d="M54,352 v78 h118" fill="none" stroke="#9DB3C3" stroke-width="1.2"/>
+  <circle cx="91.9" cy="392.7" r="2.5" fill="#8DB9D8"/>
+  <circle cx="83.9" cy="387.9" r="2.5" fill="#8DB9D8"/>
+  <circle cx="107.6" cy="391.6" r="2.5" fill="#8DB9D8"/>
+  <circle cx="113.7" cy="398.8" r="2.5" fill="#8DB9D8"/>
+  <circle cx="117.2" cy="410.5" r="2.5" fill="#8DB9D8"/>
+  <circle cx="107.1" cy="383.6" r="2.5" fill="#8DB9D8"/>
+  <circle cx="106" cy="387.9" r="2.5" fill="#8DB9D8"/>
+  <circle cx="130.5" cy="404.9" r="2.5" fill="#8DB9D8"/>
+  <circle cx="162" cy="420.9" r="2.5" fill="#8DB9D8"/>
+  <circle cx="164.4" cy="409.5" r="2.5" fill="#8DB9D8"/>
+  <circle cx="80.7" cy="362.3" r="2.5" fill="#8DB9D8"/>
+  <circle cx="65.2" cy="367.6" r="2.5" fill="#8DB9D8"/>
+  <circle cx="71.1" cy="358.3" r="2.5" fill="#8DB9D8"/>
+  <circle cx="87.9" cy="391.3" r="2.5" fill="#8DB9D8"/>
+  <circle cx="124.4" cy="407.3" r="2.5" fill="#8DB9D8"/>
+  <circle cx="73.7" cy="375.9" r="2.5" fill="#8DB9D8"/>
+  <circle cx="79.1" cy="379.3" r="2.5" fill="#8DB9D8"/>
+  <circle cx="62.3" cy="367.6" r="2.5" fill="#8DB9D8"/>
+  <circle cx="95.9" cy="396.1" r="2.5" fill="#8DB9D8"/>
+  <circle cx="121.5" cy="402.5" r="2.5" fill="#8DB9D8"/>
+  <text class="s" x="194" y="388" font-size="14" fill="#33495B" font-weight="700">Outputs</text>
+  <text class="s" x="194" y="407" font-size="14" fill="#33495B">stay behind</text>
+
+  <!-- the Python file -->
+  <text class="m" x="428" y="117.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">1</text>
+  <text class="m" x="438" y="117.5" font-size="12" fill="#5C7285" textLength="381.6"># Converted by pyodidarian from notebooks/intro.ipynb</text>
+  <text class="m" x="428" y="139.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">2</text>
+  <text class="m" x="428" y="161.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">3</text>
+  <text class="m" x="438" y="161.5" font-size="12" fill="#27679B" font-weight="700" textLength="108"># %% [markdown]</text>
+  <text class="m" x="428" y="183.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">4</text>
+  <text class="m" x="438" y="183.5" font-size="12" fill="#5C7285" textLength="115.2"># # Fuel economy</text>
+  <text class="m" x="428" y="205.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">5</text>
+  <text class="m" x="438" y="205.5" font-size="12" fill="#5C7285" textLength="194.4"># A first look at the data.</text>
+  <text class="m" x="428" y="227.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">6</text>
+  <text class="m" x="428" y="249.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">7</text>
+  <text class="m" x="438" y="249.5" font-size="12" fill="#27679B" font-weight="700" textLength="28.8"># %%</text>
+  <text class="m" x="428" y="271.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">8</text>
+  <text class="m" y="271.5" font-size="12" xml:space="preserve"><tspan x="438" textLength="43.2" fill="#B5304A">import</tspan><tspan x="481.2" fill="#10263A"> </tspan><tspan x="488.4" textLength="72" fill="#10263A">matplotlib</tspan><tspan x="560.4" fill="#10263A">.</tspan><tspan x="567.6" textLength="43.2" fill="#10263A">pyplot</tspan><tspan x="610.8" fill="#10263A"> </tspan><tspan x="618" textLength="14.4" fill="#B5304A">as</tspan><tspan x="632.4" fill="#10263A"> </tspan><tspan x="639.6" textLength="21.6" fill="#10263A">plt</tspan></text>
+  <text class="m" x="428" y="293.5" font-size="10.5" fill="#8A9DAD" text-anchor="end">9</text>
+  <text class="m" y="293.5" font-size="12" xml:space="preserve"><tspan x="438" textLength="43.2" fill="#B5304A">import</tspan><tspan x="481.2" fill="#10263A"> </tspan><tspan x="488.4" textLength="43.2" fill="#10263A">pandas</tspan><tspan x="531.6" fill="#10263A"> </tspan><tspan x="538.8" textLength="14.4" fill="#B5304A">as</tspan><tspan x="553.2" fill="#10263A"> </tspan><tspan x="560.4" textLength="14.4" fill="#10263A">pd</tspan></text>
+  <text class="m" x="428" y="315.5" font-size="10.5" fill="#8A9DAD" text-anchor="end" textLength="12.6">10</text>
+  <text class="m" x="428" y="337.5" font-size="10.5" fill="#8A9DAD" text-anchor="end" textLength="12.6">11</text>
+  <text class="m" y="337.5" font-size="12" xml:space="preserve"><tspan x="438" textLength="28.8" fill="#10263A">cars</tspan><tspan x="466.8" textLength="21.6" fill="#10263A"> = </tspan><tspan x="488.4" textLength="14.4" fill="#10263A">pd</tspan><tspan x="502.8" fill="#10263A">.</tspan><tspan x="510" textLength="57.6" fill="#10263A">read_csv</tspan><tspan x="567.6" fill="#10263A">(</tspan><tspan x="574.8" textLength="108" fill="#0B6E4F">"data/cars.csv"</tspan><tspan x="682.8" fill="#10263A">)</tspan></text>
+  <text class="m" x="428" y="359.5" font-size="10.5" fill="#8A9DAD" text-anchor="end" textLength="12.6">12</text>
+  <text class="m" x="428" y="381.5" font-size="10.5" fill="#8A9DAD" text-anchor="end" textLength="12.6">13</text>
+  <text class="m" x="438" y="381.5" font-size="12" fill="#27679B" font-weight="700" textLength="28.8"># %%</text>
+  <text class="m" x="428" y="403.5" font-size="10.5" fill="#8A9DAD" text-anchor="end" textLength="12.6">14</text>
+  <text class="m" y="403.5" font-size="12" xml:space="preserve"><tspan x="438" textLength="28.8" fill="#10263A">cars</tspan><tspan x="466.8" fill="#10263A">.</tspan><tspan x="474" textLength="28.8" fill="#10263A">plot</tspan><tspan x="502.8" fill="#10263A">.</tspan><tspan x="510" textLength="50.4" fill="#10263A">scatter</tspan><tspan x="560.4" fill="#10263A">(</tspan><tspan x="567.6" textLength="57.6" fill="#0B6E4F">"weight"</tspan><tspan x="625.2" textLength="14.4" fill="#10263A">, </tspan><tspan x="639.6" textLength="36" fill="#0B6E4F">"mpg"</tspan><tspan x="675.6" fill="#10263A">)</tspan></text>
+  <text class="m" x="428" y="425.5" font-size="10.5" fill="#8A9DAD" text-anchor="end" textLength="12.6">15</text>
+  <text class="m" y="425.5" font-size="12" xml:space="preserve"><tspan x="438" textLength="21.6" fill="#10263A">plt</tspan><tspan x="459.6" fill="#10263A">.</tspan><tspan x="466.8" textLength="28.8" fill="#10263A">show</tspan><tspan x="495.6" textLength="14.4" fill="#10263A">()</tspan></text>
+
+  <!-- the file window's edge -->
+  <path d="M398,64 a10,10 0 0 1 10,-10 h420 a10,10 0 0 1 10,10 v386 a10,10 0 0 1 -10,10 h-420 a10,10 0 0 1 -10,-10 z" fill="none" stroke="#C6D7E2" stroke-width="1.2"/>
 </svg>
