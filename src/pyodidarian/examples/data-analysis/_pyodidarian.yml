@@ -1,10 +1,14 @@
 project:
   name: data-analysis
-  description: pandas and matplotlib over a small CSV file.
+  description: pandas and matplotlib over a small CSV file of sales.
 packages:
   requirements: [numpy, pandas, matplotlib]
 files:
   include: ["*.py", data/]
 repl:
-  startup-script: startup.py
-  auto-open: [analysis.py]
+  auto-open: [01-data-munging.py, 02-visualization.py]
+  # Files run, in order, once the page is ready
+  auto-run: [01-data-munging.py, 02-visualization.py]
+ui:
+  meta:
+    title: Sales by Region

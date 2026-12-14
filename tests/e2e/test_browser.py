@@ -416,6 +416,27 @@ def test_a_site_installs_from_a_mirror_on_another_origin(
 
 PYPI_HOSTS = ("pypi.org", "files.pythonhosted.org")
 
+
+def test_the_demo_opens_with_results_on_a_host_without_headers(
+    page, console_errors, tmp_path: Path
+) -> None:
+    # The docs site publishes this example at demo/ on GitHub Pages, which sends no headers of
+    # the site's own, so the page is not cross-origin isolated. A visitor sees the tables and
+    # the chart without pressing Run.
+    root = collection_example("data-analysis", tmp_path / "demo")
+    site = bind(root).output
+    (site / "_headers").unlink()
+    host = StaticHost(site, "/pyodidarian/demo/")
+    try:
+        boot(page, host.url)
+        wait_for_text(page, "18140")  # North's revenue, from the first script
+        page.wait_for_selector('img[alt="Figure output"], .plot img', timeout=BOOT_MS)
+        assert page.evaluate("crossOriginIsolated") is False
+        assert console_errors == []
+    finally:
+        host.close()
+
+
 FIGURE = (
     "import plotly.graph_objects as go\n"
     "fig = go.Figure(go.Bar(x=[1, 2], y=[3, 4]))\nprint('FIGURE-READY')\nfig\n"
