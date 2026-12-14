@@ -33,6 +33,8 @@ website:
         href: gallery/index.qmd
       - text: Demo
         href: https://coatless-wasm.github.io/pyodidarian/demo/
+      - text: REPL
+        href: https://coatless-wasm.github.io/pyodidarian/repl/
     right:
       - icon: github
         href: https://github.com/coatless-wasm/pyodidarian

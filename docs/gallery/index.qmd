@@ -8,6 +8,8 @@ page-layout: full
 Open one, change the code, and press **Run All**. To start from the same files, copy the
 example with the command under it, then run `pyodidarian bind`.
 
+To start from nothing, open the [empty REPL](https://coatless-wasm.github.io/pyodidarian/repl/).
+
 ::: {.grid .gallery}
 
 ::: {.g-col-12 .g-col-md-6}

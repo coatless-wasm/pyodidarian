@@ -185,6 +185,16 @@ def test_the_gallery_opens_every_example() -> None:
     assert {"text": "Gallery", "href": "gallery/index.qmd"} in navbar["left"]
 
 
+def test_the_docs_site_links_an_empty_repl() -> None:
+    # No file of ours may sit beside the code a share link brings.
+    assert not pyodidarian.collection_files(ROOT / "tools/repl").files
+    repl = f"{SITE}repl/"
+    navbar = yaml.safe_load((DOCS / "_quarto.yml").read_text(encoding="utf-8"))["website"]["navbar"]
+    assert {"text": "REPL", "href": repl} in navbar["left"]
+    for page in (DOCS / "index.qmd", GALLERY, DOCS / "customization.qmd", ROOT / "README.md"):
+        assert f"]({repl})" in page.read_text(encoding="utf-8"), page.name
+
+
 def test_example_scripts_name_the_button_that_runs_a_whole_file() -> None:
     # Run sends the statement at the cursor, and at the top of a file that is its docstring.
     source = ROOT / "src/pyodidarian"

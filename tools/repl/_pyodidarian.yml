@@ -1,0 +1,8 @@
+# The empty page the docs site serves at repl/. It includes no files, so a share link made there
+# carries only the visitor's own code.
+project:
+  name: repl
+ui:
+  meta:
+    title: Python REPL
+    description: An empty page for writing, running and sharing Python in your browser.
