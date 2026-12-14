@@ -117,6 +117,13 @@ def test_no_guide_names_the_exlibris_pin_by_hand() -> None:
         assert "vendored-20" not in text, page.name
 
 
+def test_guides_use_headings_and_not_bold_lines() -> None:
+    # A heading is in the page's table of contents and has a link of its own; bold text is not.
+    for page in PAGES:
+        text = re.sub(r"^```.*?^```", "", page.read_text(encoding="utf-8"), flags=re.M | re.S)
+        assert not re.search(r"(?:\A|\n\n)\*\*", text), page.name
+
+
 def test_the_guides_describe_python_in_a_worker() -> None:
     # exlibris 0.1.0 runs Pyodide in a Worker (P2): a busy loop no longer freezes the page,
     # Restart Python stops it everywhere, and input() cannot ask the visitor.

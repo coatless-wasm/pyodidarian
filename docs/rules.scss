@@ -1,0 +1,15 @@
+/*-- scss:rules --*/
+// Shared by the light and the dark theme.
+.hex-logo {
+  float: right;
+  width: 150px;
+  margin: 0 0 1rem 1.5rem;
+}
+
+// A message as pyodidarian prints it: ```{.text .message}
+pre.message {
+  border-left: 3px solid #F2B632;
+  border-radius: 0 4px 4px 0;
+  background: rgba(90, 160, 210, 0.12);
+  padding: 0.6rem 0.9rem;
+}

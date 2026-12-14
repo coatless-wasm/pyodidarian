@@ -38,8 +38,8 @@ website:
 format:
   html:
     theme:
-      light: [flatly, theme.scss]
-      dark: [darkly, theme-dark.scss]
+      light: [flatly, theme.scss, rules.scss]
+      dark: [darkly, theme-dark.scss, rules.scss]
     toc: true
     code-copy: true
 
