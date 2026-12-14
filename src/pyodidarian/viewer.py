@@ -35,15 +35,14 @@ CSS_REF = 'href="./exlibris-py.css"'
 JS_REF = 'src="./exlibris-py.js"'
 HTML_OPEN = '<html lang="en">'
 PINNED = ("light", "dark")
+SAFE_IN_DATA_URL = " =:/,.()'"  # kept as written, so the icon stays short
 
-# An inline icon, so a site without one does not log a /favicon.ico 404 (the same book mark
-# webrarian uses).
+# pyodidarian's own icon, for a site without a favicon. Inline, so the site needs no extra file
+# and no browser asks for /favicon.ico.
+_ICON = resources.files("pyodidarian") / "_templates" / "site" / "favicon.svg"
 DEFAULT_FAVICON = (
     '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
-    "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-    "%3Crect width='32' height='32' rx='6' fill='%23B84130'/%3E"
-    "%3Cpath d='M9 8h9a5 5 0 0 1 5 5v11H14a5 5 0 0 0-5-5z' fill='%23F8F1E0'/%3E"
-    '%3C/svg%3E">'
+    f'{quote(_ICON.read_text(encoding="utf-8").strip(), safe=SAFE_IN_DATA_URL)}">'
 )
 
 

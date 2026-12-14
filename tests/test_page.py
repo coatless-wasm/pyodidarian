@@ -1,4 +1,6 @@
 import re
+from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
@@ -84,8 +86,16 @@ def test_custom_loading_html_replaces_the_splash_contents() -> None:
     )
 
 
-def test_default_favicon_is_inline() -> None:
-    assert viewer.DEFAULT_FAVICON.startswith('<link rel="icon" type="image/svg+xml" href="data:')
+def test_the_default_favicon_is_pyodidarians_own_icon() -> None:
+    # Inline, so a site without a favicon of its own neither asks for /favicon.ico nor carries
+    # another file. The docs site shows the same drawing.
+    start, end = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,', '">'
+    assert viewer.DEFAULT_FAVICON.startswith(start) and viewer.DEFAULT_FAVICON.endswith(end)
+    encoded = viewer.DEFAULT_FAVICON.removeprefix(start).removesuffix(end)
+    assert not set(encoded) & set('"<>#\n')
+    icon = Path(__file__).parents[1] / "docs/images/favicon.svg"
+    assert unquote(encoded) == icon.read_text(encoding="utf-8").strip()
+    assert len(encoded) < 4096
 
 
 def test_a_pinned_page_carries_its_scheme_on_html() -> None:
