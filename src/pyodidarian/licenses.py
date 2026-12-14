@@ -1,4 +1,4 @@
-"""``LICENSES/``: what every generated site and mirror says about the code it ships (M37).
+"""``LICENSES/``: what every generated site and mirror says about the code it holds (M37).
 
 * ``exlibris.md``: the editor's license (AGPL-3.0-only), its runtime exception (reproduced
   verbatim: the bundle's banner calls it ``EXCEPTION.md``) and the exact source commit, from
@@ -6,7 +6,7 @@
 * ``THIRD-PARTY-py.md``: the notices of everything bundled into ``exlibris-py.js``, including
   the code nested inside it (exlibris's generator appends those).
 * ``pyodide.md``: Pyodide (MPL-2.0) and CPython (PSF) with source links at the exact versions;
-  an online site says the runtime is loaded from the CDN instead of shipped.
+  an online site says the runtime is loaded from the CDN instead of bundled.
 * ``PACKAGES.md``: one row per package, with its version, the license from its wheel's
   metadata and a source link: PyPI for PyPI packages, the index's project page for a package
   from another index, and for Pyodide distribution
@@ -55,7 +55,7 @@ _VENDOR = resources.files("pyodidarian") / "_vendor" / "exlibris"
 
 @dataclass(frozen=True)
 class PackageNotice:
-    """One row of ``PACKAGES.md``. ``license`` is empty for a package the site does not ship."""
+    """One row of ``PACKAGES.md``. ``license`` is empty for a package the site does not bundle."""
 
     name: str
     version: str
@@ -257,7 +257,7 @@ _INDEX = """<!doctype html>
 </style></head>
 <body>
 <h1>Licenses</h1>
-<p>The code this site ships, and the terms it comes under.</p>
+<p>The code this site holds, and the terms it comes under.</p>
 <ul>
 {items}
 </ul>

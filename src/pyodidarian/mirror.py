@@ -184,7 +184,7 @@ def collection_mirror(
             cors=["/simple/*", f"/{engine_dir}/*.whl"],
         )
         headers.write_headers(site, rules, isolation=headers.ISOLATION_NAMES)
-        # A mirror has no service worker, so it ships the kill switch, as every site does.
+        # A mirror has no service worker, so it writes the kill switch, as every site does.
         (site / headers.SW_FILE).write_text(headers.kill_switch(), encoding="utf-8")
         _output.write_marker(site)
         sizes = site_sizes(site, engine_dir=engine_dir)

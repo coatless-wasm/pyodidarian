@@ -59,7 +59,7 @@ Copy the folder to any web server, or preview it:
 pyodidarian reading-room mirror
 ```
 
-The shipped `mirror` example (`pyodidarian collection-example mirror`) holds a
+The included `mirror` example (`pyodidarian collection-example mirror`) holds a
 `make_mirror.py` that builds a mirror from its collection's package list.
 
 ## Installing from the mirror in your sites

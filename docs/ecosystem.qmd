@@ -1,6 +1,6 @@
 ---
 title: How the pieces fit together
-description: pyodidarian, webrarian, exlibris and Pyodide, and the licenses of what a site ships.
+description: pyodidarian, webrarian, exlibris and Pyodide, and the licenses of what a site holds.
 ---
 
 ## Three projects, one editor
@@ -32,7 +32,7 @@ loads the runtime from the jsDelivr CDN; an offline site carries it.
 ## Licenses
 
 pyodidarian is licensed under the GNU AGPL v3, with an exception for the files it generates:
-your site is yours to license as you like. What a site ships keeps its own license, and every
+your site is yours to license as you like. What a site holds keeps its own license, and every
 site says so in its `LICENSES/` folder:
 
 | File | About |

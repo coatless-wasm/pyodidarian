@@ -300,7 +300,7 @@ def clean_shelves_cmd(path: str) -> None:
 @click.argument("name")
 @click.argument("dest", required=False)
 def collection_example_cmd(name: str, dest: str | None) -> None:
-    """Copy a shipped example to DEST (default: a new temporary directory)."""
+    """Copy an included example to DEST (default: a new temporary directory)."""
     click.echo(str(collection_example(name, dest)))
 
 

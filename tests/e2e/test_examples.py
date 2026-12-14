@@ -1,4 +1,4 @@
-"""bind() every shipped example, online and offline, and check what it emits against the
+"""bind() every included example, online and offline, and check what it emits against the
 vendored viewer-config schema (M72). Needs the network: run with `uv run pytest -m e2e`."""
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ def test_example_builds_a_valid_site(name: str, offline: bool, tmp_path: Path) -
 
 
 def test_mirror_example_builds_a_mirror(tmp_path: Path) -> None:
-    """Runs the shipped make_mirror.py itself (not a copy of its two lines), so a regression
+    """Runs the included make_mirror.py itself (not a copy of its two lines), so a regression
     in the script (a wrong attribute, a wrong path) fails this test too."""
     root = collection_example("mirror", tmp_path / "mirror")
     runpy.run_path(str(root / "make_mirror.py"), run_name="__main__")

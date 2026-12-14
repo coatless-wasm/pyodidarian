@@ -322,7 +322,7 @@ def _examples() -> dict[str, Path]:
 
 
 def collection_example(name: str, dest: PathLike | None = None) -> Path:
-    """Copy the shipped example ``name`` into ``dest`` (default: a new temporary directory)
+    """Copy the included example ``name`` into ``dest`` (default: a new temporary directory)
     and return the copy's root, so examples are never built inside the installed package."""
     examples = _examples()
     if name not in examples:

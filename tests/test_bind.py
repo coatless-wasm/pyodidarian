@@ -65,7 +65,7 @@ def test_online_bind_builds_a_complete_site(site_root: Path) -> None:
     for name in ("_headers", "LICENSES/exlibris.md", "LICENSES/PACKAGES.md", _output.MARKER):
         assert (site / name).is_file(), name
     assert not (site / "pyodide").exists()
-    # Without the worker, even a first build ships the kill switch: CI builds from scratch
+    # Without the worker, even a first build writes the kill switch: CI builds from scratch
     # and cannot see whether an earlier deploy registered one (parent spec, 2026-09-25).
     assert (site / "sw.js").read_text(encoding="utf-8").startswith("// pyodidarian-sw (retired)")
     assert 'register("sw.js")' not in (site / "index.html").read_text(encoding="utf-8")

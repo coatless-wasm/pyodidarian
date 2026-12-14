@@ -94,7 +94,7 @@ def test_package_sources() -> None:
 
 
 def test_distribution_packages_link_their_pyodide_recipe(tmp_path: Path) -> None:
-    # PyPI has no page for Pyodide's own builds: a shared library such as libgeos ships as
+    # PyPI has no page for Pyodide's own builds: a shared library such as libgeos comes as
     # a .zip with no metadata, and a -tests archive comes from its package's recipe.
     lock = parse_pyodide_lock(FIXTURE.read_bytes())
     tag = licenses.RECIPE_TAGS["314.0.8"]

@@ -5,7 +5,7 @@ description: Where packages come from, local and GitHub packages, and the lock.
 
 ## Two sources
 
-Pyodide ships its own distribution: a few hundred packages built for the browser, compiled
+Pyodide has its own distribution: a few hundred packages built for the browser, compiled
 ones such as numpy, pandas, scipy and matplotlib among them. Anything else comes from PyPI,
 and PyPI can only help when a package has a pure-Python wheel (`py3-none-any`) or one built
 for Pyodide.

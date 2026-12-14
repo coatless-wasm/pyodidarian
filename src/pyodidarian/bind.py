@@ -813,7 +813,7 @@ def build_site(
             worker = headers.render_service_worker(headers.build_id(site))
             (site / headers.SW_FILE).write_text(worker, encoding="utf-8")
         else:
-            # Every build without the worker ships the kill switch: CI builds from scratch, so
+            # Every build without the worker writes the kill switch: CI builds from scratch, so
             # "an earlier deploy registered a worker" cannot be detected (parent spec).
             (site / headers.SW_FILE).write_text(headers.kill_switch(), encoding="utf-8")
         if not clean and target_dir.is_dir():
