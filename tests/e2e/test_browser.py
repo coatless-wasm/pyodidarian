@@ -437,6 +437,16 @@ def test_the_demo_opens_with_results_on_a_host_without_headers(
         host.close()
 
 
+def test_run_all_runs_the_basic_example(page, tmp_path: Path) -> None:
+    host = StaticHost(bind(collection_example("basic", tmp_path / "basic")).output)
+    try:
+        boot(page, host.url)
+        page.get_by_role("button", name="Run All").click()
+        wait_for_text(page, "Hello from Python 3")
+    finally:
+        host.close()
+
+
 FIGURE = (
     "import plotly.graph_objects as go\n"
     "fig = go.Figure(go.Bar(x=[1, 2], y=[3, 4]))\nprint('FIGURE-READY')\nfig\n"

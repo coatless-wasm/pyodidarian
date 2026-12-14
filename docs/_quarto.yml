@@ -29,6 +29,8 @@ website:
         href: configuration.qmd
       - text: Reference
         href: reference/index.qmd
+      - text: Gallery
+        href: gallery/index.qmd
       - text: Demo
         href: https://coatless-wasm.github.io/pyodidarian/demo/
     right:

@@ -5,6 +5,7 @@ files:
   include: ["*.py"]
 repl:
   auto-open: [explore.py]
+  auto-run: [explore.py]
 ui:
   loading:
     message: Opening the lab…

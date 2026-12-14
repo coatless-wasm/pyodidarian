@@ -32,14 +32,9 @@ jobs:
       - run: uv run quartodoc build
         working-directory: docs
       - run: quarto render docs
-      # A live site built by this checkout, published at demo/ (webrarian's docs workflow does
-      # the same with its example of that name). After quarto, which empties docs/_site.
-      - name: Build the demo
-        run: |
-          uv run pyodidarian collection-example data-analysis "$RUNNER_TEMP/demo"
-          uv run pyodidarian bind "$RUNNER_TEMP/demo"
-          cp -R "$RUNNER_TEMP/demo/_site" docs/_site/demo
-          test -f docs/_site/demo/index.html
+      # Every included example, built by this checkout as a live site: demo/ and gallery/*/.
+      # After quarto, which empties docs/_site.
+      - run: uv run python tools/build_playgrounds.py docs/_site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/_site

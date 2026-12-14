@@ -1,0 +1,96 @@
+---
+title: Gallery
+subtitle: Every included example, running in your browser.
+toc: false
+page-layout: full
+---
+
+Open one, change the code, and press **Run All**. To start from the same files, copy the
+example with the command under it, then run `pyodidarian bind`.
+
+::: {.grid .gallery}
+
+::: {.g-col-12 .g-col-md-6}
+[![The sales example: a script that plots revenue by region, its output in the terminal, the tables it made and a bar chart.](images/data-analysis-light.webp){.light-content}![The sales example: a script that plots revenue by region, its output in the terminal, the tables it made and a bar chart.](images/data-analysis-dark.webp){.dark-content}](https://coatless-wasm.github.io/pyodidarian/demo/)
+
+## Sales by region
+
+A CSV file summarized with pandas and plotted with matplotlib.
+
+```bash
+pyodidarian collection-example data-analysis
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+[![The basic example: a three-line script, and the greeting it printed in the terminal.](images/basic-light.webp){.light-content}![The basic example: a three-line script, and the greeting it printed in the terminal.](images/basic-dark.webp){.dark-content}](https://coatless-wasm.github.io/pyodidarian/gallery/basic/)
+
+## One script
+
+The smallest site: one file and no packages.
+
+```bash
+pyodidarian collection-example basic
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+[![The branded example: the same workspace in parchment and brick red, with a text bar chart of miles per gallon in the terminal.](images/branded-light.webp){.light-content}![The branded example in its dark theme, with brick red accents and a text bar chart of miles per gallon in the terminal.](images/branded-dark.webp){.dark-content}](https://coatless-wasm.github.io/pyodidarian/gallery/branded/)
+
+## Your colors and fonts
+
+Colors, fonts, logo and favicon from a `_brand.yml`. See [branding](../customization.qmd).
+
+```bash
+pyodidarian collection-example branded
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+[![The local-package example: the terminal installs a wheel named greeter, and a script prints a greeting from it.](images/local-package-light.webp){.light-content}![The local-package example: the terminal installs a wheel named greeter, and a script prints a greeting from it.](images/local-package-dark.webp){.dark-content}](https://coatless-wasm.github.io/pyodidarian/gallery/local-package/)
+
+## Your own package
+
+A package built from a folder beside the site's files. See [packages](../packages.qmd).
+
+```bash
+pyodidarian collection-example local-package
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+[![The offline example: a script that uses numpy, with the array and its mean in the terminal.](images/offline-light.webp){.light-content}![The offline example: a script that uses numpy, with the array and its mean in the terminal.](images/offline-dark.webp){.dark-content}](https://coatless-wasm.github.io/pyodidarian/gallery/offline/)
+
+## No other server
+
+Pyodide and numpy come from the site itself, so it needs no CDN.
+
+```bash
+pyodidarian collection-example offline
+```
+:::
+
+::: {.g-col-12 .g-col-md-6}
+[![The mirror example: tabulate installed from the terminal with micropip, and the table it printed.](images/mirror-light.webp){.light-content}![The mirror example: tabulate installed from the terminal with micropip, and the table it printed.](images/mirror-dark.webp){.dark-content}](https://coatless-wasm.github.io/pyodidarian/gallery/mirror/)
+
+## A package index
+
+A [mirror](../mirror.qmd) that serves its own packages. In its terminal, run `import micropip`,
+then `await micropip.install("tabulate")`.
+
+```bash
+pyodidarian collection-example mirror
+```
+:::
+
+:::
+
+## The same in R
+
+[webrarian](https://coatless-wasm.github.io/webrarian/) builds these sites for R.
+
+::: {.grid .gallery}
+::: {.g-col-12 .g-col-md-6}
+[![webrarian's demo: an R script that summarizes the same sales data, and a ggplot2 bar chart of revenue by region.](images/webrarian-light.webp){.light-content}![webrarian's demo: an R script that summarizes the same sales data, and a ggplot2 bar chart of revenue by region.](images/webrarian-dark.webp){.dark-content}](https://coatless-wasm.github.io/webrarian/demo/)
+:::
+:::

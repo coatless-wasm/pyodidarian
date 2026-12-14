@@ -17,7 +17,8 @@ from pyodidarian.config import load_yaml, parse_config
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-PAGES = sorted(DOCS.glob("*.qmd")) + [ROOT / "README.md"]
+GALLERY = DOCS / "gallery" / "index.qmd"
+PAGES = [*sorted(DOCS.glob("*.qmd")), GALLERY, ROOT / "README.md"]
 BLOCK = re.compile(r"^```\{?\.?yaml([^}\n]*)\}?\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
 
@@ -50,11 +51,15 @@ def test_every_yaml_block_loads(page: str, filename: str, body: str, tmp_path: P
         assert data is not None, f"{page}: empty {filename}"
 
 
-def _generator():
-    spec = importlib.util.spec_from_file_location("gen_docs_data", ROOT / "tools/gen_docs_data.py")
+def _tool(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"tools/{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _generator():
+    return _tool("gen_docs_data")
 
 
 def test_generated_pages_are_current() -> None:
@@ -161,8 +166,30 @@ def test_the_commands_page_covers_the_command_line() -> None:
     assert "commands.qmd" in navbar
 
 
+SITE = "https://coatless-wasm.github.io/pyodidarian/"
 IMAGES = DOCS / "images"
 LOGOS = [f"pyodidarian-logo-{s}-{k}.svg" for s in ("light", "dark") for k in ("static", "animated")]
+
+
+def test_the_gallery_opens_every_example() -> None:
+    playgrounds = _tool("build_playgrounds").PLAYGROUNDS
+    examples = {path.name for path in (ROOT / "src/pyodidarian/examples").iterdir()}
+    assert set(playgrounds) == examples
+    gallery = GALLERY.read_text(encoding="utf-8")
+    for name, where in playgrounds.items():
+        assert f"]({SITE}{where}/)" in gallery, name
+    shown = re.findall(r"\((images/[^)]+)\)", gallery)
+    assert {f"images/{n}-{s}.webp" for n in examples for s in ("light", "dark")} <= set(shown)
+    assert all((GALLERY.parent / image).is_file() for image in shown)
+    navbar = yaml.safe_load((DOCS / "_quarto.yml").read_text(encoding="utf-8"))["website"]["navbar"]
+    assert {"text": "Gallery", "href": "gallery/index.qmd"} in navbar["left"]
+
+
+def test_example_scripts_name_the_button_that_runs_a_whole_file() -> None:
+    # Run sends the statement at the cursor, and at the top of a file that is its docstring.
+    source = ROOT / "src/pyodidarian"
+    for path in [*source.glob("examples/**/*.py"), *source.glob("_templates/**/*.py")]:
+        assert not re.search(r"press run(?! all)", path.read_text(encoding="utf-8"), re.I), path
 
 
 def test_the_site_shows_the_logo() -> None:

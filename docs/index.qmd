@@ -10,7 +10,8 @@ panel and a plot pane, with your code and data already loaded and your packages 
 installed. Nothing runs on a server: the site is plain files you can publish on GitHub
 Pages, Netlify or any web host, or open with the network off.
 
-Try the [live demo](https://coatless-wasm.github.io/pyodidarian/demo/).
+Try the [live demo](https://coatless-wasm.github.io/pyodidarian/demo/), or open another
+example in the [gallery](gallery/index.qmd).
 
 ![](images/hero-light.svg){.light-content fig-alt="An open pop-up book. On the left page stand paper cut-outs of your files: analysis.py, sales.csv and _pyodidarian.yml. On the right page stands a browser window with a live Python session: an editor, a terminal, your files and a bar chart of revenue by region. A gold ribbon across the fold, pointing from the files to the page, reads pyodidarian bind. Readers need nothing installed, and any static host will do."}
 

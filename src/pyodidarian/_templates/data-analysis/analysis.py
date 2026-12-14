@@ -1,4 +1,4 @@
-"""Explore data/measurements.csv. Press Run (or Ctrl+Enter) to run this file."""
+"""Explore data/measurements.csv. Press Run All to run this file."""
 
 import matplotlib.pyplot as plt
 import pandas as pd

@@ -15,7 +15,7 @@ Name another with `PATH`, or with `-C` (`--path`) where a command takes other ar
 | Command | What it does | Python |
 |---|---|---|
 | `pyodidarian catalog [PATH]` | Writes `_pyodidarian.yml`, with the packages and files it finds. | [`catalog()`](reference/catalog.qmd) |
-| `pyodidarian collection-example NAME [DEST]` | Copies an example to `DEST`: `basic`, `branded`, `data-analysis`, `local-package`, `mirror` or `offline`. | [`collection_example()`](reference/collection_example.qmd) |
+| `pyodidarian collection-example NAME [DEST]` | Copies an example to `DEST`: `basic`, `branded`, `data-analysis`, `local-package`, `mirror` or `offline`. See them in the [gallery](gallery/index.qmd). | [`collection_example()`](reference/collection_example.qmd) |
 
 `catalog` takes `--template minimal`, `data-analysis` or `package`, `-p` (`--package`) to add a
 requirement, and `--no-detect` to skip the search for packages and files.

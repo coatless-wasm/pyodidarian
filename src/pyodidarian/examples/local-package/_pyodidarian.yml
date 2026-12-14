@@ -7,3 +7,4 @@ files:
   include: [main.py]
 repl:
   auto-open: [main.py]
+  auto-run: [main.py]

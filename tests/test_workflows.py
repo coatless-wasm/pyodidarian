@@ -131,15 +131,9 @@ def test_pages_publishes_the_docs_from_main_only() -> None:
     assert uses("pages.yml", "actions/deploy-pages") == ["deploy:v5"]
 
 
-def test_the_docs_site_carries_a_demo_built_by_this_checkout() -> None:
-    # As webrarian's pkgdown workflow does: the data-analysis example, bound and published at
-    # demo/. ci.yml builds it too, so a broken demo fails a pull request and not the deploy.
+def test_the_docs_site_carries_playgrounds_built_by_this_checkout() -> None:
+    # ci.yml builds them too, so a broken one fails a pull request and not the deploy.
     for name, job_id in (("pages.yml", "build"), ("ci.yml", "docs")):
         runs = steps(load(name)["jobs"][job_id])
-        demo = next(
-            (i for i, run in enumerate(runs) if "collection-example data-analysis" in run), None
-        )
-        assert demo is not None, name
-        assert "pyodidarian bind" in runs[demo], name
-        assert "docs/_site/demo" in runs[demo], name
-        assert demo > runs.index("quarto render docs"), name  # quarto empties docs/_site
+        built = runs.index("uv run python tools/build_playgrounds.py docs/_site")
+        assert built > runs.index("quarto render docs"), name  # quarto empties docs/_site

@@ -3,4 +3,3 @@
 import pandas as pd
 
 pd.set_option("display.width", 100)
-print(f"pandas {pd.__version__} is ready. Open analysis.py and press Run.")

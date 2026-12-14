@@ -7,5 +7,6 @@ files:
   include: ["*.py"]
 repl:
   auto-open: [compute.py]
+  auto-run: [compute.py]
 build:
   offline: true
