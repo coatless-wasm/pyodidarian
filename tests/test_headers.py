@@ -13,7 +13,7 @@ NODE = shutil.which("node")
 
 
 def rules(**kwargs) -> dict[str, str]:
-    kwargs.setdefault("engine_dir", "pyodide/314.0.7")
+    kwargs.setdefault("engine_dir", "pyodide/314.0.8")
     kwargs.setdefault("hashed", ["exlibris-py.0123abcd.js", "exlibris-py.89abcdef.css"])
     return {r.path: dict(r.headers)["Cache-Control"] for r in headers.cache_rules(**kwargs)}
 
@@ -28,19 +28,19 @@ def test_per_build_files_are_never_immutable() -> None:
         "/vfs-files/*",
         "/LICENSES/*",
         "/simple/*",
-        "/pyodide/314.0.7/pyodide-lock.json",
+        "/pyodide/314.0.8/pyodide-lock.json",
     ):
         assert r[path] == "no-cache", path
     for path in (
-        "/pyodide/314.0.7/*.whl",
-        "/pyodide/314.0.7/*.wasm",
-        "/pyodide/314.0.7/*.mjs",
+        "/pyodide/314.0.8/*.whl",
+        "/pyodide/314.0.8/*.wasm",
+        "/pyodide/314.0.8/*.mjs",
         "/wheels/*",
         "/exlibris-py.0123abcd.js",
         "/exlibris-py.89abcdef.css",
     ):
         assert r[path] == headers.IMMUTABLE, path
-    assert "/pyodide/*" not in r and "/pyodide/314.0.7/*" not in r  # would cover the lock
+    assert "/pyodide/*" not in r and "/pyodide/314.0.8/*" not in r  # would cover the lock
 
 
 def test_online_sites_have_no_engine_rules() -> None:
@@ -48,7 +48,7 @@ def test_online_sites_have_no_engine_rules() -> None:
 
 
 def test_no_two_rules_set_cache_control_on_the_lock() -> None:
-    lock = "/pyodide/314.0.7/pyodide-lock.json"
+    lock = "/pyodide/314.0.8/pyodide-lock.json"
     matching = [p for p in rules() if p == lock or (p.endswith("*.json"))]
     assert matching == [lock]
 
@@ -56,9 +56,9 @@ def test_no_two_rules_set_cache_control_on_the_lock() -> None:
 @pytest.mark.parametrize(
     ("rel", "immutable"),
     [
-        ("pyodide/314.0.7/pyodide.asm.wasm", True),
-        ("pyodide/314.0.7/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl", True),
-        ("pyodide/314.0.7/pyodide-lock.json", False),
+        ("pyodide/314.0.8/pyodide.asm.wasm", True),
+        ("pyodide/314.0.8/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl", True),
+        ("pyodide/314.0.8/pyodide-lock.json", False),
         ("wheels/ab12cd34/greeter-0.1.0-py3-none-any.whl", True),
         ("exlibris-py.0123abcd.js", True),
         ("exlibris-py.js", False),
@@ -94,7 +94,7 @@ def test_rule_paths_suit_netlify_and_cloudflare() -> None:
     # Cloudflare Pages allows one splat per path and reads ":name" as a placeholder;
     # Netlify accepts "*" anywhere in a segment. Cloudflare also stops at 100 rules.
     every = headers.cache_rules(
-        engine_dir="pyodide/314.0.7",
+        engine_dir="pyodide/314.0.8",
         hashed=["exlibris-py.0123abcd.js", "exlibris-py.89abcdef.css", "plotly.0123abcd.min.js"],
         no_cache=["/simple/*"],
     )
@@ -192,8 +192,8 @@ def test_build_id_follows_only_the_immutable_files(tmp_path: Path) -> None:
         {
             "index.html": b"v1",
             "vfs-files/app.py": b"print(1)",
-            "pyodide/314.0.7/pyodide-lock.json": b"{}",
-            "pyodide/314.0.7/pyodide.asm.wasm": b"wasm",
+            "pyodide/314.0.8/pyodide-lock.json": b"{}",
+            "pyodide/314.0.8/pyodide.asm.wasm": b"wasm",
             "exlibris-py.0123abcd.js": b"js",
         },
     )
@@ -201,9 +201,9 @@ def test_build_id_follows_only_the_immutable_files(tmp_path: Path) -> None:
     assert len(first) == 16
     (s / "index.html").write_bytes(b"v2")
     (s / "vfs-files/app.py").write_bytes(b"print(2)")
-    (s / "pyodide/314.0.7/pyodide-lock.json").write_bytes(b'{"packages": {}}')
+    (s / "pyodide/314.0.8/pyodide-lock.json").write_bytes(b'{"packages": {}}')
     assert headers.build_id(s) == first  # an edit does not throw away the cached runtime
-    (s / "pyodide/314.0.7/pyodide.asm.wasm").write_bytes(b"wasm2")
+    (s / "pyodide/314.0.8/pyodide.asm.wasm").write_bytes(b"wasm2")
     assert headers.build_id(s) != first
 
 
@@ -257,3 +257,24 @@ def test_generated_worker_behavior(tmp_path: Path, scenario: str) -> None:
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == "ok"
+
+
+def test_cors_opens_only_the_named_rules_to_other_origins() -> None:
+    # A mirror's index and wheels, so that sites on other origins can install from it, as
+    # webrarian's /repo/* rule does. A site's own rules stay closed.
+    engine = "pyodide/314.0.8"
+    cors = ["/simple/*", f"/{engine}/*.whl"]
+    rules = {
+        r.path: dict(r.headers)
+        for r in headers.cache_rules(engine_dir=engine, no_cache=["/simple/*"], cors=cors)
+    }
+    for path in cors:
+        assert rules[path]["Access-Control-Allow-Origin"] == "*", path
+    assert rules["/simple/*"]["Cache-Control"] == headers.REVALIDATE
+    assert rules[f"/{engine}/*.whl"]["Cache-Control"] == headers.IMMUTABLE
+    others = [h for p, h in rules.items() if p not in cors]
+    assert all("Access-Control-Allow-Origin" not in h for h in others)
+    site = headers.cache_rules(engine_dir=engine)
+    assert all("Access-Control-Allow-Origin" not in dict(r.headers) for r in site)
+    with pytest.raises(ValueError, match="/nowhere/"):
+        headers.cache_rules(engine_dir=None, cors=["/nowhere/*"])

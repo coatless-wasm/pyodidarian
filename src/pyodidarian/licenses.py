@@ -47,7 +47,7 @@ PYODIDE_RECIPE = "https://github.com/pyodide/pyodide-recipes/tree/{tag}/packages
 PYODIDE_PACKAGE_LIST = "https://pyodide.org/en/{version}/usage/packages-in-pyodide.html"
 # The pyodide-recipes tag each tested Pyodide release was built from: the release's
 # Makefile.envs sets PYODIDE_PREBUILT_PACKAGES_BASE to .../releases/download/<tag>.
-RECIPE_TAGS = {"314.0.2": "314-20260629", "314.0.7": "314-20260911"}
+RECIPE_TAGS = {"314.0.2": "314-20260629", "314.0.7": "314-20260911", "314.0.8": "314-20260911"}
 SEE_RECIPE = "see the Pyodide recipe"
 _DATA = resources.files("pyodidarian") / "_data" / "licenses"
 _VENDOR = resources.files("pyodidarian") / "_vendor" / "exlibris"

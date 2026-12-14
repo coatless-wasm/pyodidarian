@@ -86,3 +86,57 @@ def test_custom_loading_html_replaces_the_splash_contents() -> None:
 
 def test_default_favicon_is_inline() -> None:
     assert viewer.DEFAULT_FAVICON.startswith('<link rel="icon" type="image/svg+xml" href="data:')
+
+
+def test_a_pinned_page_carries_its_scheme_on_html() -> None:
+    # The loading screen is drawn in the pinned scheme before any script runs.
+    auto = viewer.render_page(viewer.Page(title="t"))
+    assert '<html lang="en">' in auto and "data-theme" not in auto.split("<head>")[0]
+    dark = viewer.render_page(viewer.Page(title="t", theme="dark"))
+    assert '<html lang="en" data-theme="dark">' in dark
+    with pytest.raises(ValueError, match="theme"):
+        viewer.render_page(viewer.Page(title="t", theme='dark" onload="x'))
+
+
+def test_the_theme_script_applies_a_visitors_stored_choice() -> None:
+    # exlibris keeps the choice under exlibris-theme:<origin><path> (ARCHITECTURE.md,
+    # "Theming contract"), the key webrarian's page reads too. A pinned page is left alone.
+    script = viewer.THEME_SCRIPT
+    assert script.startswith("<script>(function () {") and script.endswith("</script>")
+    assert '"exlibris-theme:" + location.origin + ' in script
+    assert 'location.pathname.replace(/\\/index\\.html$/, "/")' in script
+    assert 'if (!root.hasAttribute("data-theme"))' in script
+    assert "catch (e)" in script
+
+
+def test_custom_loading_html_keeps_its_light_colors() -> None:
+    # What the author wrote was made for the light screen, as in webrarian.
+    splash = viewer.splash_html(
+        "Lab", "Loading Python…", custom_html="<p>hi</p>", light_colors=("#F8F1E0", "#62291F")
+    )
+    assert splash.startswith(
+        '<div id="pyodidarian-loading" role="status" aria-live="polite" '
+        'style="background: #F8F1E0; color: #62291F; color-scheme: light;">'
+    )
+
+
+def test_the_splash_shows_each_logo_in_its_scheme() -> None:
+    splash = viewer.splash_html(
+        "Lab",
+        "Loading Python…",
+        logo_src="assets/brand/logo.svg",
+        logo_dark_src="assets/brand/logo-dark.svg",
+    )
+    assert (
+        '<img class="pyodidarian-logo-light" src="assets/brand/logo.svg" alt="">'
+        '<img class="pyodidarian-logo-dark" src="assets/brand/logo-dark.svg" alt="">'
+    ) in splash
+    style = viewer.SPLASH_STYLE
+    assert ".pyodidarian-logo-dark { display: none; }" in style
+    assert (
+        ':where(:root:not([data-theme="light"])) .pyodidarian-logo-dark { display: block; }'
+        in style
+    )
+    assert ':where(:root[data-theme="dark"]) .pyodidarian-logo-light { display: none; }' in style
+    # One logo is the same <img> as before.
+    assert '<img src="logo.svg" alt="">' in viewer.splash_html("Lab", "m", logo_src="logo.svg")

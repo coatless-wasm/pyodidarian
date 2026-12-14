@@ -126,15 +126,22 @@ def rule_for(color: dict) -> str:
     return brand.root_rule(brand.css_variables(b))
 
 
+LIGHT_DECLARATIONS = (
+    "--bg-primary: #F8F1E0; --text-primary: #62291F; --bg-secondary: #ece1d1; "
+    "--bg-tertiary: #e0d1c1; --border-color: #ceb9aa; --text-secondary: #8f6559;"
+)
+
+
 def test_a_light_palette_is_scoped_to_light_mode() -> None:
-    # P1's theming contract: in dark mode exlibris switches every default a producer leaves
-    # unset to its dark palette and keeps oneDark's syntax colors, so a light palette must
-    # not reach dark-mode visitors. The accent applies in both schemes.
+    # P1's theming contract: in the dark scheme exlibris switches every default a producer
+    # leaves unset to its dark palette and keeps its dark syntax colors, so a light palette
+    # must not reach it. The scheme is the system's unless the page carries data-theme (a
+    # visitor's choice or a pinned site). The accent applies in both schemes.
     assert rule_for(PARCHMENT) == (
         "<style>:root { --accent-color: #B84130; --accent-hover: #9c3729; } "
-        "@media (prefers-color-scheme: light) { :root { --bg-primary: #F8F1E0; "
-        "--text-primary: #62291F; --bg-secondary: #ece1d1; --bg-tertiary: #e0d1c1; "
-        "--border-color: #ceb9aa; --text-secondary: #8f6559; } }</style>"
+        '@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { '
+        f"{LIGHT_DECLARATIONS} }} }} "
+        f':root[data-theme="light"] {{ {LIGHT_DECLARATIONS} }}</style>'
     )
 
 
@@ -144,10 +151,10 @@ def test_a_background_without_a_foreground_is_scoped_to_light_mode() -> None:
     for background in ("#F8F1E0", "#1a1a2e"):
         rule = rule_for({"background": background})
         assert rule.startswith(
-            "<style>@media (prefers-color-scheme: light) { :root { "
+            '<style>@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { '
             f"--bg-primary: {background}; --bg-secondary: color-mix("
         )
-        assert rule.count(":root") == 1
+        assert rule.count(":root") == 2
 
 
 def test_a_dark_palette_applies_in_both_schemes() -> None:
@@ -164,7 +171,7 @@ def test_a_dark_palette_applies_in_both_schemes() -> None:
         assert f"{name}: " in rule, name
     # A background that is not a hex color counts as light.
     light = rule_for({"background": "navy", "foreground": "white"})
-    assert "@media (prefers-color-scheme: light) { :root { --bg-primary: navy;" in light
+    assert ':root:not([data-theme="dark"]) { --bg-primary: navy;' in light
     assert brand.relative_luminance((255, 255, 255)) == pytest.approx(1.0)
     assert brand.relative_luminance((0, 0, 0)) == 0.0
 
@@ -250,6 +257,9 @@ def test_logo_resolution_forms(tmp_path: Path) -> None:
     b = brand.Brand(data, tmp_path, "t")
     assert brand.logo_file(b, "small") == tmp_path / "img/mark.png"
     assert brand.logo_file(b, "medium") == tmp_path / "img/light.png"
+    assert brand.logo_file(b, "medium", "dark") == tmp_path / "img/dark.png"
+    # A brand with one logo uses it in both schemes.
+    assert brand.logo_file(b, "small", "dark") == tmp_path / "img/mark.png"
     assert brand.logo_file(b, "large") is None
     resource = brand.Brand(
         brand.normalize_brand(
@@ -271,3 +281,43 @@ def test_font_weights() -> None:
     assert brand.font_weights(None) == "400;700"
     assert brand.font_weights([700, 300, 300, 5000, "x"]) == "300;700"
     assert brand.font_weights("600") == "600"
+
+
+def test_apply_brand_copies_a_dark_logo_when_the_brand_has_one(tmp_path: Path) -> None:
+    for name in ("light.svg", "dark.svg"):
+        (tmp_path / name).write_text("<svg/>", encoding="utf-8")
+    two = brand.normalize_brand({"logo": {"medium": {"light": "light.svg", "dark": "dark.svg"}}})
+    out = brand.apply_brand(brand.Brand(two, tmp_path, "t"), tmp_path / "s", offline=False)
+    assert out.logo_src == "assets/brand/logo.svg"
+    assert out.logo_dark_src == "assets/brand/logo-dark.svg"
+    assert (tmp_path / "s/assets/brand/logo-dark.svg").is_file()
+    one = brand.normalize_brand({"logo": "light.svg"})
+    out = brand.apply_brand(brand.Brand(one, tmp_path, "t"), tmp_path / "s1", offline=False)
+    assert out.logo_dark_src is None
+
+
+DARK = {"primary": "#4A90D9", "background": "#1a1a2e", "foreground": "#e0e0e0"}
+
+
+def test_a_dark_palette_pins_the_site_to_dark(capsys) -> None:
+    # A dark palette is the site's one palette in both schemes (root_rule), so its site is
+    # dark whatever the visitor's system, as in webrarian's site_theme().
+    dark = brand.Brand(brand.normalize_brand({"color": DARK}), Path("."), "t")
+    light = brand.Brand(brand.normalize_brand({"color": PARCHMENT}), Path("."), "t")
+    assert brand.site_theme("auto", dark) == "dark"
+    assert brand.site_theme("dark", dark) == "dark"
+    assert capsys.readouterr().err == ""
+    assert brand.site_theme("light", dark) == "dark"
+    assert "`ui.theme: light` is ignored" in capsys.readouterr().err
+    for theme in ("auto", "light", "dark"):
+        assert brand.site_theme(theme, light) == theme
+        assert brand.site_theme(theme, None) == theme
+
+
+def test_light_colors_are_the_brands_or_exlibriss() -> None:
+    light = brand.Brand(brand.normalize_brand({"color": PARCHMENT}), Path("."), "t")
+    dark = brand.Brand(brand.normalize_brand({"color": DARK}), Path("."), "t")
+    assert brand.light_colors(light) == ("#F8F1E0", "#62291F")
+    assert brand.light_colors(None) == ("#ffffff", "#111111")
+    # A dark palette has no light colors: it is one look for both schemes.
+    assert brand.light_colors(dark) is None

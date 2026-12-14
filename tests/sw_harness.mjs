@@ -8,7 +8,7 @@ const WORKER = readFileSync(workerPath, "utf8");
 const KILL_SWITCH = readFileSync(killSwitchPath, "utf8");
 const ORIGIN = "https://ex.test";
 const SCOPE = `${ORIGIN}/site/`;
-const WASM = "pyodide/314.0.7/pyodide.asm.wasm";
+const WASM = "pyodide/314.0.8/pyodide.asm.wasm";
 
 // `store` is the browser's Cache Storage, shared by every site on the origin: pass the same one
 // to model a returning visitor, or two sites on one host (`scope`).
@@ -82,14 +82,14 @@ const scenarios = {
     const sw = boot();
     await sw.dispatch("install", {});
     await sw.dispatch("activate", {});
-    expect(await sw.get("https://cdn.jsdelivr.net/pyodide/v314.0.7/full/pyodide.mjs") === undefined, "cross-origin intercepted");
-    expect(await sw.get("https://evil.test/site/pyodide/314.0.7/x.whl") === undefined, "other origin, same path intercepted");
+    expect(await sw.get("https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs") === undefined, "cross-origin intercepted");
+    expect(await sw.get("https://evil.test/site/pyodide/314.0.8/x.whl") === undefined, "other origin, same path intercepted");
     expect(await sw.get(`${ORIGIN}/other/index.html`) === undefined, "out-of-scope path intercepted");
     expect(sw.fetched.length === 0, `fetched ${JSON.stringify(sw.urls())}`);
   },
   async immutable() {
     const sw = boot();
-    for (const rel of ["pyodide/314.0.7/pyodide.asm.wasm", "pyodide/314.0.7/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "wheels/ab12cd34/greeter-0.1.0-py3-none-any.whl", "exlibris-py.0123abcd.js", "plotly.89abcdef.min.js"]) {
+    for (const rel of ["pyodide/314.0.8/pyodide.asm.wasm", "pyodide/314.0.8/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "wheels/ab12cd34/greeter-0.1.0-py3-none-any.whl", "exlibris-py.0123abcd.js", "plotly.89abcdef.min.js"]) {
       await sw.get(SCOPE + rel);
       await sw.get(SCOPE + rel);
     }
@@ -99,7 +99,7 @@ const scenarios = {
   // M36: the site's own lock and everything else a build rewrites come from the network.
   async perBuild() {
     const sw = boot();
-    const rels = ["", "index.html", "pyodide/314.0.7/pyodide-lock.json", "vfs-files/app.py", "LICENSES/PACKAGES.md", "exlibris-py.js", "simple/tabulate/index.html"];
+    const rels = ["", "index.html", "pyodide/314.0.8/pyodide-lock.json", "vfs-files/app.py", "LICENSES/PACKAGES.md", "exlibris-py.js", "simple/tabulate/index.html"];
     for (const rel of rels) { await sw.get(SCOPE + rel); await sw.get(SCOPE + rel); }
     expect(sw.fetched.length === rels.length * 2, `expected every request on the network, got ${JSON.stringify(sw.urls())}`);
   },
@@ -116,7 +116,7 @@ const scenarios = {
   async ignored() {
     const sw = boot();
     expect(await sw.get(`${SCOPE}index.html`, { method: "POST" }) === undefined, "POST intercepted");
-    expect(await sw.get(`${SCOPE}pyodide/314.0.7/pyodide.asm.wasm`, { headers: { range: "bytes=0-1" } }) === undefined, "range request intercepted");
+    expect(await sw.get(`${SCOPE}pyodide/314.0.8/pyodide.asm.wasm`, { headers: { range: "bytes=0-1" } }) === undefined, "range request intercepted");
     expect(await sw.get(`${SCOPE}sw.js`) === undefined, "the worker script itself intercepted");
     expect(sw.fetched.length === 0, "fetched something");
   },

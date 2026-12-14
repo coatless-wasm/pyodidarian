@@ -61,3 +61,25 @@ pyodidarian reading-room mirror
 
 The shipped `mirror` example (`pyodidarian collection-example mirror`) holds a
 `make_mirror.py` that builds a mirror from its collection's package list.
+
+## Installing from the mirror in your sites
+
+A site installs from the mirror once the mirror's index is in its `packages.index-urls`:
+
+```{.yaml filename="_pyodidarian.yml"}
+packages:
+  requirements: [tabulate]
+  index-urls: ["https://pyodide.internal.example.com/simple/"]
+```
+
+`bind()` searches the mirror after PyPI for the packages the site installs, and so does the
+page for whatever a visitor installs later ([Other indexes](packages.qmd#other-indexes)). Those
+installs are requests from the site's origin to the mirror's, and the browser lets them through
+only when the mirror answers with `Access-Control-Allow-Origin`. The mirror's `_headers` sets it
+on `simple/` and on the wheels in `pyodide/<version>/`, for Netlify and Cloudflare Pages;
+GitHub Pages sends it for every file. On nginx or Apache, set the header on those two paths.
+
+`*` lets any page that a visitor's browser opens read the mirror, including a page from the
+internet, as long as that browser can reach the server. For a mirror that holds internal
+packages, name the origin allowed to install instead, such as
+`https://analysis.internal.example.com`.

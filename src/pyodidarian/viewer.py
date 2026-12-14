@@ -18,7 +18,7 @@ from importlib import resources
 from typing import Any
 from urllib.parse import quote
 
-from pyodidarian.config import PanelsConfig, ShareLinks
+from pyodidarian.config import PanelsConfig, ShareLinks, Theme
 from pyodidarian.errors import BuildError
 
 SCHEMA_VERSION = 1
@@ -33,6 +33,8 @@ SCRIPTS = "<!-- pyodidarian:scripts -->"
 TITLE = "<title>pyodidarian</title>"
 CSS_REF = 'href="./exlibris-py.css"'
 JS_REF = 'src="./exlibris-py.js"'
+HTML_OPEN = '<html lang="en">'
+PINNED = ("light", "dark")
 
 # An inline icon, so a site without one does not log a /favicon.ico 404 (the same book mark
 # webrarian uses).
@@ -108,6 +110,7 @@ class ViewerConfig:
     share_links: ShareLinks = "open"
     offline: bool = False  # no request to another origin, even for a share link's packages
     persist_edits: bool = True
+    theme: Theme = "auto"  # light or dark pins the site and hides the Settings gear
 
     def to_wire(self) -> dict[str, Any]:
         wire: dict[str, Any] = {
@@ -146,7 +149,17 @@ class ViewerConfig:
         wire["offline"] = self.offline
         # The viewer keeps visitors' editor files in their browser unless this is false.
         wire["persist-edits"] = self.persist_edits
+        # Absent, exlibris leaves the scheme to each visitor and shows its Settings gear.
+        if self.theme != "auto":
+            wire["theme"] = self.theme
         return wire
+
+
+def micropip_index_url(url: str) -> str:
+    """An index URL as micropip needs it: without a trailing slash, unless it is a
+    ``{package_name}`` template. micropip 0.11.1 builds ``f"{url}/{name}/"`` from any other
+    URL, so ``.../simple/`` would become ``.../simple//tabulate/``."""
+    return url if "{package_name}" in url else url.rstrip("/")
 
 
 def vfs_path(mount_point: str, name: str) -> str:
@@ -208,6 +221,7 @@ class Page:
     scripts: tuple[str, ...] = ()
     css_href: str = "./exlibris-py.css"
     js_src: str = "./exlibris-py.js"
+    theme: str = "auto"  # light or dark: written on <html> as data-theme
 
 
 def host_template() -> str:
@@ -229,6 +243,12 @@ def render_page(page: Page, template: str | None = None) -> str:
     """Fill the host template. Literal replacement only: nothing in ``page`` is re-read as a
     pattern, so backslashes and ``$1`` in a title or description reach the page unchanged."""
     text = template if template is not None else host_template()
+    if page.theme != "auto":
+        # A pinned site says so in the page itself: its loading screen is drawn in that
+        # scheme before any script runs.
+        if page.theme not in PINNED:
+            raise ValueError(f"theme must be auto, light or dark, not {page.theme!r}")
+        text = _replace_once(text, HTML_OPEN, f'<html lang="en" data-theme="{page.theme}">')
     text = _replace_once(text, TITLE, f"<title>{html.escape(page.title)}</title>")
     text = _replace_once(text, CSS_REF, f'href="{html.escape(page.css_href)}"')
     text = _replace_once(text, JS_REF, f'src="{html.escape(page.js_src)}"')
@@ -280,24 +300,68 @@ SPLASH_STYLE = """<style>
 }
 @keyframes pyodidarian-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pyodidarian-spinner { animation: none; } }
+.pyodidarian-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) .pyodidarian-logo-light { display: none; }
+  :where(:root:not([data-theme="light"])) .pyodidarian-logo-dark { display: block; }
+}
+:where(:root[data-theme="dark"]) .pyodidarian-logo-light { display: none; }
+:where(:root[data-theme="dark"]) .pyodidarian-logo-dark { display: block; }
 </style>"""
+
+# exlibris keeps a visitor's Light or Dark choice in localStorage and marks the page with
+# data-theme on <html> (exlibris ARCHITECTURE.md, "Theming contract"). The loading screen is
+# drawn before the bundle runs, so the page reads the choice itself, first thing in <head>.
+# A pinned page already has the attribute and is left alone; storage that is refused, as in
+# a frame without same-origin access, leaves the page following the system. The same
+# script as webrarian's.
+THEME_SCRIPT = (
+    "<script>(function () { try { var root = document.documentElement; "
+    'if (!root.hasAttribute("data-theme")) { '
+    'var stored = localStorage.getItem("exlibris-theme:" + location.origin + '
+    'location.pathname.replace(/\\/index\\.html$/, "/")); '
+    'if (stored === "light" || stored === "dark") root.setAttribute("data-theme", stored); '
+    "} } catch (e) {} })();</script>"
+)
 
 
 def splash_html(
-    title: str, message: str, logo_src: str | None = None, custom_html: str | None = None
+    title: str,
+    message: str,
+    logo_src: str | None = None,
+    custom_html: str | None = None,
+    *,
+    logo_dark_src: str | None = None,
+    light_colors: tuple[str, str] | None = None,
 ) -> str:
     """The splash shown until exlibris mounts: the project name, a logo and a status line.
+
+    The splash takes its colors from exlibris's variables, so it follows the scheme in force.
+    With ``logo_dark_src`` it holds both of the brand's logos and :data:`SPLASH_STYLE` shows the
+    one for the scheme in force.
 
     ``custom_html`` (``ui.loading.custom-html``) is the author's own markup, inserted as
     written in place of the logo, title, spinner and message, as webrarian does. The container
     and an empty status line stay, so the observer still dismisses it and a bundle that fails
-    to load still reports into it."""
+    to load still reports into it. What the author wrote was made for the light screen, so with
+    ``light_colors`` (background, text; :func:`pyodidarian.brand.light_colors`) the container
+    keeps them in every scheme."""
     if custom_html is not None:
+        style = ""
+        if light_colors is not None:
+            background, text = (html.escape(c, quote=True) for c in light_colors)
+            style = f' style="background: {background}; color: {text}; color-scheme: light;"'
         return (
-            '<div id="pyodidarian-loading" role="status" aria-live="polite">'
+            f'<div id="pyodidarian-loading" role="status" aria-live="polite"{style}>'
             f'{custom_html}<div id="pyodidarian-status"></div></div>'
         )
-    logo = f'<img src="{html.escape(logo_src)}" alt="">' if logo_src else ""
+    if logo_src and logo_dark_src:
+        logo = (
+            f'<img class="pyodidarian-logo-light" src="{html.escape(logo_src)}" alt="">'
+            f'<img class="pyodidarian-logo-dark" src="{html.escape(logo_dark_src)}" alt="">'
+        )
+    else:
+        logo = f'<img src="{html.escape(logo_src)}" alt="">' if logo_src else ""
     return (
         '<div id="pyodidarian-loading" role="status" aria-live="polite">'
         f"{logo}"

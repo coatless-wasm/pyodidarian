@@ -27,7 +27,7 @@ FILES = {
     "dist/LICENSE": "GNU AFFERO GENERAL PUBLIC LICENSE\n",
     "dist/EXCEPTION.md": "Additional permission under GNU AGPL version 3 section 7\n",
     "src/core/viewer-config.schema.json": '{"$id": "viewer-config"}\n',
-    "package.json": PACKAGE_JSON.format(pyodide="314.0.7"),
+    "package.json": PACKAGE_JSON.format(pyodide="314.0.8"),
     "package-lock.json": '{\n  "name": "@coatless-wasm/exlibris",\n  "lockfileVersion": 3\n}\n',
     ".gitignore": "node_modules/\n",
 }
@@ -139,7 +139,7 @@ def test_vendors_every_file_and_records_provenance(exlibris: Path, tmp_path: Pat
     assert provenance["exlibrisRef"] == "v0.1.0"
     assert provenance["exlibrisVersion"] == "0.1.0"
     assert provenance["exlibrisDirty"] is False
-    assert provenance["pyodideVersion"] == "314.0.7"
+    assert provenance["pyodideVersion"] == "314.0.8"
     assert list(provenance["files"]) == names
     for name in names:
         assert provenance["files"][name] == sha256(dest / name)

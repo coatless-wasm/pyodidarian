@@ -29,7 +29,7 @@ def test_offline_site_carries_the_runtime_and_every_wheel(tmp_path: Path, mini_r
     )
     result = bind(root)
     site = root / "_site"
-    engine = site / "pyodide/314.0.7"
+    engine = site / "pyodide/314.0.8"
     for name in ("pyodide.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
         assert (engine / name).is_file(), name
     lock = parse_pyodide_lock((engine / "pyodide-lock.json").read_bytes())
@@ -46,18 +46,18 @@ def test_offline_site_carries_the_runtime_and_every_wheel(tmp_path: Path, mini_r
         assert (engine / e.file_name).is_file(), e.file_name
     config = page_config(site)
     jsonschema.Draft202012Validator(SCHEMA).validate(config)
-    assert config["engine-base-url"] == "./pyodide/314.0.7/"
+    assert config["engine-base-url"] == "./pyodide/314.0.8/"
     assert config["packages"] == {"install": ["pandas"]}  # the rest load through depends
     assert config["offline"] is True
     assert result.offline is True
     assert result.size_by_part["engine"] > 0 and result.size_by_part["packages"] > 0
     headers = (site / "_headers").read_text(encoding="utf-8")
-    assert "/pyodide/314.0.7/pyodide-lock.json\n  Cache-Control: no-cache" in headers
-    assert "/pyodide/314.0.7/*.whl\n  Cache-Control: public, max-age=31536000, immutable" in headers
+    assert "/pyodide/314.0.8/pyodide-lock.json\n  Cache-Control: no-cache" in headers
+    assert "/pyodide/314.0.8/*.whl\n  Cache-Control: public, max-age=31536000, immutable" in headers
     py = (site / "LICENSES/pyodide.md").read_text(encoding="utf-8")
     assert "Mozilla Public License Version 2.0" in py
     packages_md = (site / "LICENSES/PACKAGES.md").read_text(encoding="utf-8")
-    recipe = f"https://github.com/pyodide/pyodide-recipes/tree/{licenses.RECIPE_TAGS['314.0.7']}"
+    recipe = f"https://github.com/pyodide/pyodide-recipes/tree/{licenses.RECIPE_TAGS['314.0.8']}"
     assert f"| numpy | 2.4.6 | BSD-3-Clause | {recipe}/packages/numpy |" in packages_md
 
 
@@ -79,8 +79,8 @@ def test_an_offline_site_keeps_link_packages_on_the_site(tmp_path: Path, mini_ru
     jsonschema.Draft202012Validator(SCHEMA).validate(config)
     assert config["offline"] is True and config["share-links"] == "open"
     assert config["packages"] == {"install": ["pandas"]}  # no repos, no repo-url
-    assert config["engine-base-url"] == "./pyodide/314.0.7/"
-    lock = json.loads((site / "pyodide/314.0.7/pyodide-lock.json").read_text(encoding="utf-8"))
+    assert config["engine-base-url"] == "./pyodide/314.0.8/"
+    lock = json.loads((site / "pyodide/314.0.8/pyodide-lock.json").read_text(encoding="utf-8"))
     assert sorted(lock["packages"]) == [
         "micropip",
         "numpy",
@@ -101,9 +101,9 @@ def test_an_offline_site_carries_micropip_for_the_console(tmp_path: Path, mini_r
     )
     result = bind(root)
     site = root / "_site"
-    lock = json.loads((site / "pyodide/314.0.7/pyodide-lock.json").read_text(encoding="utf-8"))
+    lock = json.loads((site / "pyodide/314.0.8/pyodide-lock.json").read_text(encoding="utf-8"))
     assert "micropip" in lock["packages"]
-    assert (site / "pyodide/314.0.7" / lock["packages"]["micropip"]["file_name"]).is_file()
+    assert (site / "pyodide/314.0.8" / lock["packages"]["micropip"]["file_name"]).is_file()
     assert page_config(site)["packages"] == {"install": ["pandas"]}  # not in the install list
     assert not any(p.startswith("micropip==") for p in result.packages)  # nor in the lock
     packages_md = (site / "LICENSES/PACKAGES.md").read_text(encoding="utf-8")
@@ -113,19 +113,19 @@ def test_an_offline_site_carries_micropip_for_the_console(tmp_path: Path, mini_r
 def test_the_command_line_flag_overrides_the_setting(tmp_path: Path, mini_runtime) -> None:
     root = collection(tmp_path / "c", "project:\n  name: c\n")
     assert bind(root, offline=True).offline is True
-    assert (root / "_site/pyodide/314.0.7/pyodide.mjs").is_file()
+    assert (root / "_site/pyodide/314.0.8/pyodide.mjs").is_file()
     assert bind(root, offline=False).offline is False
     assert not (root / "_site/pyodide").exists()
 
 
 def test_index_wheels_are_vendored_into_the_site_lock(tmp_path: Path, mini_runtime, pypi) -> None:
-    mini_runtime.install()  # the pypi fixture cached the real 314.0.7 lock over the small one
+    mini_runtime.install()  # the pypi fixture cached the real 314.0.8 lock over the small one
     pypi.add("tabulate", "0.10.0", requires=("six",))
     root = collection(
         tmp_path / "c", OFFLINE + "packages:\n  requirements: [tabulate]\n", {"a.py": ""}
     )
     bind(root)
-    engine = root / "_site/pyodide/314.0.7"
+    engine = root / "_site/pyodide/314.0.8"
     data = json.loads((engine / "pyodide-lock.json").read_text(encoding="utf-8"))
     tab = data["packages"]["tabulate"]
     assert tab["file_name"] == "tabulate-0.10.0-py3-none-any.whl"
@@ -160,7 +160,7 @@ def test_extras_install_dependencies_load_offline(tmp_path: Path, mini_runtime, 
     root = extras_collection(tmp_path, mini_runtime, pypi, offline=True)
     bind(root)
     site = root / "_site"
-    data = json.loads((site / "pyodide/314.0.7/pyodide-lock.json").read_text(encoding="utf-8"))
+    data = json.loads((site / "pyodide/314.0.8/pyodide-lock.json").read_text(encoding="utf-8"))
     # loadPackage("jsonschema") follows these, so the extra's packages load with it.
     assert data["packages"]["jsonschema"]["depends"] == ["six", "fqdn", "idna"]
     assert {"fqdn", "idna"} <= data["packages"].keys()
@@ -214,10 +214,10 @@ def test_offline_local_packages_are_in_the_site_lock(tmp_path: Path, mini_runtim
     collection(root, OFFLINE + "packages:\n  local: [./greeter]\n", {"a.py": ""})
     bind(root)
     site = root / "_site"
-    data = json.loads((site / "pyodide/314.0.7/pyodide-lock.json").read_text(encoding="utf-8"))
+    data = json.loads((site / "pyodide/314.0.8/pyodide-lock.json").read_text(encoding="utf-8"))
     entry = data["packages"]["greeter"]
     assert entry["file_name"].startswith("../../wheels/")
-    assert (site / "pyodide/314.0.7" / entry["file_name"]).resolve().is_file()
+    assert (site / "pyodide/314.0.8" / entry["file_name"]).resolve().is_file()
     assert entry["depends"] == ["six"]
     assert page_config(site)["packages"] == {"install": ["greeter"]}
 

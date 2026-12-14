@@ -54,6 +54,10 @@ DESCRIPTIONS = {
     "repl.panels.files": "Show the Files tab.",
     "repl.panels.plot": "Show the plot and output tabs.",
     "repl.panels.environment": "Show the Environment tab.",
+    "ui.theme": (
+        "The color scheme. `auto` shows a Settings gear and follows each visitor's choice, "
+        "then their system. `light` or `dark` pins the site to that scheme and hides the gear."
+    ),
     "ui.loading.message": "The line shown while the page starts.",
     "ui.loading.custom-html": (
         "HTML that replaces the loading screen's contents; the screen and its status line, "

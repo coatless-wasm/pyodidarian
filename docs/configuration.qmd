@@ -31,6 +31,7 @@ Keys are lowercase with hyphens. A value of the wrong type is an error that name
 | `repl.panels.files` | `true` or `false` | `true` | Show the Files tab. |
 | `repl.panels.plot` | `true` or `false` | `true` | Show the plot and output tabs. |
 | `repl.panels.environment` | `true` or `false` | `true` | Show the Environment tab. |
+| `ui.theme` | one of `auto`, `light`, `dark` | `auto` | The color scheme. `auto` shows a Settings gear and follows each visitor's choice, then their system. `light` or `dark` pins the site to that scheme and hides the gear. |
 | `ui.loading.message` | text | `Loading Python…` | The line shown while the page starts. |
 | `ui.loading.custom-html` | text or null | null | HTML that replaces the loading screen's contents; the screen and its status line, where a load failure and the Reload button appear, stay. |
 | `ui.custom-css` | text or null | null | A stylesheet added after the theme. |

@@ -41,10 +41,10 @@ def test_example_builds_a_valid_site(name: str, offline: bool, tmp_path: Path) -
     assert (site / "LICENSES/pyodide.md").is_file()
     assert (site / "LICENSES/pyodidarian.md").is_file()
     if offline:
-        lock = json.loads((site / "pyodide/314.0.7/pyodide-lock.json").read_text("utf-8"))
+        lock = json.loads((site / "pyodide/314.0.8/pyodide-lock.json").read_text("utf-8"))
         for entry in lock["packages"].values():
-            assert (site / "pyodide/314.0.7" / entry["file_name"]).resolve().is_file()
-        assert config["engine-base-url"] == "./pyodide/314.0.7/"
+            assert (site / "pyodide/314.0.8" / entry["file_name"]).resolve().is_file()
+        assert config["engine-base-url"] == "./pyodide/314.0.8/"
     # A second bind reuses the lock it wrote.
     assert bind(root, offline=offline, locked=True).lock_updated is False
 
@@ -59,5 +59,5 @@ def test_mirror_example_builds_a_mirror(tmp_path: Path) -> None:
     jsonschema.Draft202012Validator(SCHEMA).validate(config)
     assert config["offline"] is True
     assert (output / "simple/tabulate/index.html").is_file()
-    lock = json.loads((output / "pyodide/314.0.7/pyodide-lock.json").read_text("utf-8"))
+    lock = json.loads((output / "pyodide/314.0.8/pyodide-lock.json").read_text("utf-8"))
     assert set(lock["packages"]) >= {"micropip", "numpy", "tabulate"}

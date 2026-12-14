@@ -9,8 +9,8 @@ from pyodidarian.resolver.index import IndexClient, index_label
 from pyodidarian.resolver.pyodide_lock import load_pyodide_lock_file
 from pyodidarian.resolver.resolve import resolve
 
-FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
-CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/"
+FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
+CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
 WHEEL_TAG = "cp314-pyemscripten_2026_0_wasm32"
 
 
@@ -21,7 +21,7 @@ def lock():
 
 @pytest.fixture(scope="module")
 def env(lock):
-    return target_environment(engine.select_version("314.0.7"), lock)
+    return target_environment(engine.select_version("314.0.8"), lock)
 
 
 @pytest.fixture

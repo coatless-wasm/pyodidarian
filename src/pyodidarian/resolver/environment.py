@@ -20,7 +20,7 @@ from packaging.version import Version
 from pyodidarian.engine import PyodideVersion
 from pyodidarian.resolver.pyodide_lock import PyodideLock
 
-PLATFORM_VERSION = "#1"  # platform.version() in Pyodide 314.0.2 and 314.0.7
+PLATFORM_VERSION = "#1"  # platform.version() in Pyodide 314.0.2, 314.0.7 and 314.0.8
 
 
 @dataclass(frozen=True)

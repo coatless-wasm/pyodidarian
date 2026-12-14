@@ -51,8 +51,8 @@ def test_online_bind_builds_a_complete_site(site_root: Path) -> None:
     assert (site_root / "pylock.pyodidarian.toml").is_file()
     config = page_config(site)
     jsonschema.Draft202012Validator(SCHEMA).validate(config)
-    assert config["engine-base-url"] == "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/"
-    assert config["engine-version"] == "314.0.7"
+    assert config["engine-base-url"] == "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
+    assert config["engine-version"] == "314.0.8"
     assert config["packages"] == {"install": ["numpy"]}
     assert config["share-links"] == "open" and config["offline"] is False
     assert config["auto-open"] == ["/home/pyodide/app.py"]
@@ -304,7 +304,10 @@ def test_the_brand_themes_the_page(tmp_path: Path, cached_lock) -> None:
     html = (root / "_site/index.html").read_text(encoding="utf-8")
     # The accent applies in both color schemes; a light palette only in light mode.
     assert "<style>:root { --accent-color: #B84130; --accent-hover: #9c3729; } " in html
-    assert "@media (prefers-color-scheme: light) { :root { --bg-primary: #F8F1E0;" in html
+    assert (
+        '@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { '
+        "--bg-primary: #F8F1E0;"
+    ) in html
     assert 'href="assets/brand/favicon.svg"' in html and "data:image/svg+xml" not in html
     assert '<img src="assets/brand/logo.svg" alt="">' in html
 
@@ -320,7 +323,8 @@ def test_an_online_site_names_its_extra_indexes(tmp_path: Path, cached_lock) -> 
     config = page_config(root / "_site")
     jsonschema.Draft202012Validator(SCHEMA).validate(config)
     assert config["offline"] is False
-    assert config["packages"] == {"repos": ["https://pypi.example.org/simple/"]}
+    # Without its trailing slash: micropip appends "/<name>/" to an index URL.
+    assert config["packages"] == {"repos": ["https://pypi.example.org/simple"]}
 
 
 def test_repr_is_readable(site_root: Path) -> None:
@@ -515,3 +519,61 @@ def test_persist_edits_reaches_the_page(tmp_path: Path, cached_lock) -> None:
     )
     bind(fresh)
     assert page_config(fresh / "_site")["persist-edits"] is False
+
+
+def test_ui_theme_pins_the_site(tmp_path: Path, cached_lock) -> None:
+    auto = collection(tmp_path / "auto", "project:\n  name: auto\n")
+    bind(auto)
+    html = (auto / "_site/index.html").read_text(encoding="utf-8")
+    assert '<html lang="en">' in html and "theme" not in page_config(auto / "_site")
+    # A visitor's stored choice is applied before the loading screen is drawn.
+    assert html.index(viewer.THEME_SCRIPT) < html.index('<div id="pyodidarian-loading"')
+    pinned = collection(tmp_path / "pinned", "project:\n  name: p\nui:\n  theme: dark\n")
+    bind(pinned)
+    config = page_config(pinned / "_site")
+    jsonschema.Draft202012Validator(SCHEMA).validate(config)
+    assert config["theme"] == "dark"
+    html = (pinned / "_site/index.html").read_text(encoding="utf-8")
+    assert '<html lang="en" data-theme="dark">' in html
+
+
+def test_a_dark_brand_pins_the_site_dark(tmp_path: Path, cached_lock, capsys) -> None:
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: c\nui:\n  theme: light\n  loading:\n    custom-html: <p>hi</p>\n",
+        {"_brand.yml": "color:\n  background: '#1a1a2e'\n  foreground: '#e0e0e0'\n"},
+    )
+    bind(root)
+    assert "`ui.theme: light` is ignored" in capsys.readouterr().err
+    assert page_config(root / "_site")["theme"] == "dark"
+    html = (root / "_site/index.html").read_text(encoding="utf-8")
+    assert '<html lang="en" data-theme="dark">' in html
+    # One palette for both schemes: the author's loading screen is not pinned to light.
+    assert 'aria-live="polite"><p>hi</p>' in html
+
+
+def test_custom_loading_html_keeps_the_brands_light_colors(tmp_path: Path, cached_lock) -> None:
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: c\nui:\n  loading:\n    custom-html: <p>hi</p>\n",
+        {"_brand.yml": "color:\n  background: '#F8F1E0'\n  foreground: '#62291F'\n"},
+    )
+    bind(root)
+    html = (root / "_site/index.html").read_text(encoding="utf-8")
+    assert 'style="background: #F8F1E0; color: #62291F; color-scheme: light;"><p>hi</p>' in html
+
+
+def test_a_brand_with_a_dark_logo_shows_it_in_the_dark_scheme(tmp_path: Path, cached_lock) -> None:
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: c\n",
+        {
+            "_brand.yml": "logo:\n  medium:\n    light: light.svg\n    dark: dark.svg\n",
+            "light.svg": "<svg/>",
+            "dark.svg": "<svg/>",
+        },
+    )
+    bind(root)
+    html = (root / "_site/index.html").read_text(encoding="utf-8")
+    assert '<img class="pyodidarian-logo-dark" src="assets/brand/logo-dark.svg" alt="">' in html
+    assert (root / "_site/assets/brand/logo-dark.svg").is_file()

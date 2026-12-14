@@ -126,7 +126,7 @@ def test_detection_includes_data_files_at_the_root_only(
 
 
 def test_detection_drops_pins_so_the_collection_resolves(tmp_path: Path, cached_lock) -> None:
-    # pip freeze output: Pyodide 314.0.7 ships numpy 2.4.6 and pandas 3.0.2, and PyPI has
+    # pip freeze output: Pyodide 314.0.8 ships numpy 2.4.6 and pandas 3.0.2, and PyPI has
     # no Pyodide wheels for these pins, so keeping them would make the collection unbuildable.
     root = tmp_path / "frozen"
     root.mkdir()

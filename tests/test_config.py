@@ -10,7 +10,7 @@ project:
   name: fuel-economy
   description: ""
 pyodide:
-  version: 314.0.7
+  version: 314.0.8
 packages:
   requirements: [seaborn, "tabulate==0.9.0"]
   requirements-file: requirements.txt
@@ -62,7 +62,7 @@ def problems(tmp_path: Path, text: str) -> list[str]:
 def test_the_spec_example_loads(tmp_path: Path) -> None:
     c = cfg.load_config(write(tmp_path, FULL))
     assert c.project.name == "fuel-economy"
-    assert c.pyodide.version == "314.0.7"
+    assert c.pyodide.version == "314.0.8"
     assert c.packages.requirements == ("seaborn", "tabulate==0.9.0")
     assert c.packages.github == ("user/repo@v1.2", "user/mono/subdir@main")
     assert c.files.include == ("*.py", "data/", "notebooks/*.ipynb")
@@ -304,3 +304,14 @@ def test_emit_warnings_prints_each_once(tmp_path: Path, capsys) -> None:
         "! `repl.autorun` is not a pyodidarian setting and is ignored. "
         "Did you mean `repl.auto-run`?\n"
     )
+
+
+def test_ui_theme_is_auto_light_or_dark(tmp_path: Path) -> None:
+    # As webrarian's ui.theme: auto leaves the scheme to each visitor; light or dark pins it.
+    assert cfg.load_config(write(tmp_path, "")).ui.theme == "auto"
+    pinned = cfg.load_config(write(tmp_path, "ui:\n  theme: dark\n"))
+    assert pinned.ui.theme == "dark"
+    assert pinned.to_dict()["ui"]["theme"] == "dark"
+    assert pinned.warnings == ()
+    [problem] = problems(tmp_path, "ui:\n  theme: sepia\n")
+    assert problem.startswith("`ui.theme` must be one of")

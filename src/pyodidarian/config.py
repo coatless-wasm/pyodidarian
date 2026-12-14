@@ -37,6 +37,7 @@ LOCK_NAME = "pylock.pyodidarian.toml"
 
 ShareLinks = Literal["open", "fixed", "off"]
 ExtrasPolicy = Literal["ignore", "install"]
+Theme = Literal["auto", "light", "dark"]
 
 # --------------------------------------------------------------------------- schema
 # Leaf kinds: "str", "str?" (null allowed), "bool", "list", "list?" (null = default),
@@ -68,6 +69,7 @@ SCHEMA: dict[str, Any] = {
         },
     },
     "ui": {
+        "theme": ("enum", ("auto", "light", "dark")),
         "loading": {"message": "str", "custom-html": "str?"},
         "custom-css": "str?",
         "meta": {
@@ -170,6 +172,9 @@ class MetaConfig:
 
 @dataclass(frozen=True)
 class UiConfig:
+    # auto: exlibris shows a Settings gear and follows each visitor's choice, then their
+    # system; light or dark pins the site to that scheme and hides the gear.
+    theme: Theme = "auto"
     loading: LoadingConfig = field(default_factory=LoadingConfig)
     custom_css: str | None = None
     meta: MetaConfig = field(default_factory=MetaConfig)
@@ -242,6 +247,7 @@ class Config:
                 },
             },
             "ui": {
+                "theme": self.ui.theme,
                 "loading": {
                     "message": self.ui.loading.message,
                     "custom-html": self.ui.loading.custom_html,
@@ -574,6 +580,7 @@ def parse_config(raw: Mapping[str, Any], *, root: Path, source: str = CONFIG_NAM
             persist_edits=flag(repl, rp, "repl", "persist-edits", True),
         ),
         ui=UiConfig(
+            theme=leaf(ui, us, "ui", "theme") or "auto",
             loading=LoadingConfig(
                 message=leaf(loading, us["loading"], "ui.loading", "message") or "Loading Python…",
                 custom_html=leaf(loading, us["loading"], "ui.loading", "custom-html"),

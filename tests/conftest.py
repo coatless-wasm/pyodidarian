@@ -164,13 +164,13 @@ def fake_index(http_server: FixtureServer):
     return FakeIndex(http_server)
 
 
-FIXTURE_LOCK = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+FIXTURE_LOCK = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
 
 
 @pytest.fixture
 def cached_lock(_isolated_cache: Path) -> Path:
-    """Put the Pyodide 314.0.7 lock in the cache, as if it had been downloaded."""
-    dest = _isolated_cache / "runtime" / "314.0.7" / "pyodide-lock.json"
+    """Put the Pyodide 314.0.8 lock in the cache, as if it had been downloaded."""
+    dest = _isolated_cache / "runtime" / "314.0.8" / "pyodide-lock.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(FIXTURE_LOCK.read_bytes())
     return dest
@@ -187,7 +187,7 @@ def pypi(monkeypatch: pytest.MonkeyPatch, fake_index, cached_lock):
 
 @pytest.fixture
 def mini_runtime(_isolated_cache: Path):
-    """A fake Pyodide 314.0.7 runtime and a small distribution, installed in the cache."""
+    """A fake Pyodide 314.0.8 runtime and a small distribution, installed in the cache."""
     from tests.sitekit import standard
 
     return standard(_isolated_cache)

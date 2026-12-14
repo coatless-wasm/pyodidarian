@@ -15,7 +15,7 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_env_var_wins(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("PYODIDARIAN_CACHE_DIR", str(tmp_path / "c"))
     assert _paths.cache_dir() == tmp_path / "c"
-    assert _paths.runtime_dir("314.0.7") == tmp_path / "c" / "runtime" / "314.0.7"
+    assert _paths.runtime_dir("314.0.8") == tmp_path / "c" / "runtime" / "314.0.8"
     assert _paths.wheels_dir() == tmp_path / "c" / "wheels"
     assert _paths.index_dir() == tmp_path / "c" / "index"
     assert _paths.metadata_dir() == tmp_path / "c" / "metadata"

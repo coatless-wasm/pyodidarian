@@ -12,9 +12,9 @@ from pyodidarian.resolver.pyodide_lock import parse_pyodide_lock
 from pyodidarian.resolver.resolve import ClosureEntry
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
 DATA = resources.files("pyodidarian") / "_data" / "licenses"
-VERSION = engine.select_version("314.0.7")
+VERSION = engine.select_version("314.0.8")
 
 
 def test_license_texts_are_the_upstream_files() -> None:
@@ -97,7 +97,7 @@ def test_distribution_packages_link_their_pyodide_recipe(tmp_path: Path) -> None
     # PyPI has no page for Pyodide's own builds: a shared library such as libgeos ships as
     # a .zip with no metadata, and a -tests archive comes from its package's recipe.
     lock = parse_pyodide_lock(FIXTURE.read_bytes())
-    tag = licenses.RECIPE_TAGS["314.0.7"]
+    tag = licenses.RECIPE_TAGS["314.0.8"]
     recipes = f"https://github.com/pyodide/pyodide-recipes/tree/{tag}/packages"
 
     def dist(name: str) -> ClosureEntry:
@@ -110,7 +110,7 @@ def test_distribution_packages_link_their_pyodide_recipe(tmp_path: Path) -> None
             file_name=found.file_name,
         )
 
-    def source(name: str, version: str = "314.0.7") -> str:
+    def source(name: str, version: str = "314.0.8") -> str:
         return licenses.package_source(dist(name), lock=lock, pyodide_version=version)
 
     assert source("pillow") == f"{recipes}/Pillow"
@@ -181,7 +181,7 @@ def test_write_licenses_offline(tmp_path: Path) -> None:
     assert (vendor / "EXCEPTION.md").read_text(encoding="utf-8").strip() in ex
     assert "calls `EXCEPTION.md`" in ex
     py = (d / "pyodide.md").read_text(encoding="utf-8")
-    assert "https://github.com/pyodide/pyodide/tree/314.0.7" in py
+    assert "https://github.com/pyodide/pyodide/tree/314.0.8" in py
     assert "https://github.com/python/cpython/tree/v3.14.2" in py
     assert "Mozilla Public License Version 2.0" in py and "PYTHON SOFTWARE FOUNDATION" in py
     assert "not covered by the GNU AGPL" in (d / "pyodidarian.md").read_text(encoding="utf-8")
@@ -194,6 +194,6 @@ def test_write_licenses_offline(tmp_path: Path) -> None:
 def test_online_pyodide_notice_points_at_the_cdn(tmp_path: Path) -> None:
     licenses.write_licenses(tmp_path, version=VERSION, offline=False, notices=[])
     py = (tmp_path / "LICENSES" / "pyodide.md").read_text(encoding="utf-8")
-    assert "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/" in py
+    assert "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/" in py
     assert "not part of this site's files" in py
     assert "Mozilla Public License Version 2.0" not in py

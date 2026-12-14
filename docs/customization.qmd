@@ -41,19 +41,52 @@ What reaches the page:
 | `typography.monospace` | the editor, the terminal and data viewers |
 | `typography.fonts` | Google and Bunny fonts are linked; `source: file` fonts are copied into the site |
 | `logo` (`small`) | the favicon |
-| `logo` (`medium` or `large`) | the loading screen |
+| `logo` (`medium` or `large`) | the loading screen; with `light` and `dark` variants, each in its scheme |
 
 The shorthands work: `logo: file.svg` is one logo at every size, `base: Inter` means
 `base: {family: Inter}`, and a color may name a palette entry. A value that is not a valid
 CSS color or font name is ignored with a warning. An offline build does not link hosted
 fonts (that would be a request to another site): the page falls back to the next font.
 
-The editor follows the visitor's light or dark system setting, and its dark theme's text and
-syntax colors are made for a dark background. So a light palette (any `background` but a
-dark hex color, or a `background` without a `foreground`) applies in light mode only, and
-dark-mode visitors get the editor's own dark theme. A dark palette (a dark hex `background`
-with a `foreground`) applies in both. `primary` and the fonts apply in both either way.
-webrarian follows the same rule, so one `_brand.yml` looks the same in both.
+The editor's dark theme has text and syntax colors made for a dark background. So a light
+palette (any `background` but a dark hex color, or a `background` without a `foreground`)
+applies in the light scheme only, and the dark scheme gets the editor's own dark theme. A dark
+palette (a dark hex `background` with a `foreground`) is the site's one palette: it applies in
+both, and pins the site to dark (see [Light and dark](#light-and-dark)). `primary` and the
+fonts apply in both either way. webrarian follows the same rule, so one `_brand.yml` looks the
+same in both.
+
+## Light and dark
+
+A site follows each visitor's system setting until they choose otherwise. The Settings gear at
+the right end of the footer offers Auto, Light and Dark. The choice is kept in the visitor's
+browser, for that site only, and the loading screen, the editor and the terminal all follow
+it.
+
+To make a site light or dark for everyone, pin it. A pinned site has no gear.
+
+```{.yaml filename="_pyodidarian.yml"}
+ui:
+  theme: dark
+```
+
+`ui.theme` is `auto` (the default), `light` or `dark`. A brand whose palette is dark pins its
+site to dark, since that one palette is all the site has; `ui.theme: light` is then ignored
+with a warning.
+
+The scroll bars and pop-up lists the browser draws itself keep following the visitor's system
+whatever is chosen.
+
+To restyle one scheme in `custom-css`, write a rule for each way a page comes to be in it: by
+the visitor's system, and by a choice from the Settings gear or a pinned site, which the page
+carries as `data-theme` on `<html>`.
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent-color: #7fd1c1; }
+}
+:root[data-theme="dark"] { --accent-color: #7fd1c1; }
+```
 
 ## Page settings
 
@@ -85,6 +118,10 @@ ui:
   loading:
     custom-html: "<div class='my-loader'><h3>Loading the lab</h3><p>This takes a moment on a first visit.</p></div>"
 ```
+
+The loading screen follows the color scheme, with the brand's dark logo when it has one. A
+loading screen with `custom-html` keeps its light colors in every scheme, since what you wrote
+for it was made for them.
 
 These settings mean the same in webrarian's `_webrarian.yml`.
 

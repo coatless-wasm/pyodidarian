@@ -12,7 +12,7 @@ from pyodidarian.resolver.index import IndexClient
 from pyodidarian.resolver.resolve import Closure, ClosureEntry, LocalWheel
 from tests.buildkit import make_project, tarball_of
 
-V = "314.0.7"
+V = "314.0.8"
 
 
 def write_config(root: Path, text: str) -> None:
@@ -70,7 +70,7 @@ def sample_closure() -> Closure:
             "0.3.31",
             "distribution",
             "libopenblas-0.3.31.zip",  # a shared library: not a wheel
-            "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/libopenblas-0.3.31.zip",
+            "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/libopenblas-0.3.31.zip",
             None,
             "8" * 64,
             (),
@@ -93,7 +93,7 @@ def sample_closure() -> Closure:
             "2.4.6",
             "distribution",
             "numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
-            "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/numpy-2.4.6-cp314-cp314-"
+            "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/numpy-2.4.6-cp314-cp314-"
             "pyemscripten_2026_0_wasm32.whl",
             None,
             "b" * 64,
@@ -158,7 +158,7 @@ def test_dumps_is_pep751_shaped() -> None:
     # PEP 751 keeps `wheels` for wheel files; a shared library is an archive.
     assert "wheels" not in by_name["libopenblas"]
     assert by_name["libopenblas"]["archive"] == {
-        "url": "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/libopenblas-0.3.31.zip",
+        "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/libopenblas-0.3.31.zip",
         "hashes": {"sha256": "8" * 64},
     }
     assert by_name["mypkg"]["directory"] == {"path": "./mypkg"}
@@ -199,7 +199,7 @@ def test_read_lock_errors(tmp_path: Path) -> None:
     with pytest.raises(LockError, match="lock-version 2.0"):
         lockfile.read_lock(bad)
     bad.write_text(
-        'lock-version = "1.0"\n[tool.pyodidarian]\npyodide-version = "314.0.7"\nabi = "2026_0"\n',
+        'lock-version = "1.0"\n[tool.pyodidarian]\npyodide-version = "314.0.8"\nabi = "2026_0"\n',
         encoding="utf-8",
     )
     with pytest.raises(LockError, match="is not a pyodidarian lock"):

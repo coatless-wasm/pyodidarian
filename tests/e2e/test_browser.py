@@ -20,7 +20,14 @@ from pathlib import Path
 
 import pytest
 
-from pyodidarian import collection_example, collection_mirror, engine, serve, viewer
+from pyodidarian import (
+    collection_example,
+    collection_mirror,
+    engine,
+    serve,
+    settings_set,
+    viewer,
+)
 from pyodidarian.bind import bind
 from pyodidarian.serve import reading_room
 from tests.buildkit import make_project
@@ -339,6 +346,78 @@ def test_a_mirror_installs_a_package_with_no_network(page, console_errors, tmp_p
         host.close()
 
 
+CROSS_CHECK = (
+    "import micropip\n"
+    "try:\n"
+    '    await micropip.install("tabulate")\n'
+    "    import tabulate\n"
+    '    print("CROSS-OK", tabulate.__version__)\n'
+    "except Exception as err:\n"
+    '    print("CROSS-FAILED", type(err).__name__)\n'
+)
+
+
+@pytest.mark.parametrize("allow_origin", [True, False], ids=["open", "closed"])
+def test_a_site_installs_from_a_mirror_on_another_origin(
+    page, browser_name: str, tmp_path: Path, allow_origin: bool
+) -> None:
+    # A mirror's _headers opens its index and wheels to other origins (as webrarian's /repo/*
+    # rule does), so a site that lists the mirror in packages.index-urls installs from it.
+    # PyPI answers 404, as a proxy that refuses it would, and micropip tries the next index:
+    # the mirror. Not route.abort(): in WebKit a fetch that fails outright leaves micropip's
+    # await unsettled (see below).
+    mirror = collection_mirror(tmp_path / "m", packages=["tabulate"]).output
+    if not allow_origin:
+        rules = (mirror / "_headers").read_text(encoding="utf-8")
+        (mirror / "_headers").write_text(
+            rules.replace("  Access-Control-Allow-Origin: *\n", ""), encoding="utf-8"
+        )
+    mirror_host = StaticHost(mirror)
+    root = collection(
+        tmp_path / "c",
+        f"project:\n  name: c\npackages:\n  index-urls: ['{mirror_host.url}simple/']\n",
+    )
+    bind(root)
+    site_host = StaticHost(root / "_site")
+    refused: list[str] = []
+
+    def guard(route) -> None:
+        if urllib.parse.urlsplit(route.request.url).hostname in PYPI_HOSTS:
+            refused.append(route.request.url)
+            route.fulfill(
+                status=404, body="Not Found", headers={"Access-Control-Allow-Origin": "*"}
+            )
+        else:
+            route.continue_()
+
+    page.context.route("**/*", guard)
+    link = share_url(site_host.url, [{"name": "check.py", "text": CROSS_CHECK}], run=True)
+    index_page = mirror_host.url + "simple/tabulate/"
+    try:
+        if allow_origin:
+            boot(page, link)
+            wait_for_text(page, "CROSS-OK")
+            assert any(r.endswith(".whl") for r in mirror_host.requests)
+        else:
+            # The mirror answers, but without the header the browser keeps the page from
+            # reading it.
+            with page.expect_event("requestfailed", lambda r: r.url == index_page, timeout=BOOT_MS):
+                boot(page, link)
+            # Chromium and Firefox raise the failure in Python. WebKit hands Pyodide a
+            # rejection it cannot turn into an exception, so micropip.install() never
+            # returns (Pyodide 314.0.2 to 314.0.8 alike).
+            if browser_name != "webkit":
+                wait_for_text(page, "CROSS-FAILED")
+        assert refused, "micropip did not try PyPI first"
+        # micropip asked for "<index>/tabulate/": the trailing slash of index-urls is gone.
+        assert "/simple/tabulate/" in mirror_host.requests
+    finally:
+        site_host.close()
+        mirror_host.close()
+
+
+PYPI_HOSTS = ("pypi.org", "files.pythonhosted.org")
+
 FIGURE = (
     "import plotly.graph_objects as go\n"
     "fig = go.Figure(go.Bar(x=[1, 2], y=[3, 4]))\nprint('FIGURE-READY')\nfig\n"
@@ -507,6 +586,48 @@ def test_a_light_brand_stays_out_of_dark_mode(page, tmp_path: Path) -> None:
         assert page.evaluate(BG).lower() not in ("", "#f8f1e0")
         assert page.evaluate(EDITOR_BG) != "rgb(248, 241, 224)"
         assert page.evaluate(ACCENT).lower() == "#b84130"  # the accent applies in both
+    finally:
+        host.close()
+
+
+GEAR = 'button[aria-label="Settings"]'
+THEME_KEY = '"exlibris-theme:" + location.origin + "/"'
+
+
+def test_a_visitors_stored_choice_beats_the_system(page, tmp_path: Path) -> None:
+    # exlibris keeps a choice from its Settings gear under exlibris-theme:<origin><path>; the
+    # page reads it before the splash is drawn, and the brand's light palette follows it.
+    # The system scheme is set after the page loads: Playwright's Firefox ignores a
+    # color_scheme emulated before the first navigation.
+    root = collection_example("branded", tmp_path / "branded")
+    bind(root)
+    host = StaticHost(root / "_site")
+    try:
+        boot(page, host.url)
+        page.emulate_media(color_scheme="dark")
+        assert page.locator(GEAR).count() == 1
+        assert page.evaluate(BG).lower() not in ("", "#f8f1e0")
+        page.evaluate(f"localStorage.setItem({THEME_KEY}, 'light')")
+        boot(page, host.url)
+        page.emulate_media(color_scheme="dark")
+        assert page.evaluate("document.documentElement.dataset.theme") == "light"
+        assert page.evaluate(BG).lower() == "#f8f1e0"
+    finally:
+        host.close()
+
+
+def test_a_pinned_site_has_no_gear_and_ignores_the_system(page, tmp_path: Path) -> None:
+    root = collection_example("branded", tmp_path / "branded")
+    settings_set(root, {"ui.theme": "dark"})
+    bind(root)
+    host = StaticHost(root / "_site")
+    try:
+        boot(page, host.url)
+        page.emulate_media(color_scheme="light")
+        assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+        assert page.locator(GEAR).count() == 0
+        # Pinned dark, the light palette stays out even on a light system.
+        assert page.evaluate(BG).lower() not in ("", "#f8f1e0")
     finally:
         host.close()
 

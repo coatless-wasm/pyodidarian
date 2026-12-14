@@ -318,7 +318,11 @@ def _brand_files(config: Config) -> list[Path]:
         return []
     if brand is None:
         return []
-    paths = [branding.logo_file(brand, size) for size in ("small", "medium", "large")]
+    paths = [
+        branding.logo_file(brand, size, variant)
+        for size in ("small", "medium", "large")
+        for variant in ("light", "dark")
+    ]
     fonts = brand.get("typography", "fonts")
     for font in fonts if isinstance(fonts, list) else []:
         entries = font.get("files") if isinstance(font, dict) else None

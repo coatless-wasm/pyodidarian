@@ -37,7 +37,7 @@ from packaging.utils import canonicalize_name
 from pyodidarian import _output, _ui, _vendoring, headers, licenses, lockfile, packages, viewer
 from pyodidarian import brand as branding
 from pyodidarian.collection import PathLike, require_root
-from pyodidarian.config import CONFIG_NAME, Config, emit_warnings, load_config
+from pyodidarian.config import CONFIG_NAME, Config, Theme, emit_warnings, load_config
 from pyodidarian.engine import CORE_FILES, OPTIONAL_FILES, PyodideVersion
 from pyodidarian.errors import ConfigError
 from pyodidarian.files import FileSelection, notebook_to_py, select_files
@@ -478,12 +478,18 @@ def build_page(
     offline: bool,
     bundle: tuple[str, str],
     extra_head: Sequence[str] = (),
+    theme: Theme = "auto",
 ) -> SitePage:
-    """Apply the brand, custom CSS and meta tags; return the page minus its config."""
+    """Apply the brand, custom CSS and meta tags; return the page minus its config.
+
+    ``theme`` is :func:`pyodidarian.brand.site_theme`'s answer, resolved once by the caller so
+    that the page and the viewer config agree."""
     styled = branding.apply_brand(brand, site, offline=offline)
     title = config.ui.meta.title or config.project.name
     base = branding.site_url(config.ui.meta.site_url)
     head = [
+        # First, so a visitor's stored scheme is on <html> before the splash is drawn.
+        viewer.THEME_SCRIPT,
         viewer.SPLASH_STYLE,
         *viewer.meta_tags(
             description=config.ui.meta.description or config.project.description or None,
@@ -510,10 +516,13 @@ def build_page(
             config.ui.loading.message,
             styled.logo_src,
             custom_html=config.ui.loading.custom_html,
+            logo_dark_src=styled.logo_dark_src,
+            light_colors=branding.light_colors(brand),
         ),
         scripts=(viewer.splash_script(),),
         css_href=f"./{bundle[1]}",
         js_src=f"./{bundle[0]}",
+        theme=theme,
     )
     return SitePage(page)
 
@@ -668,6 +677,8 @@ def build_site(
     clean = config.build.clean if clean is None else clean
     target_dir = _output.check_output_dir(config)
     selection, roles, brand = _check_inputs(config)
+    # Resolved once, so a dark brand's warning is said once and the page agrees with the config.
+    theme = branding.site_theme(config.ui.theme, brand)
     target = packages.load_target(config)
     version: PyodideVersion = target.version
     _ui.info(
@@ -742,7 +753,9 @@ def build_site(
             # ✗ in the browser, never a request to another origin (parent spec).
             packages=viewer.WirePackages(
                 install=tuple(install),
-                repos=() if offline else tuple(config.packages.index_urls),
+                repos=()
+                if offline
+                else tuple(viewer.micropip_index_url(u) for u in config.packages.index_urls),
             ),
             files=files,
             mount_point=config.files.mount_point,
@@ -756,13 +769,20 @@ def build_site(
             share_links=config.repl.share_links,
             offline=offline,
             persist_edits=config.repl.persist_edits,
+            theme=theme,
         )
         bundle = copy_bundle(site)
         hashed += list(bundle)
         if config.build.service_worker:
             extra_head.append(headers.REGISTRATION)
         site_page = build_page(
-            config, site, brand=brand, offline=offline, bundle=bundle, extra_head=extra_head
+            config,
+            site,
+            brand=brand,
+            offline=offline,
+            bundle=bundle,
+            extra_head=extra_head,
+            theme=theme,
         )
         (site / "index.html").write_text(site_page.html(viewer_config), encoding="utf-8")
         notices = [

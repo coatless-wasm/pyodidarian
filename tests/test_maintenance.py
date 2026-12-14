@@ -33,7 +33,7 @@ def test_clean_shelves_never_deletes_a_folder_of_your_own(tmp_path: Path) -> Non
 def fill(cache: Path) -> None:
     for rel, size in {
         "runtime/314.0.2/pyodide.asm.wasm": 100,
-        "runtime/314.0.7/pyodide.asm.wasm": 200,
+        "runtime/314.0.8/pyodide.asm.wasm": 200,
         "wheels/ab/x.whl": 30,
         "index/pypi.org/tabulate.json": 4,
         "metadata/ab.metadata": 5,
@@ -46,9 +46,9 @@ def test_cache_info(_isolated_cache: Path) -> None:
     fill(_isolated_cache)
     info = maintenance.pyodide_cache_info()
     assert info.path == _isolated_cache
-    assert info.runtimes == {"314.0.2": 100, "314.0.7": 200}
+    assert info.runtimes == {"314.0.2": 100, "314.0.8": 200}
     assert (info.wheels, info.index, info.metadata, info.total) == (30, 4, 5, 339)
-    assert "314.0.7 200 B" in repr(info)
+    assert "314.0.8 200 B" in repr(info)
 
 
 def test_cache_info_of_an_empty_cache(_isolated_cache: Path) -> None:
@@ -60,14 +60,14 @@ def test_cache_clear_one_version_or_everything(_isolated_cache: Path) -> None:
     fill(_isolated_cache)
     assert maintenance.pyodide_cache_clear("v314.0.2") == 100
     assert not (_isolated_cache / "runtime/314.0.2").exists()
-    assert (_isolated_cache / "runtime/314.0.7").exists()
+    assert (_isolated_cache / "runtime/314.0.8").exists()
     # A name that is not a version never reaches outside the cache, even in a list.
     beside = _isolated_cache.with_name(f"{_isolated_cache.name}-beside")
     beside.mkdir()
-    for bad in ["", "../..", str(beside), ["314.0.7", "../.."]]:
+    for bad in ["", "../..", str(beside), ["314.0.8", "../.."]]:
         with pytest.raises(EngineError, match="is not a Pyodide version"):
             maintenance.pyodide_cache_clear(bad)
     assert beside.is_dir()
-    assert (_isolated_cache / "runtime/314.0.7").exists()
+    assert (_isolated_cache / "runtime/314.0.8").exists()
     assert maintenance.pyodide_cache_clear() == 239
     assert maintenance.pyodide_cache_info().total == 0

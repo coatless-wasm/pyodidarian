@@ -10,8 +10,8 @@ from pyodidarian.resolver.pyodide_lock import parse_pyodide_lock
 from pyodidarian.resolver.resolve import ClosureEntry
 from tests.sitekit import make_wheel
 
-VERSION = engine.select_version("314.0.7")
-FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+VERSION = engine.select_version("314.0.8")
+FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
 
 
 def dist_entry(mini, name: str, extra: tuple[str, ...] = ()) -> ClosureEntry:
@@ -39,14 +39,14 @@ def test_runtime_core_files_are_copied_without_the_lock(mini_runtime, tmp_path: 
         "pyodide.mjs",
         "python_stdlib.zip",
     ]
-    assert not (tmp_path / "pyodide/314.0.7/pyodide-lock.json").exists()
+    assert not (tmp_path / "pyodide/314.0.8/pyodide-lock.json").exists()
 
 
 def test_wheels_come_from_the_cache_verified(mini_runtime, tmp_path: Path) -> None:
     entries = [dist_entry(mini_runtime, n) for n in ("numpy", "six")]
     wheels = _vendoring.vendor_wheels(entries, tmp_path, VERSION)
     numpy = wheels["numpy"]
-    assert numpy.rel == f"pyodide/314.0.7/{mini_runtime.packages['numpy']['file_name']}"
+    assert numpy.rel == f"pyodide/314.0.8/{mini_runtime.packages['numpy']['file_name']}"
     assert (
         numpy.path.read_bytes() == mini_runtime.wheels[mini_runtime.packages["numpy"]["file_name"]]
     )
@@ -158,7 +158,7 @@ def test_site_lock_lists_what_the_site_carries(mini_runtime, tmp_path: Path) -> 
         VERSION,
     )
     filename, data = make_wheel("tabulate", "0.10.0")
-    (tmp_path / "pyodide/314.0.7" / filename).write_bytes(data)
+    (tmp_path / "pyodide/314.0.8" / filename).write_bytes(data)
     import hashlib
 
     tab = ClosureEntry(
@@ -172,7 +172,7 @@ def test_site_lock_lists_what_the_site_carries(mini_runtime, tmp_path: Path) -> 
         depends=("six",),
     )
     wheels["tabulate"] = _vendoring.VendoredWheel(
-        tab, tmp_path / "pyodide/314.0.7" / filename, f"pyodide/314.0.7/{filename}", tab.sha256
+        tab, tmp_path / "pyodide/314.0.8" / filename, f"pyodide/314.0.8/{filename}", tab.sha256
     )
     gname, gdata = make_wheel("greeter", "0.1.0")
     (tmp_path / "wheels/abcd1234").mkdir(parents=True)
@@ -232,7 +232,7 @@ def test_site_lock_accepts_the_locks_own_spelling_of_a_dependency(
 
 
 def test_site_lock_takes_every_entry_of_the_real_lock(tmp_path: Path) -> None:
-    # 12 depends in the real 314.0.7 lock are not canonical (jsonschema_specifications,
+    # 12 depends in the real 314.0.8 lock are not canonical (jsonschema_specifications,
     # prompt_toolkit, lazy_loader, ruamel.yaml, Cartopy, ...). No file is copied here.
     lock = parse_pyodide_lock(FIXTURE.read_bytes())
     wheels = {
@@ -248,7 +248,7 @@ def test_site_lock_takes_every_entry_of_the_real_lock(tmp_path: Path) -> None:
                 depends=e.depends,
             ),
             tmp_path / e.file_name,
-            f"pyodide/314.0.7/{e.file_name}",
+            f"pyodide/314.0.8/{e.file_name}",
             e.sha256,
         )
         for e in lock.packages.values()

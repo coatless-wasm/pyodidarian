@@ -7,12 +7,12 @@ from pyodidarian import engine
 from pyodidarian.resolver.environment import target_environment
 from pyodidarian.resolver.pyodide_lock import load_pyodide_lock_file
 
-FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
 
 
 @pytest.fixture(scope="module")
 def env():
-    return target_environment(engine.select_version("314.0.7"), load_pyodide_lock_file(FIXTURE))
+    return target_environment(engine.select_version("314.0.8"), load_pyodide_lock_file(FIXTURE))
 
 
 def test_markers_come_from_the_version_table_and_lock(env) -> None:

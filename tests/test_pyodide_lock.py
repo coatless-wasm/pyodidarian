@@ -12,7 +12,7 @@ from pyodidarian.resolver.pyodide_lock import (
     wheel_imports,
 )
 
-FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
 
 
 @pytest.fixture(scope="module")

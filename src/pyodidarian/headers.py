@@ -48,6 +48,7 @@ from pyodidarian import _ui
 
 IMMUTABLE = "public, max-age=31536000, immutable"
 REVALIDATE = "no-cache"
+ALLOW_ANY_ORIGIN = ("Access-Control-Allow-Origin", "*")
 HEADERS_FILE = "_headers"
 SW_FILE = "sw.js"
 ENGINE_EXTENSIONS = ("whl", "tar", "zip", "wasm", "mjs", "js", "map")
@@ -89,12 +90,15 @@ def cache_rules(
     engine_dir: str | None,
     hashed: Iterable[str] = (),
     no_cache: Iterable[str] = (),
+    cors: Iterable[str] = (),
 ) -> list[HeaderRule]:
     """The cache rules for a site.
 
     ``engine_dir`` is ``pyodide/<version>`` when the site serves the runtime itself (offline
     sites and mirrors), else None. ``hashed`` are content-hashed files at the site root.
-    ``no_cache`` adds per-build paths such as a mirror's ``/simple/*`` pages.
+    ``no_cache`` adds per-build paths such as a mirror's ``/simple/*`` pages. ``cors`` names
+    rules that pages on other origins may read (``Access-Control-Allow-Origin: *``): a
+    mirror's index and wheels, which other sites install from, as webrarian's ``/repo/*``.
     """
     rules = [
         _rule(path, REVALIDATE)
@@ -107,7 +111,14 @@ def cache_rules(
     for name in sorted(hashed):
         extra = (EMBEDDABLE,) if is_figure_script(name) else ()
         rules.append(HeaderRule(f"/{name}", (("Cache-Control", IMMUTABLE), *extra)))
-    return rules
+    open_paths = set(cors)
+    missing = open_paths - {r.path for r in rules}
+    if missing:
+        raise ValueError(f"no cache rule to open to other origins: {', '.join(sorted(missing))}")
+    return [
+        HeaderRule(r.path, (*r.headers, ALLOW_ANY_ORIGIN)) if r.path in open_paths else r
+        for r in rules
+    ]
 
 
 def is_immutable(rel: str) -> bool:

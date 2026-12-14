@@ -1,7 +1,7 @@
 """A tiny Pyodide runtime and distribution in the cache, so bind() and collection_mirror()
 can vendor sites in unit tests without the network.
 
-``MiniDistribution`` writes ``<cache>/runtime/314.0.7/`` (fake core files, a small
+``MiniDistribution`` writes ``<cache>/runtime/314.0.8/`` (fake core files, a small
 ``pyodide-lock.json`` and a ``.complete`` marker that verifies) and puts every wheel in the
 wheel cache under its sha256, where ``resolver.index.fetch_wheel`` finds it without a download.
 """
@@ -20,7 +20,7 @@ from packaging.utils import canonicalize_name
 
 from pyodidarian import engine
 
-VERSION = "314.0.7"
+VERSION = "314.0.8"
 INFO = {
     "abi_version": "2026_0",
     "arch": "wasm32",
@@ -156,7 +156,8 @@ def collection(root: Path, config: str, files: Mapping[str, str | bytes] | None 
         if isinstance(data, bytes):
             path.write_bytes(data)
         else:
-            path.write_text(data, encoding="utf-8")
+            # \n on every platform: tests compare the bytes a site serves.
+            path.write_text(data, encoding="utf-8", newline="\n")
     return root
 
 

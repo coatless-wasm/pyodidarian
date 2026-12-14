@@ -128,7 +128,7 @@ CLOSURE = Closure(
         entry("tabulate", "pypi", index_url=packages.PYPI, version="0.10.0"),
     ),
     (),
-    "314.0.7",
+    "314.0.8",
     "2026_0",
 )
 
@@ -162,7 +162,7 @@ def test_online_install_list() -> None:
             entry("typing-extensions", "pypi", index_url=packages.PYPI, version="4.16.0"),
         ),
         (),
-        "314.0.7",
+        "314.0.8",
         "2026_0",
     )
     assert install_list(
@@ -187,7 +187,7 @@ def test_offline_install_list_names_only_the_roots() -> None:
 CYCLE = Closure(
     (entry("alpha", depends=("beta",)), entry("beta", depends=("alpha",))),
     (),
-    "314.0.7",
+    "314.0.8",
     "2026_0",
 )
 
@@ -218,7 +218,7 @@ EXTRAS = Closure(
         entry("jsonschema", depends=("attrs", "fqdn", "idna")),
     ),
     (),
-    "314.0.7",
+    "314.0.8",
     "2026_0",
 )
 
@@ -289,7 +289,7 @@ def test_an_online_build_warns_about_wheels_from_another_index() -> None:
     assert message is not None
     assert "private (https://corp.example/simple/)" in message
     assert "CORS" in message and "build.offline: true" in message
-    pypi_only = Closure(tuple(e for e in CLOSURE if e.name != "private"), (), "314.0.7", "2026_0")
+    pypi_only = Closure(tuple(e for e in CLOSURE if e.name != "private"), (), "314.0.8", "2026_0")
     assert browser_index_warning(pypi_only, pypi=packages.PYPI) is None
 
 
@@ -334,9 +334,9 @@ def test_copy_bundle_names_files_by_their_hash(tmp_path: Path) -> None:
 
 def test_site_sizes_by_part(tmp_path: Path) -> None:
     for rel, size in {
-        "pyodide/314.0.7/pyodide.asm.wasm": 100,
-        "pyodide/314.0.7/pyodide-lock.json": 7,
-        "pyodide/314.0.7/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl": 50,
+        "pyodide/314.0.8/pyodide.asm.wasm": 100,
+        "pyodide/314.0.8/pyodide-lock.json": 7,
+        "pyodide/314.0.8/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl": 50,
         "wheels/ab12cd34/greeter-0.1.0-py3-none-any.whl": 5,
         "plotly.0123abcd.min.js": 3,
         "vfs-files/app.py": 2,
@@ -344,7 +344,7 @@ def test_site_sizes_by_part(tmp_path: Path) -> None:
     }.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_bytes(b"x" * size)
-    assert site_sizes(tmp_path, engine_dir="pyodide/314.0.7") == {
+    assert site_sizes(tmp_path, engine_dir="pyodide/314.0.8") == {
         "engine": 100,
         "packages": 65,
         "files": 2,

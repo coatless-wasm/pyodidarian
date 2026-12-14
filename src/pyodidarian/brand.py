@@ -4,9 +4,11 @@ The running viewer is themed through exlibris's theming contract: CSS custom pro
 ``:root`` (``--accent-color``, ``--bg-primary``, ``--bg-secondary``, ``--text-primary``,
 ``--font-body``, ``--font-mono`` and the optional shades). exlibris declares its defaults in
 ``:where(:root)``, which has zero specificity, so the plain ``:root`` rule written here wins.
-exlibris switches every default a producer leaves unset to its dark palette when the visitor's
-system is in dark mode, so a light palette is scoped to ``prefers-color-scheme: light`` and
-only a dark one applies in both schemes (:func:`root_rule`). The mapping and the derived
+exlibris switches every default a producer leaves unset to its dark palette in the dark scheme,
+so a light palette is scoped to the light scheme and only a dark one applies in both
+(:func:`root_rule`), and a dark one pins the site to dark (:func:`site_theme`). The scheme in
+force is the visitor's system unless the page carries ``data-theme`` on ``<html>``: a choice
+from exlibris's Settings gear, or a site pinned with ``ui.theme``. The mapping and the derived
 shades match webrarian's, so a brand looks the same in both tools.
 
 Every value that reaches CSS or HTML is validated as a CSS token or escaped: a color that
@@ -25,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from pyodidarian import _ui
-from pyodidarian.config import Config, load_yaml
+from pyodidarian.config import Config, Theme, load_yaml
 from pyodidarian.errors import ConfigError
 
 BRAND_FILE = "_brand.yml"
@@ -285,11 +287,13 @@ def root_rule(variables: Mapping[str, str]) -> str:
     """The ``<style>`` element that sets ``variables``, or ``""`` when there are none.
 
     The accent and the fonts go on ``:root`` for both color schemes. The surface and text
-    colors (``--bg-*``, ``--text-*``, ``--border-color``) go inside
-    ``@media (prefers-color-scheme: light)`` unless the palette is dark: in dark mode exlibris
-    switches every default a producer leaves unset to its dark palette and keeps oneDark's
-    syntax colors, so a light palette there would sit under light text (P1's theming
-    contract). A dark palette sets all six surface and text variables, in both schemes.
+    colors (``--bg-*``, ``--text-*``, ``--border-color``) are the light scheme's, unless the
+    palette is dark: in the dark scheme exlibris switches every default a producer leaves unset
+    to its dark palette and keeps its dark syntax colors, so a light palette there would sit
+    under light text (P1's theming contract). The light colors are written twice, for a light
+    system unless the page is forced dark, and for a page forced light (``data-theme``), as
+    webrarian writes them. A dark palette sets all six surface and text variables, in both
+    schemes, and pins the site to dark.
     """
     if not variables:
         return ""
@@ -302,10 +306,40 @@ def root_rule(variables: Mapping[str, str]) -> str:
     if both:
         rules.append(f":root {{ {_declarations(both)} }}")
     if light:
+        declarations = _declarations(light)
         rules.append(
-            f"@media (prefers-color-scheme: light) {{ :root {{ {_declarations(light)} }} }}"
+            "@media (prefers-color-scheme: light) "
+            f'{{ :root:not([data-theme="dark"]) {{ {declarations} }} }}'
         )
+        rules.append(f':root[data-theme="light"] {{ {declarations} }}')
     return f"<style>{' '.join(rules)}</style>"
+
+
+def site_theme(theme: Theme, brand: Brand | None) -> Theme:
+    """The scheme a site is pinned to (``light`` or ``dark``), or ``auto``.
+
+    ``ui.theme`` says whether each visitor chooses (``auto``) or the site is light or dark for
+    everyone. A brand whose palette is dark carries one palette for both schemes
+    (:func:`root_rule`), so its site is dark whatever the visitor's system: it is pinned to
+    dark, and ``ui.theme: light`` cannot hold. As webrarian's ``site_theme()``."""
+    if is_dark_palette(css_variables(brand)):
+        if theme == "light":
+            _ui.warning(
+                "`ui.theme: light` is ignored: the brand's palette is dark, so the site is "
+                "pinned to dark"
+            )
+        return "dark"
+    return theme
+
+
+def light_colors(brand: Brand | None) -> tuple[str, str] | None:
+    """The light scheme's background and text colors: the brand's, or exlibris's defaults.
+
+    None for a brand whose palette is dark, which has one look for both schemes."""
+    variables = css_variables(brand)
+    if is_dark_palette(variables):
+        return None
+    return variables.get("--bg-primary", "#ffffff"), variables.get("--text-primary", "#111111")
 
 
 # --------------------------------------------------------------------------- assets
@@ -339,15 +373,17 @@ def _copy_asset(source: Path, site: Path, rel_dir: str, name: str | None = None)
     return f"{rel_dir}/{target_name}"
 
 
-def logo_file(brand: Brand, size: str) -> Path | None:
+def logo_file(brand: Brand, size: str, variant: str = "light") -> Path | None:
     """The file for ``logo.<size>``: a path, a name in ``logo.images``, a ``{path, alt}``
-    resource, or ``{light, dark}`` (the light variant). None when the brand has no such logo."""
+    resource, or ``{light, dark}``, of which ``variant`` is taken (the other when the brand
+    gives only one). None when the brand has no such logo."""
     logo = brand.get("logo")
     if not isinstance(logo, Mapping):
         return None
     value = logo.get(size)
     if isinstance(value, Mapping) and "path" not in value:
-        value = value.get("light") or value.get("dark")
+        other = "light" if variant == "dark" else "dark"
+        value = value.get(variant) or value.get(other)
     images = logo.get("images") if isinstance(logo.get("images"), Mapping) else {}
     if isinstance(value, str) and value in images:
         value = images[value]
@@ -364,6 +400,7 @@ class BrandOutput:
     after_css: tuple[str, ...] = ()
     logo_src: str | None = None
     favicon: bool = False
+    logo_dark_src: str | None = None  # the brand's logo for the dark scheme, when it has another
 
 
 def _font_tags(brand: Brand, site: Path, *, offline: bool) -> tuple[list[str], list[str]]:
@@ -433,11 +470,18 @@ def apply_brand(brand: Brand | None, site: Path, *, offline: bool) -> BrandOutpu
             if rel:
                 head.insert(0, f'<link rel="icon" type="{kind}" href="{rel}">')
                 favicon = True
-    logo_src = None
+    logo_src = logo_dark_src = None
     large = logo_file(brand, "medium") or logo_file(brand, "large")
     if large is not None:
         logo_src = _copy_asset(large, site, "assets/brand", f"logo{large.suffix.lower()}")
+        dark = logo_file(brand, "medium", "dark") or logo_file(brand, "large", "dark")
+        if logo_src is not None and dark is not None and dark != large:
+            # A dark logo whose file is missing leaves the brand with one logo, shown in both
+            # schemes (_copy_asset has said the file is missing).
+            logo_dark_src = _copy_asset(
+                dark, site, "assets/brand", f"logo-dark{dark.suffix.lower()}"
+            )
     rule = root_rule(css_variables(brand))
     if rule:
         after.insert(0, rule)
-    return BrandOutput(tuple(head), tuple(after), logo_src, favicon)
+    return BrandOutput(tuple(head), tuple(after), logo_src, favicon, logo_dark_src)

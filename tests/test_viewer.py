@@ -16,10 +16,10 @@ def validate(wire: dict) -> None:
 
 def full_config() -> viewer.ViewerConfig:
     return viewer.ViewerConfig(
-        engine_version="314.0.7",
+        engine_version="314.0.8",
         project_name="fuel-economy",
         panels=viewer.WirePanels(files=False, environment=True),
-        engine_base_url="./pyodide/314.0.7/",
+        engine_base_url="./pyodide/314.0.8/",
         packages=viewer.WirePackages(
             install=("numpy", "tabulate==0.10.0", "wheels/ab12cd34/greeter-0.1.0-py3-none-any.whl")
         ),
@@ -64,7 +64,7 @@ def test_wire_config_is_kebab_case_and_valid() -> None:
 
 
 def test_minimal_wire_config_is_valid() -> None:
-    wire = viewer.ViewerConfig(engine_version="314.0.7", project_name="bare").to_wire()
+    wire = viewer.ViewerConfig(engine_version="314.0.8", project_name="bare").to_wire()
     validate(wire)
     assert "packages" not in wire and "startup-script" not in wire and "auto-open" not in wire
     assert wire["files"] == [] and wire["auto-run"] == [] and wire["share-links"] == "open"
@@ -73,9 +73,9 @@ def test_minimal_wire_config_is_valid() -> None:
 
 def test_mirror_wire_config_carries_the_index_template() -> None:
     wire = viewer.ViewerConfig(
-        engine_version="314.0.7",
+        engine_version="314.0.8",
         project_name="mirror",
-        engine_base_url="./pyodide/314.0.7/",
+        engine_base_url="./pyodide/314.0.8/",
         packages=viewer.WirePackages(repo_url="./simple/{package_name}/index.html"),
         share_links="off",
         offline=True,
@@ -89,7 +89,7 @@ def test_an_online_config_names_the_extra_indexes() -> None:
     # Parent spec, "Offline sites and share links": online, a visitor's own micropip.install()
     # searches PyPI and then packages.index-urls, the indexes bind() resolved against.
     wire = viewer.ViewerConfig(
-        engine_version="314.0.7",
+        engine_version="314.0.8",
         project_name="extra",
         packages=viewer.WirePackages(
             install=("tabulate==0.10.0",), repos=("https://pypi.example.org/simple/",)
@@ -125,7 +125,7 @@ def test_fetch_paths_are_percent_encoded_per_segment(name: str, url: str) -> Non
 
 def test_inline_config_cannot_break_out_of_its_script() -> None:
     hostile = "</script><script>alert(1)</script> & \u2028\u2029"
-    config = viewer.ViewerConfig(engine_version="314.0.7", project_name=hostile)
+    config = viewer.ViewerConfig(engine_version="314.0.8", project_name=hostile)
     tag = viewer.config_script(config)
     body = tag.removeprefix("<script>window.__VIEWER_CONFIG__=").removesuffix(";</script>")
     assert "<" not in body and ">" not in body and "&" not in body
@@ -145,11 +145,32 @@ def test_inline_global_rejects_other_names() -> None:
 
 
 def test_persist_edits_is_always_on_the_wire() -> None:
-    kept = viewer.ViewerConfig(engine_version="314.0.7", project_name="kept").to_wire()
+    kept = viewer.ViewerConfig(engine_version="314.0.8", project_name="kept").to_wire()
     validate(kept)
     assert kept["persist-edits"] is True
     fresh = viewer.ViewerConfig(
-        engine_version="314.0.7", project_name="fresh", persist_edits=False
+        engine_version="314.0.8", project_name="fresh", persist_edits=False
     ).to_wire()
     validate(fresh)
     assert fresh["persist-edits"] is False
+
+
+def test_theme_is_on_the_wire_only_when_the_site_is_pinned() -> None:
+    # Absent, exlibris leaves the scheme to each visitor and shows its Settings gear.
+    auto = viewer.ViewerConfig(engine_version="314.0.8", project_name="a").to_wire()
+    assert "theme" not in auto
+    for theme in ("light", "dark"):
+        wire = viewer.ViewerConfig(
+            engine_version="314.0.8", project_name="p", theme=theme
+        ).to_wire()
+        validate(wire)
+        assert wire["theme"] == theme
+
+
+def test_micropip_index_urls_lose_a_trailing_slash() -> None:
+    # micropip 0.11.1 builds f"{url}/{name}/" for an index URL without {package_name}, so
+    # ".../simple/" would become ".../simple//tabulate/", which a static host need not serve.
+    assert viewer.micropip_index_url("https://m.example/simple/") == "https://m.example/simple"
+    assert viewer.micropip_index_url("https://m.example/simple") == "https://m.example/simple"
+    template = "https://m.example/simple/{package_name}/index.html"
+    assert viewer.micropip_index_url(template) == template

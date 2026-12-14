@@ -36,13 +36,13 @@ def test_a_mirror_serves_micropip_from_a_static_index(tmp_path: Path, mirror_env
         "six==1.17.0",
         "tabulate==0.10.0",
     )
-    engine = site / "pyodide/314.0.7"
+    engine = site / "pyodide/314.0.8"
     lock = json.loads((engine / "pyodide-lock.json").read_text(encoding="utf-8"))
     assert sorted(lock["packages"]) == ["micropip", "numpy", "six", "tabulate"]
     page = (site / "simple/tabulate/index.html").read_text(encoding="utf-8")
     digest = index.sha256("tabulate-0.10.0-py3-none-any.whl")
     assert (
-        f'<a href="../../pyodide/314.0.7/tabulate-0.10.0-py3-none-any.whl#sha256={digest}">' in page
+        f'<a href="../../pyodide/314.0.8/tabulate-0.10.0-py3-none-any.whl#sha256={digest}">' in page
     )
     # The link resolves, from the page, to the vendored wheel.
     link = re.search(r'href="([^"#]+)', page).group(1)
@@ -57,9 +57,14 @@ def test_a_mirror_serves_micropip_from_a_static_index(tmp_path: Path, mirror_env
     )
     assert config["share-links"] == "off"
     assert config["offline"] is True  # a mirror is always offline (parent spec)
-    assert config["engine-base-url"] == "./pyodide/314.0.7/"
+    assert config["engine-base-url"] == "./pyodide/314.0.8/"
     rules = (site / "_headers").read_text(encoding="utf-8")
-    assert "/simple/*\n  Cache-Control: no-cache" in rules
+    # Sites on other origins may install from the mirror: its index and its wheels.
+    assert "/simple/*\n  Cache-Control: no-cache\n  Access-Control-Allow-Origin: *" in rules
+    assert (
+        "/pyodide/314.0.8/*.whl\n  Cache-Control: public, max-age=31536000, immutable\n"
+        "  Access-Control-Allow-Origin: *"
+    ) in rules
     assert "Cross-Origin-Opener-Policy: same-origin" in rules
     assert (site / "sw.js").read_text(encoding="utf-8").startswith("// pyodidarian-sw (retired)")
     assert (site / "LICENSES/PACKAGES.md").is_file() and _output.is_site(site)
@@ -76,9 +81,9 @@ def test_full_mode_vendors_the_whole_distribution(tmp_path: Path, mirror_env) ->
     names = sorted(p.split("==")[0] for p in result.packages)
     assert names == sorted(mini.packages)
     for data in mini.packages.values():
-        assert (tmp_path / "m/pyodide/314.0.7" / data["file_name"]).is_file()
+        assert (tmp_path / "m/pyodide/314.0.8" / data["file_name"]).is_file()
     # The lock spells pydantic's dependency "pydantic_core", as the real one does.
-    lock = json.loads((tmp_path / "m/pyodide/314.0.7/pyodide-lock.json").read_text())
+    lock = json.loads((tmp_path / "m/pyodide/314.0.8/pyodide-lock.json").read_text())
     assert lock["packages"]["pydantic"]["depends"] == ["pydantic_core"]
     assert re.search(
         r'"plotlyJs":"\./plotly\.[0-9a-f]{8}\.min\.js"', (tmp_path / "m/index.html").read_text()

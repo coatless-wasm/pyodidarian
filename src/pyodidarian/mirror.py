@@ -137,7 +137,7 @@ def collection_mirror(
         projects = write_index(site, vendored)
         bundle = copy_bundle(site)
         hashed = list(bundle)
-        head = [viewer.SPLASH_STYLE, viewer.DEFAULT_FAVICON]
+        head = [viewer.THEME_SCRIPT, viewer.SPLASH_STYLE, viewer.DEFAULT_FAVICON]
         if "plotly" in vendored:
             js = _vendoring.extract_plotly_js(vendored["plotly"].path)
             if js is not None:
@@ -176,7 +176,13 @@ def collection_mirror(
             for w in sorted(vendored.values(), key=lambda w: w.entry.name)
         ]
         licenses.write_licenses(site, version=version, offline=True, notices=notices)
-        rules = headers.cache_rules(engine_dir=engine_dir, hashed=hashed, no_cache=["/simple/*"])
+        # Sites on other origins may install from the mirror: its index and its wheels.
+        rules = headers.cache_rules(
+            engine_dir=engine_dir,
+            hashed=hashed,
+            no_cache=["/simple/*"],
+            cors=["/simple/*", f"/{engine_dir}/*.whl"],
+        )
         headers.write_headers(site, rules, isolation=headers.ISOLATION_NAMES)
         # A mirror has no service worker, so it ships the kill switch, as every site does.
         (site / headers.SW_FILE).write_text(headers.kill_switch(), encoding="utf-8")

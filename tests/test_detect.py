@@ -8,7 +8,7 @@ from pyodidarian import detect
 from pyodidarian.errors import ConfigError
 from pyodidarian.resolver.pyodide_lock import load_pyodide_lock_file
 
-FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
 
 
 @pytest.fixture(scope="module")

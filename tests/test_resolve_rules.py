@@ -12,7 +12,7 @@ from pyodidarian.resolver.pyodide_lock import load_pyodide_lock_file, parse_pyod
 from pyodidarian.resolver.resolve import LocalWheel, resolve
 from tests.fakeindex import build_wheel
 
-FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.7.json"
+FIXTURE = Path(__file__).parent / "fixtures" / "pyodide-lock-314.0.8.json"
 
 
 @pytest.fixture(scope="module")
@@ -22,7 +22,7 @@ def lock():
 
 @pytest.fixture(scope="module")
 def env(lock):
-    return target_environment(engine.select_version("314.0.7"), lock)
+    return target_environment(engine.select_version("314.0.8"), lock)
 
 
 @pytest.fixture
@@ -57,7 +57,7 @@ def test_requires_python_mismatch_warns_but_installs(run, fake_index) -> None:
     closure = run(["dataclasses"])
     assert closure.get("dataclasses").version == "0.8"
     assert closure.warnings == (
-        "dataclasses==0.8 declares requires-python '>=3.6, <3.7', but Pyodide 314.0.7 runs "
+        "dataclasses==0.8 declares requires-python '>=3.6, <3.7', but Pyodide 314.0.8 runs "
         "Python 3.14.2; micropip installs it anyway",
     )
 

@@ -26,11 +26,11 @@ def site(tmp_path: Path) -> Path:
     s = tmp_path / "site"
     for rel, data in {
         "index.html": b"<html><body>home</body></html>",
-        "pyodide/314.0.7/pyodide.mjs": b"export {}",
-        "pyodide/314.0.7/pyodide.asm.wasm": b"\0asm",
-        "pyodide/314.0.7/x-1.0-py3-none-any.whl": b"PK",
-        "pyodide/314.0.7/python_stdlib.zip": b"PK",
-        "pyodide/314.0.7/pyodide-lock.json": b"{}",
+        "pyodide/314.0.8/pyodide.mjs": b"export {}",
+        "pyodide/314.0.8/pyodide.asm.wasm": b"\0asm",
+        "pyodide/314.0.8/x-1.0-py3-none-any.whl": b"PK",
+        "pyodide/314.0.8/python_stdlib.zip": b"PK",
+        "pyodide/314.0.8/pyodide-lock.json": b"{}",
         "a.data": b"d",
         "lock.toml": b"x = 1",
         "plotly.0123abcd.min.js": b"/* plotly */",
@@ -71,11 +71,11 @@ def test_serves_a_built_site_with_isolation_headers(site: Path) -> None:
 @pytest.mark.parametrize(
     ("path", "mime"),
     [
-        ("/pyodide/314.0.7/pyodide.mjs", "text/javascript; charset=utf-8"),
-        ("/pyodide/314.0.7/pyodide.asm.wasm", "application/wasm"),
-        ("/pyodide/314.0.7/x-1.0-py3-none-any.whl", "application/zip"),
-        ("/pyodide/314.0.7/python_stdlib.zip", "application/zip"),
-        ("/pyodide/314.0.7/pyodide-lock.json", "application/json"),
+        ("/pyodide/314.0.8/pyodide.mjs", "text/javascript; charset=utf-8"),
+        ("/pyodide/314.0.8/pyodide.asm.wasm", "application/wasm"),
+        ("/pyodide/314.0.8/x-1.0-py3-none-any.whl", "application/zip"),
+        ("/pyodide/314.0.8/python_stdlib.zip", "application/zip"),
+        ("/pyodide/314.0.8/pyodide-lock.json", "application/json"),
         ("/a.data", "application/octet-stream"),
         ("/lock.toml", "application/toml"),
     ],
@@ -88,7 +88,7 @@ def test_mime_types(site: Path, path: str, mime: str) -> None:
 
 def test_head_sends_headers_only(site: Path) -> None:
     room = serve.reading_room(site, block=False, open_browser=False)
-    resp = request(room, "HEAD", "/pyodide/314.0.7/pyodide.asm.wasm")
+    resp = request(room, "HEAD", "/pyodide/314.0.8/pyodide.asm.wasm")
     assert resp.status == 200
     assert resp.getheader("Content-Length") == "4"
     assert resp.read() == b""
@@ -266,8 +266,8 @@ def test_a_file_edit_refreshes_the_files_in_place(watched, monkeypatch) -> None:
     real_build = serve.build_site
     monkeypatch.setattr(serve, "build_site", lambda *a, **k: calls.append(1) or real_build(*a, **k))
     time.sleep(0.05)
-    (root / "a.py").write_text("print('two')\n", encoding="utf-8")
-    (root / "b.py").write_text("print('new')\n", encoding="utf-8")
+    (root / "a.py").write_text("print('two')\n", encoding="utf-8", newline="\n")
+    (root / "b.py").write_text("print('new')\n", encoding="utf-8", newline="\n")
     # A poll can land between the writes (or inside one), so a second refresh may follow the
     # first: wait for a rebuild, then for the content, not for one exact build id.
     assert wait_for(lambda: build_id(room) != "0")
@@ -300,7 +300,7 @@ def test_a_save_that_lands_during_a_refresh_is_not_lost(
 
     def refresh_while_the_save_finishes(config, built):
         refreshed = real_refresh(config, built)
-        (root / "a.py").write_text("print('saved')\n", encoding="utf-8")
+        (root / "a.py").write_text("print('saved')\n", encoding="utf-8", newline="\n")
         return refreshed
 
     monkeypatch.setattr(serve, "refresh_files", refresh_while_the_save_finishes)
@@ -328,7 +328,7 @@ def test_a_save_that_lands_during_a_full_rebuild_is_not_lost(
 
     def build_while_a_file_is_saved(config, **kwargs):
         built = real_build(config, **kwargs)
-        (root / "a.py").write_text("print('saved')\n", encoding="utf-8")
+        (root / "a.py").write_text("print('saved')\n", encoding="utf-8", newline="\n")
         return built
 
     def no_full_build(*args, **kwargs):
@@ -361,7 +361,7 @@ def test_a_save_that_lands_during_the_first_build_is_not_lost(
 
     def build_while_a_file_is_saved(config, **kwargs):
         built = real_build(config, **kwargs)
-        (root / "a.py").write_text("print('saved')\n", encoding="utf-8")
+        (root / "a.py").write_text("print('saved')\n", encoding="utf-8", newline="\n")
         return built
 
     monkeypatch.setattr(serve, "build_site", build_while_a_file_is_saved)
@@ -493,7 +493,7 @@ def test_a_failed_rebuild_keeps_serving_and_waits_for_the_next_change(watched, c
     time.sleep(0.3)  # several polls: no retry without a change
     assert build_id(room) == "0"
     assert request(room, "GET", "/").read() == before
-    (root / "gone.py").write_text("print('back')\n", encoding="utf-8")
+    (root / "gone.py").write_text("print('back')\n", encoding="utf-8", newline="\n")
     assert wait_for(lambda: build_id(room) != "0")
 
 

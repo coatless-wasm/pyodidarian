@@ -2,6 +2,7 @@
   "comment": "Pyodide versions tested with the vendored exlibris-py, oldest first; the newest is the default. python is the runtime's sys.version (the lock's info.python can lag it). Keep in step with tools/vendor-exlibris.sh and the browser CI job.",
   "versions": [
     {"version": "314.0.2", "python": "3.14.2", "abi": "2026_0", "released": "2026-06-30"},
-    {"version": "314.0.7", "python": "3.14.2", "abi": "2026_0", "released": "2026-09-14"}
+    {"version": "314.0.7", "python": "3.14.2", "abi": "2026_0", "released": "2026-09-14"},
+    {"version": "314.0.8", "python": "3.14.2", "abi": "2026_0", "released": "2026-11-13"}
   ]
 }
