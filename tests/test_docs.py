@@ -201,7 +201,9 @@ def test_the_site_shows_the_logo() -> None:
         assert f"images/{name}" in home
 
 
-@pytest.mark.parametrize("name", [*LOGOS, "hero-light.svg", "hero-dark.svg"])
+@pytest.mark.parametrize(
+    "name", [*LOGOS, "hero-light.svg", "hero-dark.svg", "open-in-pyodidarian.svg"]
+)
 def test_logo_and_hero_stand_alone(name: str) -> None:
     # GitHub and PyPI show them as images, where an SVG can load nothing and run no script.
     svg = (IMAGES / name).read_text(encoding="utf-8")

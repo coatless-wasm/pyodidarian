@@ -157,6 +157,32 @@ checked before they are installed, and on an offline site a link can only add pa
 site already carries (see [Packages](packages.qmd#offline-builds)). Write `off` in quotes or
 not: pyodidarian reads a bare `off` (which YAML would turn into `false`) as `off`.
 
+### Put a link behind a button
+
+A share link works anywhere a link does, so a README, a course page or a blog post can open
+your code in a running site.
+
+![](images/open-in-pyodidarian.svg){fig-alt="A dark button with the pyodidarian icon and the words Open in pyodidarian"}
+
+1. Open the site, put the code you want in the editor and press **Share**.
+2. Tick **Auto-run code on load** if the code should run as the page opens.
+3. Press **Copy** and paste the link over `SHARE-LINK` below.
+
+In Markdown:
+
+```markdown
+[![Open in pyodidarian](https://coatless-wasm.github.io/pyodidarian/images/open-in-pyodidarian.svg)](SHARE-LINK)
+```
+
+In HTML:
+
+```html
+<a href="SHARE-LINK"><img src="https://coatless-wasm.github.io/pyodidarian/images/open-in-pyodidarian.svg" alt="Open in pyodidarian"></a>
+```
+
+The link carries the whole of your code, so a long script makes a long link. The site it opens
+has to allow share links, which is the default.
+
 ## Keeping visitors' edits
 
 The editor keeps each visitor's changes to the open files in their own browser and
