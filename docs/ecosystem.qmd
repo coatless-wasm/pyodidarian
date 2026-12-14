@@ -5,7 +5,7 @@ description: pyodidarian, webrarian, exlibris and Pyodide, and the licenses of w
 
 ## Three projects, one editor
 
-- **[exlibris](https://github.com/coatless-wasm/exlibris)** is the editor in the browser:
+- **exlibris** is the editor in the browser:
   the four panels, the share links and the drivers for Pyodide and webR. It reads one JSON
   object, the viewer config, that the page carries.
 - **pyodidarian** (this package) turns a folder of Python files into a site: it resolves
