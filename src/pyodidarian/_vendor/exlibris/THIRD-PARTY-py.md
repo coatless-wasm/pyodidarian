@@ -1,6 +1,6 @@
 # Third-party notices: exlibris-py
 
-`exlibris-py.js` and `exlibris-py.css` are built from exlibris 0.1.3, which is licensed under
+`exlibris-py.js` and `exlibris-py.css` are built from exlibris 0.1.4, which is licensed under
 AGPL-3.0-only with the exlibris runtime exception (see `LICENSE` and `EXCEPTION.md`).
 They also contain code from the npm packages below. `npm run build` generates this file from
 esbuild's metafile: every package that contributes bytes to either file is listed, followed by

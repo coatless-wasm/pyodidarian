@@ -85,13 +85,13 @@ def test_the_third_party_notices_cover_nested_code() -> None:
         assert name in nested, name
 
 
-def test_the_vendored_exlibris_is_the_0_1_3_release() -> None:
+def test_the_vendored_exlibris_is_the_0_1_4_release() -> None:
     # The release vendors the exlibris tag, not a branch commit (parent spec, P7).
-    assert PROVENANCE["exlibrisRef"] == "v0.1.3"
-    assert PROVENANCE["exlibrisVersion"] == "0.1.3"
+    assert PROVENANCE["exlibrisRef"] == "v0.1.4"
+    assert PROVENANCE["exlibrisVersion"] == "0.1.4"
     assert re.fullmatch(r"[0-9a-f]{40}", PROVENANCE["exlibrisCommit"])
     banner = (VENDOR / "exlibris-py.js").read_text(encoding="utf-8")[:200]
-    assert "exlibris 0.1.3" in banner
+    assert "exlibris 0.1.4" in banner
     schema = json.loads((VENDOR / "viewer-config.schema.json").read_text(encoding="utf-8"))
     assert schema["properties"]["persist-edits"]["type"] == "boolean"
     assert schema["properties"]["offline"]["type"] == "boolean"

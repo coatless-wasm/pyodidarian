@@ -359,13 +359,12 @@ CROSS_CHECK = (
 
 @pytest.mark.parametrize("allow_origin", [True, False], ids=["open", "closed"])
 def test_a_site_installs_from_a_mirror_on_another_origin(
-    page, browser_name: str, tmp_path: Path, allow_origin: bool
+    page, tmp_path: Path, allow_origin: bool
 ) -> None:
     # A mirror's _headers opens its index and wheels to other origins (as webrarian's /repo/*
     # rule does), so a site that lists the mirror in packages.index-urls installs from it.
     # PyPI answers 404, as a proxy that refuses it would, and micropip tries the next index:
-    # the mirror. Not route.abort(): in WebKit a fetch that fails outright leaves micropip's
-    # await unsettled (see below).
+    # the mirror.
     mirror = collection_mirror(tmp_path / "m", packages=["tabulate"]).output
     if not allow_origin:
         rules = (mirror / "_headers").read_text(encoding="utf-8")
@@ -403,11 +402,10 @@ def test_a_site_installs_from_a_mirror_on_another_origin(
             # reading it.
             with page.expect_event("requestfailed", lambda r: r.url == index_page, timeout=BOOT_MS):
                 boot(page, link)
-            # Chromium and Firefox raise the failure in Python. WebKit hands Pyodide a
-            # rejection it cannot turn into an exception, so micropip.install() never
-            # returns (Pyodide 314.0.2 to 314.0.8 alike).
-            if browser_name != "webkit":
-                wait_for_text(page, "CROSS-FAILED")
+            # And micropip.install() raises. In WebKit it never returned before exlibris
+            # 0.1.4: a failed fetch there rejects with an error that has no stack, which
+            # Pyodide does not take for an error.
+            wait_for_text(page, "CROSS-FAILED")
         assert refused, "micropip did not try PyPI first"
         # micropip asked for "<index>/tabulate/": the trailing slash of index-urls is gone.
         assert "/simple/tabulate/" in mirror_host.requests
