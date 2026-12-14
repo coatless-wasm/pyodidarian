@@ -3,7 +3,7 @@ title: Offline mirrors
 description: A self-contained Python console with its own package index, for networks with no internet access.
 ---
 
-`collection_mirror` writes a stand-alone Python console site that needs no network at all:
+`collection_mirror` writes a stand-alone Python console site that needs no internet once it is made:
 the Pyodide runtime, a set of wheels and a package index, all in one folder. Visitors install
 packages from it with micropip, exactly as they would from PyPI:
 
@@ -53,7 +53,19 @@ static host derives from the file name.
 
 ## Serving it
 
-Copy the folder to any web server, or preview it:
+Make the mirror on a computer with an internet connection, then copy the folder to any web
+server. For a classroom or a closed network, one computer in the room can serve it with
+Python's own web server:
+
+```bash
+python -m http.server -d mirror
+```
+
+Everyone else opens that computer's address, such as `http://lab-server.local:8000`, over the
+room's network. A plain `http://` address is enough, though Ctrl+C cannot stop a running loop
+there: press **Restart Python** instead.
+
+To look at the mirror on your own computer:
 
 ```bash
 pyodidarian reading-room mirror

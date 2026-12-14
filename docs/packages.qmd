@@ -85,8 +85,9 @@ With `build.offline: true` (or `pyodidarian bind --offline`) the Pyodide runtime
 wheel are copied into the site, under `pyodide/<version>/`, with a `pyodide-lock.json` that
 lists exactly those wheels. micropip is always among them, so `import micropip` works in the
 console. The site then makes no request to any other origin; if plotly is installed, its
-JavaScript is copied too, so figures render offline. Online sites load the runtime from the
-jsDelivr CDN and PyPI packages from PyPI when the page opens.
+JavaScript is copied too, so figures render offline. Visitors still need to reach the computer
+that serves the site, which can be one [on their own network](mirror.qmd#serving-it). Online
+sites load the runtime from the jsDelivr CDN and PyPI packages from PyPI when the page opens.
 
 That holds for visitors too. On an offline site, a share link's `?packages=`, the Packages
 tab and `await micropip.install(...)` can add only packages the site already carries.
