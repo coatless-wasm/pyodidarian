@@ -14,7 +14,7 @@ VENDOR = resources.files("pyodidarian") / "_vendor" / "exlibris"
 
 
 def test_version() -> None:
-    assert pyodidarian.__version__ == "0.1.1"
+    assert pyodidarian.__version__ == "0.1.2"
 
 
 def test_package_metadata_names_the_maintainer() -> None:
