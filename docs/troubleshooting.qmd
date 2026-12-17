@@ -108,7 +108,8 @@ does not update it. Run `pyodidarian bind` on your computer and commit the lock.
 
 ### The page stays on "Loading Python…"
 
-After a minute, the page says so and offers a Reload button. If reloading does not help:
+The page asks again for an engine file that stops arriving. After three tries, which take
+about a minute, it names the file and offers a Reload button. If reloading does not help:
 
 - look for errors in the browser's console
 - run `pyodidarian diagnose-collection`, which checks that the CDN can be reached

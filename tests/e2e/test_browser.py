@@ -357,6 +357,81 @@ CROSS_CHECK = (
 )
 
 
+@pytest.mark.parametrize("lost", ["once", "always"])
+def test_an_engine_file_that_fails_is_asked_for_again_and_then_named(
+    page, tmp_path: Path, lost: str
+) -> None:
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: lab\nfiles:\n  include: ['*.py']\nbuild:\n  offline: true\n",
+        {"hello.py": "print('hello')\n"},
+    )
+    bind(root)
+    host = StaticHost(root / "_site")
+    asked = []
+
+    def answer(route) -> None:
+        asked.append(route.request.url)
+        if lost == "always" or len(asked) == 1:
+            route.abort()
+        else:
+            route.continue_()
+
+    page.context.route("**/pyodide.asm.wasm", answer)
+    try:
+        page.goto(host.url)
+        settled = ".boot-error-detail" if lost == "always" else ".repl:not(:has(.loading-overlay))"
+        page.wait_for_selector(settled, timeout=30_000)
+        assert len(asked) == (3 if lost == "always" else 2)
+        if lost == "always":
+            detail = page.locator(".boot-error-detail").inner_text()
+            assert detail.startswith("Could not download pyodide.asm.wasm: ")
+    finally:
+        host.close()
+
+
+def test_an_offline_site_works_on_a_rooms_own_network(page, tmp_path: Path) -> None:
+    # A classroom's server is usually plain http, where the browser has no crypto.randomUUID and
+    # no crypto.subtle. 127.0.0.1 counts as secure, so the site gets a name of its own here.
+    root = collection(
+        tmp_path / "c",
+        "project:\n  name: lab\nfiles:\n  include: ['*.py']\nrepl:\n  auto-run: [hello.py]\n"
+        "build:\n  offline: true\n",
+        {"hello.py": "print('LAB-OK')\n"},
+    )
+    bind(root)
+    host = StaticHost(root / "_site")
+    lab, outside = "http://lab-server.test/", []
+
+    def answer(route) -> None:
+        url = route.request.url
+        if url.startswith(lab):
+            route.fulfill(response=route.fetch(url=host.url + url.removeprefix(lab)))
+        elif on_site(url, lab):
+            route.continue_()
+        else:
+            outside.append(url)
+            route.abort()
+
+    page.context.route("**/*", answer)
+    try:
+        boot(page, lab)
+        assert page.evaluate("isSecureContext") is False
+        wait_for_text(page, "LAB-OK")
+        page.locator(".cm-content").click()
+        page.keyboard.type("# mine")
+        page.wait_for_timeout(2_000)  # past the delay before an edit is stored
+        assert "could not be kept" not in terminal(page)
+        page.reload()
+        page.wait_for_selector(".cm-editor", timeout=BOOT_MS)
+        page.wait_for_function(
+            "document.querySelector('.cm-content').innerText.includes('# mine')", timeout=BOOT_MS
+        )
+        assert outside == []
+    finally:
+        host.close()
+
+
 @pytest.mark.parametrize("allow_origin", [True, False], ids=["open", "closed"])
 def test_a_site_installs_from_a_mirror_on_another_origin(
     page, tmp_path: Path, allow_origin: bool

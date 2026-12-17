@@ -1,20 +1,20 @@
 {
-  "exlibrisCommit": "533610d95d97e61c13161e0b29c499c32e608db8",
-  "exlibrisRef": "v0.1.4",
-  "exlibrisVersion": "0.1.4",
+  "exlibrisCommit": "0b7096b0c10f6022a8eb08f3b8bfc56babe941a3",
+  "exlibrisRef": "v0.1.7",
+  "exlibrisVersion": "0.1.7",
   "exlibrisDirty": false,
   "pyodideVersion": "314.0.2",
-  "vendoredAt": "2026-12-14T05:48:48Z",
+  "vendoredAt": "2026-12-17T20:48:59Z",
   "files": {
-    "exlibris-py.js": "bd15b8d1e47cdcc19c9847336f97dcc4a9e02f3843dd08f8f46c5a7c4eeefb1c",
-    "exlibris-py.css": "689b5c77bb53cba28b6a12a317f758f63131820d9cdd1d1f6bd9e7911a41ec9b",
-    "THIRD-PARTY-py.md": "bf67106fb7b3f8fd2fd64d46bcef7e0dad660caac41ed41d62b450c5c70960f9",
+    "exlibris-py.js": "7b3f35a95e0bbc530450551da68498c44c1a9db477c9b577c91d4583cd233c09",
+    "exlibris-py.css": "4c8ecc003dd42068242c77e1987b3056fd80125e1a2075c85bdd835dcca58876",
+    "THIRD-PARTY-py.md": "c7cca6d42c656e50daf3ff5bf8aef413a1ca30d860e467fe8f3bde2d7d073213",
     "viewer-config.schema.json": "6d3d8ad82c230b546f45b0c779dfb0083e1130653bd1cb618a6d7e98050718dd",
     "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
     "EXCEPTION.md": "3bf6dbe216f3351b2faa0c6a6f2c1c41d25aba5a4fb2a20c86e0d9021b78bf3c"
   },
   "sources": {
-    "THIRD-PARTY-py.md": "bf67106fb7b3f8fd2fd64d46bcef7e0dad660caac41ed41d62b450c5c70960f9",
+    "THIRD-PARTY-py.md": "c7cca6d42c656e50daf3ff5bf8aef413a1ca30d860e467fe8f3bde2d7d073213",
     "EXCEPTION.md": "3bf6dbe216f3351b2faa0c6a6f2c1c41d25aba5a4fb2a20c86e0d9021b78bf3c"
   }
 }

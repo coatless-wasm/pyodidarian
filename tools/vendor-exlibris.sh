@@ -59,7 +59,7 @@ VENDOR_DIR="${PYODIDARIAN_VENDOR_DIR:-$REPO_ROOT/src/pyodidarian/_vendor/exlibri
 
 # The exlibris ref pyodidarian is pinned to. Bump it and re-run to take a new runtime;
 # never hand-edit the vendored files or PROVENANCE.json.
-DEFAULT_REF="v0.1.4"
+DEFAULT_REF="v0.1.7"
 
 usage() {
   echo "usage: tools/vendor-exlibris.sh [--ref <git-ref>] [--from-dist] [--allow-dirty] [exlibris-checkout]" >&2
