@@ -85,19 +85,28 @@ def test_the_third_party_notices_cover_nested_code() -> None:
         assert name in nested, name
 
 
-def test_the_vendored_exlibris_is_the_0_1_7_release() -> None:
+def test_the_vendored_exlibris_is_the_0_1_8_release() -> None:
     # The release vendors the exlibris tag, not a branch commit (parent spec, P7).
-    assert PROVENANCE["exlibrisRef"] == "v0.1.7"
-    assert PROVENANCE["exlibrisVersion"] == "0.1.7"
+    assert PROVENANCE["exlibrisRef"] == "v0.1.8"
+    assert PROVENANCE["exlibrisVersion"] == "0.1.8"
     assert re.fullmatch(r"[0-9a-f]{40}", PROVENANCE["exlibrisCommit"])
     banner = (VENDOR / "exlibris-py.js").read_text(encoding="utf-8")[:200]
-    assert "exlibris 0.1.7" in banner
+    assert "exlibris 0.1.8" in banner
     schema = json.loads((VENDOR / "viewer-config.schema.json").read_text(encoding="utf-8"))
     assert schema["properties"]["persist-edits"]["type"] == "boolean"
     assert schema["properties"]["offline"]["type"] == "boolean"
     assert schema["properties"]["theme"]["enum"] == ["auto", "light", "dark"]
-    # exlibris's generator appends the notices of the code nested inside jszip.min.js and
-    # Bellard's xterm notice (parent spec, decisions of 2026-09-25), which the metafile misses.
+    # exlibris's generator appends the notices of the code nested inside jszip.min.js,
+    # Bellard's xterm notice (parent spec, decisions of 2026-09-25) and the Visual Studio Code
+    # scrollbar inside xterm.js 6, which the metafile misses.
     notices = (VENDOR / "THIRD-PARTY-py.md").read_text(encoding="utf-8")
-    for name in ("lie", "immediate", "setimmediate", "pako", "Bellard"):
+    for name in (
+        "lie",
+        "immediate",
+        "setimmediate",
+        "pako",
+        "Bellard",
+        "Visual Studio Code",
+        "Microsoft Corporation",
+    ):
         assert re.search(rf"\b{name}\b", notices), name

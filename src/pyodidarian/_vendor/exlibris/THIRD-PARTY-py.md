@@ -1,58 +1,57 @@
 # Third-party notices: exlibris-py
 
-`exlibris-py.js` and `exlibris-py.css` are built from exlibris 0.1.7, which is licensed under
+`exlibris-py.js` and `exlibris-py.css` are built from exlibris 0.1.8, which is licensed under
 AGPL-3.0-only with the exlibris runtime exception (see `LICENSE` and `EXCEPTION.md`).
 They also contain code from the npm packages below. `npm run build` generates this file from
 esbuild's metafile: every package that contributes bytes to either file is listed, followed by
-the license files that package ships.
+the license files that package includes.
 
 | Package | Version | License | Bytes |
 |---|---|---|---|
-| `@babel/runtime` | 7.29.7 | MIT | 219 |
-| `@codemirror/autocomplete` | 6.20.3 | MIT | 31,023 |
-| `@codemirror/commands` | 6.10.4 | MIT | 21,595 |
-| `@codemirror/lang-python` | 6.2.1 | MIT | 7,022 |
-| `@codemirror/language` | 6.12.4 | MIT | 17,747 |
-| `@codemirror/state` | 6.7.1 | MIT | 46,721 |
-| `@codemirror/view` | 6.43.6 | MIT | 167,487 |
-| `@lezer/common` | 1.5.2 | MIT | 20,936 |
-| `@lezer/highlight` | 1.2.4 | MIT | 7,164 |
-| `@lezer/lr` | 1.4.10 | MIT | 26,548 |
-| `@lezer/python` | 1.1.19 | MIT | 37,962 |
-| `@marijn/find-cluster-break` | 1.0.3 | MIT | 2,328 |
+| `@babel/runtime` | 7.29.20 | MIT | 219 |
+| `@codemirror/autocomplete` | 6.20.4 | MIT | 31,098 |
+| `@codemirror/commands` | 6.11.2 | MIT | 21,654 |
+| `@codemirror/lang-python` | 6.2.1 | MIT | 7,032 |
+| `@codemirror/language` | 6.13.1 | MIT | 17,749 |
+| `@codemirror/state` | 6.7.6 | MIT | 47,227 |
+| `@codemirror/view` | 6.44.3 | MIT | 173,777 |
+| `@lezer/common` | 1.5.7 | MIT | 21,229 |
+| `@lezer/highlight` | 1.2.5 | MIT | 7,166 |
+| `@lezer/lr` | 1.4.14 | MIT | 27,105 |
+| `@lezer/python` | 1.1.22 | MIT | 37,565 |
+| `@marijn/find-cluster-break` | 1.0.4 | MIT | 2,329 |
 | `@msgpack/msgpack` | 3.1.3 | ISC | 21,293 |
-| `@uiw/codemirror-theme-github` | 4.25.12 | MIT | 2,202 |
-| `@uiw/codemirror-themes` | 4.25.12 | MIT | 1,262 |
-| `@xterm/addon-fit` | 0.10.0 | MIT | 1,442 |
-| `@xterm/xterm` | 5.5.0 | MIT | 291,019 |
-| `ansi-regex` | 5.0.1 | MIT | 309 |
-| `classnames` | 2.5.1 | MIT | 714 |
-| `clsx` | 2.1.1 | MIT | 372 |
-| `dompurify` | 3.4.16 | (MPL-2.0 OR Apache-2.0) | 30,474 |
-| `emoji-regex` | 8.0.0 | MIT | 10,264 |
-| `is-fullwidth-code-point` | 3.0.0 | MIT | 416 |
-| `jszip` | 3.10.1 | (MIT OR GPL-3.0-or-later) | 97,822 |
-| `pako` | 2.2.0 | (MIT AND Zlib) | 47,533 |
-| `prop-types` | 15.8.1 | MIT | 826 |
-| `react` | 18.3.1 | MIT | 7,321 |
-| `react-accessible-treeview` | 2.11.2 | MIT | 29,471 |
-| `react-data-grid` | 7.0.0-beta.44 | MIT | 42,438 |
-| `react-dom` | 18.3.1 | MIT | 130,581 |
-| `react-icons` | 4.12.0 | MIT | 9,719 |
-| `react-resizable-panels` | 2.1.9 | MIT | 26,589 |
-| `scheduler` | 0.23.2 | MIT | 4,044 |
-| `string-width` | 4.2.3 | MIT | 334 |
-| `strip-ansi` | 6.0.1 | MIT | 101 |
-| `style-mod` | 4.1.3 | MIT | 2,202 |
+| `@uiw/codemirror-theme-github` | 4.25.14 | MIT | 2,212 |
+| `@uiw/codemirror-themes` | 4.25.14 | MIT | 1,262 |
+| `@xterm/addon-fit` | 0.11.0 | MIT | 1,196 |
+| `@xterm/xterm` | 6.0.0 | MIT | 347,919 |
+| `ansi-regex` | 5.0.1 | MIT | 310 |
+| `classnames` | 2.5.1 | MIT | 715 |
+| `dompurify` | 3.5.1 | (MPL-2.0 OR Apache-2.0) | 32,868 |
+| `emoji-regex` | 8.0.0 | MIT | 10,265 |
+| `is-fullwidth-code-point` | 3.0.0 | MIT | 417 |
+| `jszip` | 3.10.2 | (MIT OR GPL-3.0-or-later) | 97,823 |
+| `pako` | 3.0.3 | (MIT AND Zlib) | 42,717 |
+| `prop-types` | 15.8.1 | MIT | 835 |
+| `react` | 19.3.1 | MIT | 8,688 |
+| `react-accessible-treeview` | 2.11.2 | MIT | 29,590 |
+| `react-data-grid` | 7.0.0-beta.64 | MIT | 71,124 |
+| `react-dom` | 19.3.1 | MIT | 209,977 |
+| `react-icons` | 5.7.0 | MIT | 10,911 |
+| `react-resizable-panels` | 4.27.5 | MIT | 56,346 |
+| `scheduler` | 0.28.0 | MIT | 3,714 |
+| `string-width` | 4.2.3 | MIT | 335 |
+| `strip-ansi` | 6.0.1 | MIT | 102 |
+| `style-mod` | 4.1.5 | MIT | 2,507 |
 | `w3c-keyname` | 2.2.8 | MIT | 1,516 |
-| `xterm-readline` | 1.2.2 | MIT | 17,268 |
+| `xterm-readline` | 2.0.0 | MIT | 20,778 |
 
-Total: 38 packages, 1,164,284 bytes.
+Total: 37 packages, 1,369,570 bytes.
 
 ## Notes
 
-- **`@uiw/codemirror-theme-github`**: Its npm package ships no license file. The text below is the `LICENSE` of its repository, https://github.com/uiwjs/react-codemirror, kept in exlibris as `tools/licenses/uiw-react-codemirror.txt`.
-- **`@uiw/codemirror-themes`**: Its npm package ships no license file. The text below is the `LICENSE` of its repository, https://github.com/uiwjs/react-codemirror, kept in exlibris as `tools/licenses/uiw-react-codemirror.txt`.
+- **`@uiw/codemirror-theme-github`**: Its npm package includes no license file. The text below is the `LICENSE` of its repository, https://github.com/uiwjs/react-codemirror, kept in exlibris as `tools/licenses/uiw-react-codemirror.txt`.
+- **`@uiw/codemirror-themes`**: Its npm package includes no license file. The text below is the `LICENSE` of its repository, https://github.com/uiwjs/react-codemirror, kept in exlibris as `tools/licenses/uiw-react-codemirror.txt`.
 - **`dompurify`**: Dual-licensed `MPL-2.0 OR Apache-2.0`; exlibris uses it under Apache-2.0.
 - **`jszip`**: Dual-licensed `MIT OR GPL-3.0-or-later`; exlibris uses it under MIT.
 - **`pako`**: `MIT AND Zlib`: MIT covers pako's own code and the zlib license the parts ported from zlib; both apply.
@@ -60,7 +59,7 @@ Total: 38 packages, 1,164,284 bytes.
 
 ## License texts
 
-### `@babel/runtime` 7.29.7: `LICENSE`
+### `@babel/runtime` 7.29.20: `LICENSE`
 
 ````text
 MIT License
@@ -87,7 +86,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### `@codemirror/autocomplete` 6.20.3: `LICENSE`
+### `@codemirror/autocomplete` 6.20.4: `LICENSE`
 
 ````text
 MIT License
@@ -113,7 +112,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@codemirror/commands` 6.10.4: `LICENSE`
+### `@codemirror/commands` 6.11.2: `LICENSE`
 
 ````text
 MIT License
@@ -165,7 +164,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@codemirror/language` 6.12.4: `LICENSE`
+### `@codemirror/language` 6.13.1: `LICENSE`
 
 ````text
 MIT License
@@ -191,7 +190,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@codemirror/state` 6.7.1: `LICENSE`
+### `@codemirror/state` 6.7.6: `LICENSE`
 
 ````text
 MIT License
@@ -217,7 +216,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@codemirror/view` 6.43.6: `LICENSE`
+### `@codemirror/view` 6.44.3: `LICENSE`
 
 ````text
 MIT License
@@ -243,7 +242,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@lezer/common` 1.5.2: `LICENSE`
+### `@lezer/common` 1.5.7: `LICENSE`
 
 ````text
 MIT License
@@ -269,7 +268,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@lezer/highlight` 1.2.4: `LICENSE`
+### `@lezer/highlight` 1.2.5: `LICENSE`
 
 ````text
 MIT License
@@ -295,7 +294,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@lezer/lr` 1.4.10: `LICENSE`
+### `@lezer/lr` 1.4.14: `LICENSE`
 
 ````text
 MIT License
@@ -321,7 +320,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@lezer/python` 1.1.19: `LICENSE`
+### `@lezer/python` 1.1.22: `LICENSE`
 
 ````text
 MIT License
@@ -347,7 +346,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@marijn/find-cluster-break` 1.0.3: `LICENSE`
+### `@marijn/find-cluster-break` 1.0.4: `LICENSE`
 
 ````text
 MIT License
@@ -383,7 +382,7 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ````
 
-### `@uiw/codemirror-theme-github` 4.25.12: `LICENSE`
+### `@uiw/codemirror-theme-github` 4.25.14: `LICENSE`
 
 ````text
 MIT License
@@ -409,7 +408,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### `@uiw/codemirror-themes` 4.25.12: `LICENSE`
+### `@uiw/codemirror-themes` 4.25.14: `LICENSE`
 
 ````text
 MIT License
@@ -435,7 +434,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### `@xterm/addon-fit` 0.10.0: `LICENSE`
+### `@xterm/addon-fit` 0.11.0: `LICENSE`
 
 ````text
 Copyright (c) 2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
@@ -459,7 +458,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `@xterm/xterm` 5.5.0: `LICENSE`
+### `@xterm/xterm` 6.0.0: `LICENSE`
 
 ````text
 Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
@@ -525,21 +524,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### `clsx` 2.1.1: `license`
-
-````text
-MIT License
-
-Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-````
-
-### `dompurify` 3.4.16: `LICENSE`
+### `dompurify` 3.5.1: `LICENSE`
 
 ````text
 Apache License
@@ -745,7 +730,7 @@ Apache License
    limitations under the License.
 ````
 
-### `dompurify` 3.4.16: `LICENSE-MPL`
+### `dompurify` 3.5.1: `LICENSE-MPL`
 
 ````text
 Mozilla Public License Version 2.0
@@ -1162,7 +1147,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### `jszip` 3.10.1: `LICENSE.markdown`
+### `jszip` 3.10.2: `LICENSE.markdown`
 
 ````text
 JSZip is dual licensed. At your choice you may use it under the MIT license *or* the GPLv3
@@ -1818,7 +1803,7 @@ copy of the Program in return for a fee.
                      END OF TERMS AND CONDITIONS
 ````
 
-### `pako` 2.2.0: `LICENSE`
+### `pako` 3.0.3: `LICENSE`
 
 ````text
 (The MIT License)
@@ -1870,12 +1855,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### `react` 18.3.1: `LICENSE`
+### `react` 19.3.1: `LICENSE`
 
 ````text
 MIT License
 
-Copyright (c) Facebook, Inc. and its affiliates.
+Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -1910,13 +1895,13 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### `react-data-grid` 7.0.0-beta.44: `LICENSE`
+### `react-data-grid` 7.0.0-beta.64: `LICENSE`
 
 ````text
 The MIT License (MIT)
 
 Original work Copyright (c) 2014 Prometheus Research
-Modified work Copyright 2015 Adazzle
+Modified work Copyright 2015 Comcast
 
 For the original source code please see https://github.com/prometheusresearch-archive/react-grid
 
@@ -1939,12 +1924,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `react-dom` 18.3.1: `LICENSE`
+### `react-dom` 19.3.1: `LICENSE`
 
 ````text
 MIT License
 
-Copyright (c) Facebook, Inc. and its affiliates.
+Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -1965,7 +1950,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### `react-icons` 4.12.0: `LICENSE`
+### `react-icons` 5.7.0: `LICENSE`
 
 ````text
 Copyright 2018 kamijin_fanta <kamijin@live.jp>
@@ -2050,7 +2035,7 @@ IcoMoon Free - https://github.com/Keyamoon/IcoMoon-Free
 License: CC BY 4.0 License https://github.com/Keyamoon/IcoMoon-Free/blob/master/License.txt
 
 BoxIcons - https://github.com/atisawd/boxicons
-License: CC BY 4.0 License https://github.com/atisawd/boxicons/blob/master/LICENSE
+License: MIT https://github.com/atisawd/boxicons/blob/master/LICENSE
 
 css.gg - https://github.com/astrit/css.gg
 License: MIT https://opensource.org/licenses/MIT
@@ -2074,12 +2059,12 @@ Icons8 Line Awesome - https://icons8.com/line-awesome
 License: MIT https://github.com/icons8/line-awesome/blob/master/LICENSE.md
 ````
 
-### `react-resizable-panels` 2.1.9: `LICENSE`
+### `react-resizable-panels` 4.27.5: `LICENSE.md`
 
 ````text
-MIT License
+The MIT License (MIT)
 
-Copyright (c) 2023 Brian Vaughn
+Copyright (c) 2018 Brian Vaughn
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -2100,12 +2085,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### `scheduler` 0.23.2: `LICENSE`
+### `scheduler` 0.28.0: `LICENSE`
 
 ````text
 MIT License
 
-Copyright (c) Facebook, Inc. and its affiliates.
+Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -2154,7 +2139,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-### `style-mod` 4.1.3: `LICENSE`
+### `style-mod` 4.1.5: `LICENSE`
 
 ````text
 Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -2202,7 +2187,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ````
 
-### `xterm-readline` 1.2.2: `LICENSE-MIT`
+### `xterm-readline` 2.0.0: `LICENSE-MIT`
 
 ````text
 Copyright 2021 Erik Bremen
@@ -2234,15 +2219,16 @@ DEALINGS IN THE SOFTWARE.
 
 ## Code nested inside bundled packages
 
-Some packages above ship prebuilt files that contain other code, which esbuild's metafile does
-not see: `jszip`'s `dist/jszip.min.js` is itself a bundle, and `@xterm/xterm`'s stylesheet keeps
-the notice of the terminal it was forked from. Each piece is listed with the package that
-contains it (`NESTED_CODE` in `tools/third-party.ts`; the build checks every version against
-`node_modules`).
+Some packages above include prebuilt files that contain other code, which esbuild's metafile does
+not see: `jszip`'s `dist/jszip.min.js` is itself a bundle. `@xterm/xterm` draws its scrollbar
+with code from Visual Studio Code and its stylesheet keeps the notice of the terminal it was
+forked from. Each piece is listed with the package that contains it (`NESTED_CODE` in
+`tools/third-party.ts`; the build checks every version against `node_modules`).
 
 | Package | Version | License | Inside |
 |---|---|---|---|
 | `jslinux vt100 (via term.js)` | 2011 | MIT | `@xterm/xterm` |
+| `Visual Studio Code (vs/base)` | 2015 | MIT | `@xterm/xterm` |
 | `lie` | 3.3.0 | MIT | `jszip` |
 | `immediate` | 3.0.6 | MIT | `jszip` |
 | `setimmediate` | 1.0.5 | MIT | `jszip` |
@@ -2258,6 +2244,13 @@ Originally forked from (with the author's permission):
   The original design remains. The terminal itself
   has been extended to include xterm CSI codes, among
   other features.
+````
+
+### `Visual Studio Code (vs/base)` 2015 (inside `@xterm/xterm`): `src/vs/base/browser/ui/scrollbar/scrollableElement.ts`
+
+````text
+ Copyright (c) Microsoft Corporation. All rights reserved.
+ Licensed under the MIT License. See License.txt in the project root for license information.
 ````
 
 ### `lie` 3.3.0 (inside `jszip`): `license.md`
