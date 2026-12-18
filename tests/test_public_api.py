@@ -70,7 +70,7 @@ def test_everything_in_all_is_importable() -> None:
 
 
 def test_version() -> None:
-    assert pyodidarian.__version__ == "0.1.2"
+    assert pyodidarian.__version__ == "0.1.3"
 
 
 @pytest.mark.parametrize(
